@@ -471,7 +471,7 @@ struct AllAnswersSheet: View {
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(Theme.ink)
                             Spacer(minLength: 6)
-                            status(saved, player: player)
+                            status(saved, isMe: player.id == me)
                         }
                         if let saved, saved.answered(deck.formQuestions) > 0 {
                             ForEach(deck.formQuestions) { question in
@@ -487,7 +487,8 @@ struct AllAnswersSheet: View {
                             }
                         }
                         if canWrite, me != nil {
-                            Button(player.id == me ? (saved?.isConfirmed == true ? "Change my answers" : "Answer now")
+                            Button(player.id == me ? (saved?.isConfirmed == true ? "Change my answers"
+                                                      : saved?.waitingOnConfirm == true ? "Check and confirm" : "Answer now")
                                                    : "Fill in for \(player.name)") {
                                 session.sheet = .answer(deck.id, player.id)
                             }
@@ -501,13 +502,13 @@ struct AllAnswersSheet: View {
         }
     }
 
-    private func status(_ saved: FormAnswers?, player: Player) -> Pill {
+    private func status(_ saved: FormAnswers?, isMe: Bool) -> Pill {
         guard let saved else { return Pill(text: "Not answered") }
         if saved.isConfirmed {
             return Pill(text: "Confirmed", tint: Theme.accentInk, background: Theme.accent)
         }
         if saved.waitingOnConfirm {
-            return Pill(text: "Needs their OK", tint: Theme.accent, background: Theme.accentSoft)
+            return Pill(text: isMe ? "Needs your OK" : "Needs their OK", tint: Theme.accent, background: Theme.accentSoft)
         }
         return Pill(text: "Not answered")
     }
