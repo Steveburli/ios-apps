@@ -19,3 +19,7 @@ scripts/team-id
 
 # App Store screenshots, copied from the cloud build for uploading
 Screenshots/
+
+# Python cache
+__pycache__/
+*.pyc
