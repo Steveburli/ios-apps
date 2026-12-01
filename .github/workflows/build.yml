@@ -43,6 +43,8 @@ jobs:
             kit: ThoughtsKit
           - app: MapMyArgument
             kit: ArgumentKit
+          - app: FishersGuide
+            kit: GuideKit
     steps:
       - uses: actions/checkout@v7
 

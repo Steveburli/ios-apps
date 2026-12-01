@@ -1,6 +1,6 @@
 # iOS apps
 
-Six native iPhone apps (SwiftUI, iOS 18+), each an Xcode project plus a small Swift package of tested logic:
+Seven native iPhone apps (SwiftUI, iOS 18+), each an Xcode project plus a small Swift package of tested logic:
 
 | Folder | App | Bundle ID |
 |---|---|---|
@@ -10,6 +10,7 @@ Six native iPhone apps (SwiftUI, iOS 18+), each an Xcode project plus a small Sw
 | `Littles/` | Littles, a family app for Griffin and Blake: baby log, first foods, activities, preschool schedule and milestones | `com.steveburlison.littles` |
 | `Thoughts/` | Thoughts, a block-based notes app with nested pages and databases | `com.steveburlison.thoughts` |
 | `MapMyArgument/` | Map My Argument, which turns an argument into a building and stress-tests it (plus its website in `MapMyArgument/web/`) | `com.steveburlison.mapmyargument` |
+| `FishersGuide/` | Fishers Guide, a GPS-triggered driving tour of Fishers and Hamilton County | `com.steveburlison.fishersguide` |
 
 ## How it's built
 
@@ -31,7 +32,7 @@ Six native iPhone apps (SwiftUI, iOS 18+), each an Xcode project plus a small Sw
 
 ```bash
 cd ~/Developer/ios-apps
-./scripts/ship.sh OMM          # or DoThisNow, MutualSwipe, Littles, Thoughts, or MapMyArgument
+./scripts/ship.sh OMM          # or DoThisNow, MutualSwipe, Littles, Thoughts, MapMyArgument, or FishersGuide
 ```
 
 It pulls the latest code, archives and signs the app with your Xcode account, and uploads it to App Store Connect. The build appears under TestFlight about 10–30 minutes later.

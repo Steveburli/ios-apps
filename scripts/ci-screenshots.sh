@@ -17,6 +17,7 @@ case "$app" in
   DoThisNow)   bundle="com.steveburlison.dothisnow";   screens="now pick doing tasks day dayfull week inbox inboxpage replan trip tripcatchup track places wake" ;;
   Thoughts)    bundle="com.steveburlison.thoughts";    screens="home page slash table board row search settings" ;;
   MapMyArgument) bundle="com.steveburlison.mapmyargument"; screens="home build survey map test combat rate compare how" ;;
+  FishersGuide) bundle="com.steveburlison.fishersguide"; screens="map playing stops stop settings welcome" ;;
   *) echo "Unknown app: $app"; exit 1 ;;
 esac
 
