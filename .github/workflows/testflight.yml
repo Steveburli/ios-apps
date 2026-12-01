@@ -2,7 +2,7 @@
 # TestFlight 10-30 minutes later. No Mac needed. Start it by pushing a tag named
 # testflight-<App>-<number>:
 #
-#   testflight-OMM-1   testflight-DoThisNow-1   testflight-MutualSwipe-1
+#   testflight-OMM-1   testflight-DoThisNow-1   testflight-MutualSwipe-1   testflight-Littles-1
 #
 # or from the Actions tab with "Run workflow". scripts/ship.sh on a Mac is the fallback.
 #
@@ -28,7 +28,7 @@ on:
       app:
         description: Which app to send to TestFlight
         type: choice
-        options: [OMM, DoThisNow, MutualSwipe]
+        options: [OMM, DoThisNow, MutualSwipe, Littles]
         required: true
 
 concurrency:
@@ -72,8 +72,11 @@ jobs:
               # The Lock Screen and Home Screen widgets, with their own App ID and profile.
               echo "WIDGETS_BUNDLE_ID=com.steveburlison.dothisnow.widgets" >> "$GITHUB_ENV" ;;
             MutualSwipe) bundle=com.steveburlison.mutualswipe ;;
+            Littles) bundle=com.steveburlison.littles
+              # The Live Activity extension, with its own App ID and profile.
+              echo "WIDGETS_BUNDLE_ID=com.steveburlison.littles.widgets" >> "$GITHUB_ENV" ;;
             *)
-              echo "::error::Unknown app \"$app\". Name the tag testflight-OMM-1, testflight-DoThisNow-1 or testflight-MutualSwipe-1."
+              echo "::error::Unknown app \"$app\". Name the tag testflight-OMM-1, testflight-DoThisNow-1, testflight-MutualSwipe-1 or testflight-Littles-1."
               exit 1 ;;
           esac
           echo "APP=$app" >> "$GITHUB_ENV"
@@ -96,6 +99,18 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/tools"
           "$RUNNER_TEMP/tools/bin/pip" install --quiet codemagic-cli-tools
           echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+
+      - name: Make sure the App IDs exist
+        run: |
+          # A new app's App IDs are created on first ship; for an existing one this
+          # just reports that it's already there.
+          for bundle in "$BUNDLE_ID" ${WIDGETS_BUNDLE_ID:+"$WIDGETS_BUNDLE_ID"}; do
+            if app-store-connect bundle-ids list --bundle-id-identifier "$bundle" --strict-match-identifier --platform IOS 2>/dev/null | grep -q "$bundle"; then
+              echo "App ID $bundle already exists"
+            else
+              app-store-connect bundle-ids create "$bundle" --platform IOS || echo "::warning::Couldn't create the App ID $bundle"
+            fi
+          done
 
       - name: Get the signing certificate and profiles
         run: |
