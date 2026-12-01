@@ -2,7 +2,7 @@
 # TestFlight 10-30 minutes later. No Mac needed. Start it by pushing a tag named
 # testflight-<App>-<number>:
 #
-#   testflight-OMM-1   testflight-DoThisNow-1   testflight-MutualSwipe-1   testflight-Littles-1
+#   testflight-OMM-1   testflight-DoThisNow-1   testflight-MutualSwipe-1   testflight-Littles-1   testflight-Thoughts-1
 #
 # or from the Actions tab with "Run workflow". scripts/ship.sh on a Mac is the fallback.
 #
@@ -28,7 +28,7 @@ on:
       app:
         description: Which app to send to TestFlight
         type: choice
-        options: [OMM, DoThisNow, MutualSwipe, Littles]
+        options: [OMM, DoThisNow, MutualSwipe, Littles, Thoughts]
         required: true
 
 concurrency:
@@ -75,8 +75,9 @@ jobs:
             Littles) bundle=com.steveburlison.littles
               # The Live Activity extension, with its own App ID and profile.
               echo "WIDGETS_BUNDLE_ID=com.steveburlison.littles.widgets" >> "$GITHUB_ENV" ;;
+            Thoughts) bundle=com.steveburlison.thoughts ;;
             *)
-              echo "::error::Unknown app \"$app\". Name the tag testflight-OMM-1, testflight-DoThisNow-1, testflight-MutualSwipe-1 or testflight-Littles-1."
+              echo "::error::Unknown app \"$app\". Name the tag testflight-OMM-1, testflight-DoThisNow-1, testflight-MutualSwipe-1, testflight-Littles-1 or testflight-Thoughts-1."
               exit 1 ;;
           esac
           echo "APP=$app" >> "$GITHUB_ENV"

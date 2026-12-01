@@ -1,6 +1,6 @@
 # iOS apps
 
-Four native iPhone apps (SwiftUI, iOS 18+), each an Xcode project plus a small Swift package of tested logic:
+Five native iPhone apps (SwiftUI, iOS 18+), each an Xcode project plus a small Swift package of tested logic:
 
 | Folder | App | Bundle ID |
 |---|---|---|
@@ -8,6 +8,7 @@ Four native iPhone apps (SwiftUI, iOS 18+), each an Xcode project plus a small S
 | `DoThisNow/` | Do This Now, which picks the one thing to do now and includes a day planner | `com.steveburlison.dothisnow` |
 | `MutualSwipe/` | Mutual, for swiping on shared decks with iCloud sharing | `com.steveburlison.mutualswipe` |
 | `Littles/` | Littles, a family app for Griffin and Blake: baby log, first foods, activities, preschool schedule and milestones | `com.steveburlison.littles` |
+| `Thoughts/` | Thoughts, a block-based notes app with nested pages and databases | `com.steveburlison.thoughts` |
 
 ## How it's built
 
@@ -29,7 +30,7 @@ Four native iPhone apps (SwiftUI, iOS 18+), each an Xcode project plus a small S
 
 ```bash
 cd ~/Developer/ios-apps
-./scripts/ship.sh OMM          # or DoThisNow, MutualSwipe, or Littles
+./scripts/ship.sh OMM          # or DoThisNow, MutualSwipe, Littles, or Thoughts
 ```
 
 It pulls the latest code, archives and signs the app with your Xcode account, and uploads it to App Store Connect. The build appears under TestFlight about 10–30 minutes later.

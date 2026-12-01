@@ -39,6 +39,8 @@ jobs:
             kit: MutualKit
           - app: Littles
             kit: LittlesKit
+          - app: Thoughts
+            kit: ThoughtsKit
     steps:
       - uses: actions/checkout@v7
 

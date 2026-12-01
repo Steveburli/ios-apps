@@ -7,6 +7,7 @@
 #   ./scripts/ship.sh DoThisNow
 #   ./scripts/ship.sh MutualSwipe
 #   ./scripts/ship.sh Littles
+#   ./scripts/ship.sh Thoughts
 #
 # The Team ID comes from the project settings. To use another one, run with
 # TEAM_ID=XXXXXXXXXX, or put it in scripts/team-id.
@@ -14,8 +15,8 @@ set -euo pipefail
 
 app="${1:-}"
 case "$app" in
-  OMM|DoThisNow|MutualSwipe|Littles) ;;
-  *) echo "Usage: ./scripts/ship.sh OMM | DoThisNow | MutualSwipe | Littles"; exit 1 ;;
+  OMM|DoThisNow|MutualSwipe|Littles|Thoughts) ;;
+  *) echo "Usage: ./scripts/ship.sh OMM | DoThisNow | MutualSwipe | Littles | Thoughts"; exit 1 ;;
 esac
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
