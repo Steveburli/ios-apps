@@ -34,7 +34,7 @@ xcodebuild -project MapMyArgument/MapMyArgument.xcodeproj -scheme MapMyArgument 
 
 ## Status (2026-11-25)
 
-First version of both. The website was clicked through end to end in a headless browser (build, stress tests, opponent, share, rate on a second "phone", compare). The first cloud Mac build (run 64, on the branch) passed: `swift test` including the shared engine cases, the Simulator build, and 10 screenshots. Nobody has looked at those screenshots yet, and the app hasn't run on a real iPhone.
+First version of both, plus belief systems (2026-12-02). The website was clicked through end to end in a headless browser (build, stress tests, opponent, share, rate on a second "phone", compare, linking two maps). The latest cloud Mac build passed: 16 Swift tests including the shared engine cases, the Simulator build with no Swift warnings, and 11 screenshots. Nobody has looked at those screenshots yet, and the app hasn't run on a real iPhone.
 
 ## Belief systems (2026-12-02)
 
