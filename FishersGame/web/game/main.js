@@ -430,6 +430,7 @@ const labels = [];
 function makeLabels() {
   const L = G.missions.L;
   for (const lm of Object.values(L)) {
+    if (!lm.real) continue; // only label places confirmed by the map data
     const s = textSprite(lm.label, { scale: 1, depthTest: false });
     s.position.set(lm.x, 18 + G.floorAt(lm.x, lm.z), lm.z);
     s.visible = false;
@@ -920,7 +921,7 @@ function mapLabels() {
   const out = [];
   for (const p of G.world.cities) out.push({ text: p[0], x: p[2], z: p[3], big: true });
   for (const p of G.world.hoods) out.push({ text: p[0], x: p[2], z: p[3], minScale: 0.22 });
-  for (const l of Object.values(G.missions.L)) out.push({ text: l.label, x: l.x, z: l.z, minScale: 0.07 });
+  for (const l of Object.values(G.missions.L)) if (l.real) out.push({ text: l.label, x: l.x, z: l.z, minScale: 0.07 });
   out.push({ text: 'Home', x: G.home.x, z: G.home.z + 30, minScale: 0.05 });
   for (const t of G.trails) out.push({ text: t.label, x: t.mid.x, z: t.mid.z, minScale: 0.05, trail: true });
   _mapLabels = out;

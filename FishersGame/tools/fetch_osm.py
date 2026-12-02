@@ -103,6 +103,7 @@ out tags geom qt;''', os.path.join(out, "lines.json"))
   relation["name"]["leisure"]({b});
   relation["name"]["tourism"]({b});
   relation["name"]["natural"="water"]({b});
+  way["name"]["natural"="water"]({b});
   node["amenity"="bicycle_parking"]({b});
   way["amenity"="bicycle_parking"]({b});
 );

@@ -18,13 +18,13 @@ const LANDMARKS = {
   noblesville: { names: ['Hamilton County Courthouse', 'Hamilton County Judicial Center', 'Noblesville Courthouse Square'], fb: [40.0457, -86.0087], label: 'Noblesville Square' },
   htc: { names: ['Hamilton Town Center'], fb: [40.0170, -85.9660], label: 'Hamilton Town Center' },
   ruoff: { names: ['Ruoff Music Center', 'Ruoff Home Mortgage Music Center', 'Deer Creek Music Center', 'Klipsch Music Center'], fb: [39.9993, -85.9471], label: 'Ruoff Music Center' },
-  carmelArts: { names: ['Carmel Arts & Design District', 'Arts & Design District', 'Carmel Arts and Design District'], fb: [39.9785, -86.1282], label: 'Carmel Arts District' },
+  carmelArts: { names: ['Carmel Arts & Design District', 'Arts & Design District', 'Carmel Arts and Design District', 'Monon and Main Street'], fb: [39.9785, -86.1282], label: 'Main & Monon, Carmel' },
   palladium: { names: ['The Palladium', 'Palladium', 'Center for the Performing Arts'], fb: [39.9689, -86.1486], label: 'The Palladium' },
   fishersHS: { names: ['Fishers High School'], fb: [39.9937, -85.9631], label: 'Fishers High School' },
   ritchey: { names: ['Ritchey Woods', 'Ritchey Woods Nature Preserve'], fb: [39.9465, -86.0428], label: 'Ritchey Woods' },
-  saxony: { names: ['Saxony Beach', 'Saxony'], fb: [40.0022, -85.9589], label: 'Saxony' },
+  saxony: { names: ['Saxony Beach', 'The Plaza at Saxony Marketplace', 'Saxony'], fb: [40.0022, -85.9589], label: 'Saxony' },
   ikea: { names: ['IKEA'], fb: [39.9599, -85.9628], label: 'IKEA' },
-  heritage: { names: ['Heritage Park at White River', 'Heritage Park'], fb: [39.9709, -86.0367], label: 'Heritage Park' },
+  heritage: { names: ['Fishers Heritage Park at White River', 'Heritage Park at White River'], fb: [39.9709, -86.0367], label: 'Heritage Park' },
   cumberland: { names: ['Cumberland Park'], fb: [39.9694, -85.9982], label: 'Cumberland Park' },
 };
 
@@ -59,6 +59,7 @@ export class Missions {
           let score = 0;
           if (nm === want) score = 100 - i;
           else if (nm.startsWith(want)) score = 60 - i;
+          else if (nm.includes(want)) score = 40 - i;
           if (!score) continue;
           // prefer the match closest to where we expect it
           const d = Math.hypot(p[2] - fb.x, p[3] - fb.z);
@@ -66,8 +67,20 @@ export class Missions {
           if (score > bs) { bs = score; best = p; }
         }
       }
-      const x = best ? best[2] : fb.x, z = best ? best[3] : fb.z;
-      out[key] = { x, z, name: best ? best[0] : lm.label, label: lm.label };
+      let x = best ? best[2] : fb.x, z = best ? best[3] : fb.z, real = !!best;
+      if (!best && key === 'geist') {
+        // the lake is in the map as water without its name: use the biggest lake near the expected spot
+        let bigA = 0;
+        for (const a of g.world.map.areas) {
+          if (a.kind !== 1) continue;
+          const cx = (a.bbox[0] + a.bbox[2]) / 2, cz = (a.bbox[1] + a.bbox[3]) / 2;
+          if (Math.hypot(cx - fb.x, cz - fb.z) > 4000) continue;
+          const ar = (a.bbox[2] - a.bbox[0]) * (a.bbox[3] - a.bbox[1]);
+          if (ar > bigA) { bigA = ar; x = cx; z = cz; real = true; }
+        }
+      }
+      // real = found in the map data; otherwise an approximate spot that is not shown as a label
+      out[key] = { x, z, name: best ? best[0] : lm.label, label: lm.label, real };
     }
     return out;
   }
