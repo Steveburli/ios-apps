@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  const M = window.MMA, C = window.MMA_CATALOG, T = window.Tower;
+  const M = window.MMA, C = window.MMA_CATALOG, T = window.Tower, Toon = window.Cartoon;
   const KEY = "mma.v1";
   const STEPS = ["Topic", "Sources", "Position", "Reasons", "Support", "Familiarity", "Confidence"];
   const IMPORTANCE = ["", "A little", "Somewhat", "A fair bit", "A lot", "Everything"];
@@ -428,7 +428,7 @@
         <div class="row"><button data-action="test-wind" ${ui.testing ? "disabled" : ""}>Gust of wind</button><button data-action="test-quake" ${ui.testing ? "disabled" : ""}>Earthquake</button></div>
         <div class="field"><label>Send in an opponent</label><div class="chips">${M.PERSPECTIVES.map((p) =>
           `<button class="chip" data-action="test-combat" data-value="${p.id}" title="${esc(p.blurb)}" ${ui.testing ? "disabled" : ""}>${esc(p.label)}</button>`).join("")}</div></div>
-        ${ui.testNote ? `<div class="notice ${ui.testNote.toppled ? "bad" : ui.testNote.fallen ? "warn" : "good"}" role="status"><strong>${esc(ui.testNote.title)}</strong><span>${esc(ui.testNote.body)}</span><div class="row"><button class="quiet" data-action="test-reset">Rebuild the tower</button></div></div>` : ""}
+        ${ui.testNote ? testNoteHtml(map) : ""}
         ${ui.dialogue.length ? `<div class="dialogue" aria-live="polite">${ui.dialogue.map(bubble).join("")}</div>` : ""}
       </div>
     </div><div class="outline">`;
@@ -462,8 +462,29 @@
     return s;
   }
 
+  /** What a test did, and quick ways to revise the claims that fell. */
+  function testNoteHtml(map) {
+    const n = ui.testNote;
+    const lab = labels(map);
+    const byId = Object.fromEntries(map.claims.map((c) => [c.id, c]));
+    const fell = (n.fallenIds || []).filter((id) => byId[id]);
+    let s = `<div class="notice ${n.toppled ? "bad" : fell.length ? "warn" : "good"}" role="status"><strong>${esc(n.title)}</strong><span>${esc(n.body)}</span>`;
+    if (fell.length && isExample(map)) {
+      s += `<span>To revise, <button class="quiet" data-action="copy-example">make an editable copy</button>.</span>`;
+    } else if (fell.length) {
+      s += `<div class="revise"><span class="eyebrow">Revise your position?</span>` + fell.map((id) =>
+        `<div class="revise-row"><span><span class="mono">${esc(lab[id] || "")}</span> ${esc(M.short(byId[id].text, 70))} <span class="muted mono">${byId[id].confidence}% sure</span></span>` +
+        `<span class="row"><button class="quiet" data-action="revise-edit" data-id="${esc(id)}">Shore it up</button>` +
+        `<button class="quiet" data-action="revise-less" data-id="${esc(id)}" ${byId[id].confidence <= 0 ? "disabled" : ""}>I'm less sure now</button>` +
+        `<button class="quiet danger" data-action="revise-drop" data-id="${esc(id)}">Drop it</button></span></div>`).join("") +
+        (n.toppled ? `<div class="row"><button class="quiet" data-action="edit-position">Rethink my position</button></div>` : "") + `</div>`;
+    }
+    return s + `<div class="row"><button class="quiet" data-action="test-reset">Rebuild the tower</button></div></div>`;
+  }
+
   function bubble(line) {
     if (line.who === "them") return `<div class="bubble them"><strong>${esc(line.label)}</strong>${esc(line.text)}</div>`;
+    if (line.who === "you") return `<div class="bubble you"><strong>You</strong>${esc(line.text)}</div>`;
     return `<div class="bubble narrator">${esc(line.text)}</div>`;
   }
 
@@ -814,7 +835,10 @@
       await T.animateQuake(svg, map, outcome);
     } else {
       outcome = M.combat(map, value, store.maps);
-      const lines = M.combatLines(map, outcome).map((l) => ({ ...l, label: "The " + outcome.label }));
+      const lines = Toon.script(M.combatLines(map, outcome), outcome).map((l) => ({ ...l, label: "The " + outcome.label }));
+      const tests = $("#main .tests");
+      tests.insertAdjacentHTML("beforeend", Toon.render("The " + outcome.label));
+      const stage = $("[data-cartoon]", tests);
       const box = () => {
         let d = $("#main .dialogue");
         if (!d) {
@@ -830,7 +854,8 @@
           ui.dialogue.push(l);
           box().insertAdjacentHTML("beforeend", bubble(l));
           box().scrollTop = 1e6;
-          await new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650));
+          Toon.play(stage, l);
+          await new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1300));
         }
         if (phase < 3) await T.animateCombatStep(svg, map, outcome, phase);
       }
@@ -840,15 +865,13 @@
     ui.testNote = {
       title: outcome.toppled ? `${title}: it toppled` : `${title}: ${pct(outcome.after)} stable (was ${pct(outcome.before)})`,
       body: names.length ? `${names.length === 1 ? "This fell" : "These fell"}: ${names.join("; ")}.` : "Nothing fell.",
-      fallen: names.length, toppled: outcome.toppled,
+      fallen: names.length, toppled: outcome.toppled, fallenIds: outcome.fallen,
     };
     // Show the note without redrawing the fallen tower.
     const tests = $("#main .tests");
     const note = document.createElement("div");
-    note.className = `notice ${outcome.toppled ? "bad" : names.length ? "warn" : "good"}`;
-    note.setAttribute("role", "status");
-    note.innerHTML = `<strong>${esc(ui.testNote.title)}</strong><span>${esc(ui.testNote.body)}</span><div class="row"><button class="quiet" data-action="test-reset">Rebuild the tower</button></div>`;
-    tests.insertBefore(note, $(".dialogue", tests));
+    note.innerHTML = testNoteHtml(map);
+    tests.insertBefore(note.firstElementChild, $("[data-cartoon]", tests) || $(".dialogue", tests));
     tests.querySelectorAll("button[data-action^='test-']:not([data-action='test-reset'])").forEach((b) => { b.disabled = true; });
   }
 
@@ -995,6 +1018,28 @@
     "test-quake": () => runTest("quake"),
     "test-combat": (el) => runTest("combat", el.dataset.value),
     "test-reset": () => { ui.testing = false; ui.testNote = null; ui.dialogue = []; rerender(); },
+    "revise-edit": (el) => {
+      ui.testing = false; ui.testNote = null; ui.dialogue = [];
+      ui.editing = el.dataset.id;
+      rerender();
+      $(`.claim-edit[data-claim="${CSS.escape(el.dataset.id)}"]`)?.scrollIntoView({ block: "center" });
+    },
+    "revise-less": (el) => {
+      const map = editingMap(), c = findClaim(map, el.dataset.id);
+      if (!c) return;
+      c.confidence = Math.max(0, c.confidence - 20);
+      upsert(map);
+      toast(`Now ${c.confidence}% sure`);
+      rerender();
+    },
+    "revise-drop": (el) => {
+      const map = editingMap();
+      removeClaimTree(map, el.dataset.id);
+      upsert(map);
+      if (ui.testNote) ui.testNote.fallenIds = ui.testNote.fallenIds.filter((id) => map.claims.some((c) => c.id === id));
+      toast("Dropped from your argument");
+      rerender();
+    },
     "home-wind": () => homeTest("wind"),
     "home-quake": () => homeTest("quake"),
     "home-reset": () => { ui.homeTest = false; rerender(); },

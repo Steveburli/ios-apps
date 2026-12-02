@@ -224,7 +224,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 32px
 .scorebar { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: baseline; }
 .scorebar .big { font-family: var(--font-display); font-weight: 850; font-stretch: 125%; font-size: 2rem; line-height: 1; }
 .map-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-.tower-panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); display: grid; gap: 12px; }
+.tower-panel { display: grid; gap: 12px; }
 .tower-frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--sky-bot); }
 .tests { display: grid; gap: 10px; }
 .tests .row button { flex: 1 1 auto; }
@@ -232,6 +232,35 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 32px
 .bubble { padding: 9px 12px; border-radius: 12px; max-width: 92%; font-size: 0.93rem; }
 .bubble.them { background: var(--sunk); justify-self: start; border-bottom-left-radius: 4px; }
 .bubble.them strong { display: block; font-size: 0.72rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.bubble.you { background: var(--accent-soft); justify-self: end; border-bottom-right-radius: 4px; }
+.bubble.you strong { display: block; font-size: 0.72rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.revise { display: grid; gap: 6px; margin-top: 6px; }
+.revise-row { display: grid; gap: 2px; padding: 6px 0; border-top: 1px solid var(--line); }
+.revise-row .row { gap: 4px 10px; }
+.revise-row button.quiet, .notice .row button.quiet { min-height: 34px; padding-inline: 4px; }
+
+/* The argument as a cartoon: two figures and their speech bubbles. */
+.cartoon { position: relative; border-radius: 12px; background: var(--sky-bot); border: 1px solid var(--line); padding-top: 64px; }
+.cartoon .stage { display: block; width: 100%; height: auto; }
+.cartoon .floor { stroke: var(--line); stroke-width: 3; }
+.cartoon .fig .head { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+.cartoon .fig .eye { fill: var(--ink); }
+.cartoon .fig line { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.cartoon .fig .mouth { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.cartoon .fig .mouth.talk { fill: var(--ink); }
+.cartoon .fig-them .head { stroke: var(--failing); }
+.cartoon .fig-them line { stroke: var(--failing); }
+.cartoon .fig .sash { fill: var(--failing); }
+.cartoon .fig .arm { transform-box: view-box; transition: transform 380ms cubic-bezier(.3,1.4,.5,1); }
+.cartoon .fig .sweat { fill: var(--sky-top); stroke: var(--accent); stroke-width: 1.5; opacity: 0; transition: opacity 300ms; }
+.cartoon .fig.sweating .sweat { opacity: 1; }
+.cartoon .name { font: 600 13px var(--font-mono); fill: var(--muted); text-anchor: middle; }
+.cartoon .say { position: absolute; top: 8px; max-width: 58%; background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; padding: 8px 12px; font-size: 0.9rem; line-height: 1.35; box-shadow: var(--shadow); }
+.cartoon .say-you { left: 8px; border-bottom-left-radius: 4px; }
+.cartoon .say-them { right: 8px; border-color: var(--failing); border-bottom-right-radius: 4px; }
+.cartoon .caption { margin: 0; padding: 0 12px 12px; text-align: center; font-style: italic; color: var(--muted); font-size: 0.88rem; }
+@media (max-width: 560px) { .cartoon { padding-top: 88px; } .cartoon .say { max-width: 78%; font-size: 0.84rem; } }
+
 .bubble.narrator { justify-self: center; font-style: italic; color: var(--muted); background: transparent; text-align: center; }
 .outline { display: grid; gap: 10px; }
 .claim-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 14px; display: grid; gap: 8px; }
