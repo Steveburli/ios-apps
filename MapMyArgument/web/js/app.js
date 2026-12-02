@@ -65,6 +65,14 @@
 
   function isExample(map) { return map && map.id === example.id; }
 
+  /** Scores a map, counting the other maps its reasons rest on. */
+  function evalOf(map) { return M.evaluateIn(map, store.maps); }
+
+  /** My maps that have a reason resting on this one. */
+  function restingOn(map) {
+    return store.maps.filter((m) => m.id !== map.id && m.claims.some((c) => c.link === map.id));
+  }
+
   function upsert(map) {
     map.updated = now();
     const i = store.maps.findIndex((m) => m.id === map.id);
@@ -206,6 +214,14 @@
       s += `<div class="row"><button type="button" data-action="add-source" data-id="${esc(claim.id)}">Add a source</button>` +
         (depthOf(map, claim) < 2 ? `<button type="button" data-action="add-sub" data-id="${esc(claim.id)}">Add a supporting point</button>` : "") +
         `</div></div>`;
+      const others = store.maps.filter((m) => m.id !== map.id);
+      if (others.length || claim.link) {
+        s += `<div class="field"><label for="link-${esc(claim.id)}">Rests on another of your maps</label>` +
+          `<select id="link-${esc(claim.id)}" data-input="link" data-id="${esc(claim.id)}"><option value="">No</option>` +
+          others.map((m) => `<option value="${esc(m.id)}"${m.id === claim.link ? " selected" : ""}>${esc(M.short(m.thesis || m.topic || "Untitled", 70))}</option>`).join("") +
+          (claim.link && !others.some((m) => m.id === claim.link) ? `<option value="${esc(claim.link)}" selected>A map that isn't on this device</option>` : "") +
+          `</select><span class="hint">Build a belief system: this reason is held up by that whole map, and stress tests shake it too.</span></div>`;
+      }
       s += `<label class="row"><input type="checkbox" data-input="cloud" data-id="${esc(claim.id)}" ${claim.cloud ? "checked" : ""}> I don't have evidence for this. I just believe it.</label>`;
       const counter = claim.counters[0];
       s += `<div class="field"><label for="ct-${esc(claim.id)}">The strongest point against it</label>` +
@@ -268,6 +284,7 @@
       ${legendItem(`<path d="${"M4,24 a7,7 0 0,1 3,-9 a8,8 0 0,1 13,-4 a7,7 0 0,1 11,5 a6,6 0 0,1 1,8 Z"}" fill="var(--cloud)" stroke="var(--cloud-edge)" stroke-width="1.5"/>`, "<strong>Belief clouds</strong> hold up what you believe without evidence. Too many and your head is in the clouds.")}
       ${legendItem(`<rect x="10" y="4" width="14" height="26" fill="var(--stone-dark)" stroke="var(--stone-edge)" stroke-dasharray="3 2"/><ellipse cx="14" cy="12" rx="2" ry="1.5" fill="var(--ink)"/><ellipse cx="19" cy="20" rx="2.4" ry="1.6" fill="var(--ink)"/><ellipse cx="15" cy="25" rx="1.6" ry="1.2" fill="var(--ink)"/>`, "<strong>Termites</strong> eat claims you're very sure of but haven't looked into.")}
       ${legendItem(`<line x1="30" y1="17" x2="12" y2="17" stroke="var(--failing)" stroke-width="3"/><path d="M13,11 L5,17 L13,23 Z" fill="var(--failing)"/>`, "<strong>Red arrows</strong> are counter-arguments you haven't answered yet.")}
+      ${legendItem(`<path d="M8,14 L17,6 L26,14 Z" fill="var(--accent)" stroke="var(--stone-edge)"/><rect x="10" y="14" width="14" height="16" fill="var(--accent-soft)" stroke="var(--stone-edge)"/>`, "<strong>Little buildings</strong> are other maps a reason rests on. Stack maps to build a whole belief system.")}
       ${legendItem(`<path d="M3,12 L17,4 L31,12 Z" fill="var(--stone-dark)" stroke="var(--stone-edge)"/><path d="M3,12 L31,12 L31,17 L17,21 L3,17 Z" fill="var(--stone)" stroke="var(--stone-edge)"/>`, "<strong>The roof</strong> is your conclusion. Its load is how much weight your reasons carry.")}
     </div></section>`;
 
@@ -282,7 +299,7 @@
 
     if (store.maps.length) {
       s += `<section class="card"><h2>Your maps</h2><div class="maps-list">` + store.maps.map((m) => {
-        const e = M.evaluate(m);
+        const e = evalOf(m);
         return `<button class="map-tile" data-action="open-map" data-id="${esc(m.id)}">${T.render(m, e, { id: "tile-" + m.id, compact: true })}<span><strong>${esc(M.short(m.thesis || m.topic || "Untitled", 70))}</strong><span class="muted mono">${m.claims.length ? pct(e.score) + " · " + esc(e.gradeLabel) : "No reasons yet"}${m.basedOn ? " · reply" : ""}${m.author && m.author !== store.name ? " · " + esc(m.author) : ""}</span></span></button>`;
       }).join("") + `</div></section>`;
     }
@@ -392,7 +409,7 @@
   function viewMap() {
     const map = currentMap();
     if (!map) return `<div class="sheet"><h2>No map open</h2><p class="muted">Build one, or open the example.</p><div class="row"><button class="primary" data-action="start">Build my argument</button><button data-action="open-map" data-id="${example.id}">Open the example</button></div></div>`;
-    const ev = M.evaluate(map);
+    const ev = evalOf(map);
     const lab = labels(map);
     const readOnly = isExample(map);
     const stance = { for: "For", against: "Against", unsure: "Not sure yet" }[map.stance];
@@ -416,6 +433,14 @@
       </div>
     </div><div class="outline">`;
 
+    const below = [...new Set(map.claims.filter((c) => c.link).map((c) => c.link))];
+    const above = restingOn(map);
+    if (below.length || above.length) {
+      s += `<div class="notice"><strong>Part of a belief system</strong>` +
+        (below.length ? `<span>This map rests on ${below.length} other map${below.length === 1 ? "" : "s"}. Wind, earthquakes and opponents shake ${below.length === 1 ? "it" : "them"} too.</span>` : "") +
+        (above.length ? `<span>It holds up ${above.map((m) => `<button class="quiet" data-action="open-map" data-id="${esc(m.id)}">“${esc(M.short(m.thesis || m.topic, 50))}”</button>`).join(", ")}. If it weakens, so ${above.length === 1 ? "does that map" : "do they"}.</span>` : "") +
+        `</div>`;
+    }
     s += diagnostics(map, ev, lab);
     s += `<div class="row"><h2>The structure</h2><span class="spacer"></span>${readOnly ? "" : `<button data-action="add-reason-map">Add a reason</button>`}</div>`;
     for (const o of ordered(map)) s += claimCard(map, ev, o, readOnly);
@@ -430,7 +455,7 @@
     if (!readOnly) {
       s += `<section class="card"><h3>This map</h3><div class="row">
         <button data-action="edit-position">Change the position or sources</button>
-        ${ui.confirmDelete ? `<span>Delete this map for good?</span><button class="danger" data-action="delete-map">Delete</button><button data-action="cancel-delete">Keep it</button>` : `<button class="quiet danger" data-action="ask-delete">Delete this map</button>`}
+        ${ui.confirmDelete ? `<span>Delete this map for good?${restingOn(map).length ? ` ${restingOn(map).length} of your maps rest on it.` : ""}</span><button class="danger" data-action="delete-map">Delete</button><button data-action="cancel-delete">Keep it</button>` : `<button class="quiet danger" data-action="ask-delete">Delete this map</button>`}
       </div></section>`;
     }
     s += `</div></div>`;
@@ -470,6 +495,12 @@
       <div class="meter" title="Stability ${r ? pct(r.stability) : ""}"><i class="${r ? r.status : "failing"}" style="width:${width}%"></i></div>
       <div class="meta"><span class="mono">${r && r.tier ? r.tier : "no sources"}</span><span>weight ${c.importance}/5</span><span>${c.confidence}% sure</span><span>${esc(fam ? fam.label : "")}</span>
       ${r && r.termites ? `<span class="pill failing">termites</span>` : ""}${c.cloud ? `<span class="pill neutral">belief cloud</span>` : ""}${c.votes ? `<span>${c.votes} agree</span>` : ""}</div>`;
+    if (c.link) {
+      const linked = mapById(c.link);
+      s += linked
+        ? `<p class="link-line">Rests on your map <button class="quiet" data-action="open-map" data-id="${esc(c.link)}">“${esc(M.short(linked.thesis || linked.topic, 60))}”</button> <span class="mono muted">${r && r.linked !== null ? pct(r.linked) : ""}</span></p>`
+        : `<p class="link-line muted">Rests on a map that isn't on this device, so it holds nothing up here.</p>`;
+    }
     if (c.sources.length) {
       s += `<ul class="sources">` + c.sources.map((src) => {
         const t = map.trust[src.kind] || "unfamiliar";
@@ -653,6 +684,8 @@
         <li><strong>An earthquake</strong> shakes everything to ${pct(k.quakeShake)} of its strength and collapses anything with termites.</li>
         <li><strong>An opponent</strong> throws out the sources it doesn't trust, knocks out the premises you said it would reject, then pushes on every claim you're less than ${k.lowConviction}% sure of (down to ${pct(k.convictionPressure)}).</li>
       </ul>
+      <h2>Belief systems</h2>
+      <p>A reason can rest on another of your maps. It then gets that map's whole score as support, the way a source would. Stack maps this way to show what a bigger belief rests on. When you test the top map, the same wind, earthquake or opponent hits every map underneath, so a weak supporting belief shakes everything built on it. A map that loops back to itself holds nothing up through the loop.</p>
       <h2>Comparing</h2>
       <p>A friend's rating keeps your claims, so they line up exactly. Maps built separately are matched by wording. The conversation starts at the foundations: there's no point arguing whether something is good until you agree it exists.</p>
       <div class="row"><button class="primary" data-action="start">Build my argument</button></div>
@@ -774,13 +807,13 @@
     const byId = Object.fromEntries(map.claims.map((c) => [c.id, c]));
     let outcome;
     if (kind === "wind") {
-      outcome = M.windTest(map);
+      outcome = M.windTest(map, store.maps);
       await T.animateWind(svg, map, outcome);
     } else if (kind === "quake") {
-      outcome = M.earthquakeTest(map);
+      outcome = M.earthquakeTest(map, store.maps);
       await T.animateQuake(svg, map, outcome);
     } else {
-      outcome = M.combat(map, value);
+      outcome = M.combat(map, value, store.maps);
       const lines = M.combatLines(map, outcome).map((l) => ({ ...l, label: "The " + outcome.label }));
       const box = () => {
         let d = $("#main .dialogue");
@@ -1070,6 +1103,8 @@
       c.counters[0].text = el.value;
       if (!el.value.trim()) c.counters = [];
       if (had !== !!el.value.trim()) { persist(map); rerender(); return; }
+    } else if (what === "link") {
+      c.link = el.value;
     } else if (what === "cloud") {
       c.cloud = el.checked;
     } else if (what === "counter-answered") {

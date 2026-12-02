@@ -245,6 +245,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 32px
 .meter i { display: block; height: 100%; border-radius: 4px; }
 .meter i.solid { background: var(--solid); } .meter i.strained { background: var(--strained); }
 .meter i.sagging { background: var(--sagging); } .meter i.failing, .meter i.fallen { background: var(--failing); }
+.link-line { font-size: 0.9rem; }
+.link-line button.quiet { min-height: 0; padding: 0 2px; font-size: inherit; text-align: left; }
+.notice button.quiet { min-height: 0; padding: 0 2px; font-size: inherit; text-align: left; }
 .sources { margin: 0; padding-left: 18px; font-size: 0.88rem; display: grid; gap: 2px; }
 .sources .gone { text-decoration: line-through; color: var(--muted); }
 .counters { margin: 0; padding-left: 18px; font-size: 0.88rem; display: grid; gap: 2px; }
@@ -283,6 +286,13 @@ svg.tower .void-label, svg.tower .empty-label { fill: var(--failing); font: 600 
 svg.tower .empty-label { fill: var(--muted); font-size: 15px; }
 svg.tower .block rect { stroke: var(--stone-edge); stroke-width: 1.5; }
 svg.tower .block text { font: 700 10px var(--font-mono); text-anchor: middle; fill: var(--ink); }
+svg.tower .linked path, svg.tower .linked rect { stroke: var(--stone-edge); stroke-width: 1.5; stroke-linejoin: round; }
+svg.tower .linked path { fill: var(--accent); }
+svg.tower .linked rect { fill: var(--accent-soft); }
+svg.tower .linked.st-sagging rect, svg.tower .linked.st-failing rect { fill: var(--failing-soft); }
+svg.tower .linked.missing path, svg.tower .linked.missing rect { fill: none; stroke: var(--failing); stroke-dasharray: 4 3; }
+svg.tower .linked text { font: 700 10px var(--font-mono); text-anchor: middle; fill: var(--ink); }
+svg.tower .linked { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 900ms cubic-bezier(.5,0,.75,0), opacity 900ms ease-in; }
 svg.tower .shaft { fill: var(--stone); stroke: var(--stone-edge); stroke-width: 2; }
 svg.tower .flute { stroke: var(--stone-edge); stroke-opacity: 0.35; stroke-width: 1.2; }
 svg.tower .capital { fill: var(--stone-dark); stroke: var(--stone-edge); stroke-width: 1.5; }

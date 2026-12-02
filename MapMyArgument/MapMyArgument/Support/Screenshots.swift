@@ -2,7 +2,7 @@ import Foundation
 import ArgumentKit
 
 /// The cloud build launches the app with `-screenshots <screen>` to photograph each screen
-/// with sample data: home, build, survey, map, test, combat, rate, compare or how. Nothing
+/// with sample data: home, build, survey, map, test, combat, system, rate, compare or how. Nothing
 /// here runs in normal use, and the sample store never saves.
 enum Screenshots {
     static let screen: String? = {
@@ -19,6 +19,22 @@ enum Screenshots {
         map.id = "sample-map"
         map.author = "Alex"
         return map
+    }
+
+    /// A belief system: a climate argument whose first reason rests on the nuclear map.
+    static var systemMap: ArgumentMap {
+        ArgumentMap(
+            id: "sample-system", topic: "Climate policy should favor clean firm power",
+            thesis: "Climate policy should favor clean firm power", stance: .for, author: "Alex",
+            trust: ["study": .trust, "government": .trust],
+            claims: [
+                Claim(id: "y1", text: "Nuclear is a good source of clean firm power", importance: 5, confidence: 80,
+                      familiarity: 3, link: sampleMap.id),
+                Claim(id: "y2", text: "Grids need power that runs when the wind is still", importance: 4, confidence: 85,
+                      familiarity: 4, sources: [Source(id: "ys1", title: "Grid operator reliability report", kind: .government),
+                                                Source(id: "ys2", title: "Energy systems study", kind: .study)],
+                      counters: [Counter(id: "yx1", text: "Batteries are getting cheap fast", strength: 3, answered: true)]),
+            ])
     }
 
     /// A half-built spork argument for the builder screens.
@@ -44,7 +60,7 @@ enum Screenshots {
         let store = Store(saves: false)
         store.name = "Alex"
         store.trust = sampleDraft.trust
-        store.maps = [sampleMap]
+        store.maps = [systemMap, sampleMap]
         switch screen {
         case "build":
             store.draft = sampleDraft
@@ -56,6 +72,8 @@ enum Screenshots {
             store.path = [.build]
         case "map", "test", "combat":
             store.path = [.map(sampleMap.id)]
+        case "system":
+            store.path = [.map(systemMap.id)]
         case "rate":
             var theirs = sampleDraft
             theirs.id = "sam-spork"

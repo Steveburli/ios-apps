@@ -47,6 +47,8 @@ public enum K {
     }
     public static let tierValue: [Double] = [0, 0.45, 0.75, 1]
     public static let cloudSupport = 0.35
+    /// A claim resting on another map gets that map's score.
+    public static let linkShare = 1.0
     public static let childShare = 0.5
     public static let voteStep = 0.05, voteCap = 0.15
     public static let counterUnanswered = 0.05, counterAnswered = 0.01
@@ -116,6 +118,11 @@ public struct ClaimResult: Sendable, Equatable {
     public let unansweredCounters: Int
     public let fallen: Bool
     public let children: [String]
+    /// The map this claim rests on, "" for none.
+    public let link: String
+    /// That map's score, or nil when there's no link or the map isn't available.
+    public let linked: Double?
+    public let linkMissing: Bool
 }
 
 public struct Flags: Sendable, Equatable {
@@ -151,6 +158,8 @@ public struct Conditions: Sendable {
     public var lowConvictionPressure: Double?
     /// Claims under the fall threshold fall, and hold nothing up.
     public var fall = false
+    /// Scores of the maps claims rest on (see `Engine.linkScores`). A missing map holds nothing up.
+    public var linkedScores: [String: Double] = [:]
 
     public init() {}
 }
@@ -230,11 +239,13 @@ public enum Engine {
 
             let src = sourceSupport(map, claim, cond)
             let cloud = claim.cloud && !cond.removeClouds ? K.cloudSupport : 0
+            let linkScore: Double? = claim.link.isEmpty ? nil : cond.linkedScores[claim.link]
+            let fromLink = (linkScore ?? 0) * K.linkShare
             var fromChildren = 0.0
             for r in children where !r.fallen {
                 fromChildren += r.strength * (Double(clampInt(r.importance, 1, 5)) / 5) * K.childShare
             }
-            let raw = src.value + cloud + fromChildren + voteBonus(claim.votes) - counterLoad(claim)
+            let raw = src.value + cloud + fromLink + fromChildren + voteBonus(claim.votes) - counterLoad(claim)
             let confidence = Double(clampInt(claim.confidence, 0, 100))
             let termites = hasTermites(claim)
             var strength = clamp(raw, 0, 1) * (K.confidenceFloor + (1 - K.confidenceFloor) * confidence / 100)
@@ -255,9 +266,10 @@ public enum Engine {
                 tier: src.tier, sourceCount: src.count, droppedSources: src.dropped,
                 cloud: claim.cloud && !cond.removeClouds,
                 termites: termites, humble: isHumble(claim),
-                unsupported: src.count == 0 && cloud == 0 && fromChildren == 0,
+                unsupported: src.count == 0 && cloud == 0 && fromChildren == 0 && fromLink == 0,
                 unansweredCounters: claim.counters.filter { !$0.answered }.count,
-                fallen: fallen, children: children.map(\.id))
+                fallen: fallen, children: children.map(\.id),
+                link: claim.link, linked: linkScore, linkMissing: !claim.link.isEmpty && linkScore == nil)
             results[claim.id] = r
             return r
         }
@@ -318,6 +330,67 @@ public enum Engine {
         return out
     }
 
+    // MARK: Belief systems (maps built on maps)
+
+    /// Which test a map is under, for the maps it rests on.
+    public enum Mode: Sendable {
+        case plain, wind, quake
+        case combat(Perspective)
+    }
+
+    static func perspectiveBase(_ p: Perspective) -> Conditions {
+        var c = Conditions()
+        c.distrustKinds = p.distrustKinds
+        c.distrustLeans = p.distrustLeans
+        c.singleSourceCountsZero = p.singleSourceCountsZero
+        c.removeClouds = p.removeClouds
+        return c
+    }
+
+    static func conditions(_ map: ArgumentMap, _ mode: Mode) -> Conditions {
+        var c = Conditions()
+        switch mode {
+        case .plain:
+            break
+        case .wind:
+            c.removeClouds = true
+            c.fall = true
+        case .quake:
+            c.shake = K.quakeShake
+            c.collapseTermites = true
+            c.fall = true
+        case .combat(let p):
+            c = perspectiveBase(p)
+            c.fall = true
+            c.lowConvictionPressure = K.convictionPressure
+            c.removed = Set(map.claims.filter { $0.disputedBy.contains(p.id) }.map(\.id))
+        }
+        return c
+    }
+
+    /// Scores of the maps this map's claims rest on, under the same test, all the way down.
+    /// A map that isn't in `maps`, or that would loop back, is left out (it holds nothing up).
+    public static func linkScores(_ map: ArgumentMap, in maps: [ArgumentMap], mode: Mode = .plain, seen: Set<String> = []) -> [String: Double] {
+        var out: [String: Double] = [:]
+        guard !maps.isEmpty else { return out }
+        var seen = seen
+        seen.insert(map.id)
+        for c in map.claims where !c.link.isEmpty && out[c.link] == nil && !seen.contains(c.link) {
+            guard let sub = maps.first(where: { $0.id == c.link }) else { continue }
+            var cond = conditions(sub, mode)
+            cond.linkedScores = linkScores(sub, in: maps, mode: mode, seen: seen)
+            out[c.link] = evaluate(sub, cond).score
+        }
+        return out
+    }
+
+    /// `evaluate` for a map that may rest on other maps.
+    public static func evaluate(_ map: ArgumentMap, in maps: [ArgumentMap]) -> Evaluation {
+        var cond = Conditions()
+        cond.linkedScores = linkScores(map, in: maps)
+        return evaluate(map, cond)
+    }
+
     // MARK: Stress tests
 
     public struct TestOutcome: Sendable {
@@ -334,23 +407,20 @@ public enum Engine {
     }
 
     /// A gust of wind: belief clouds blow away, and whatever they held up may fall.
-    public static func wind(_ map: ArgumentMap) -> TestOutcome {
-        let before = evaluate(map)
-        var cond = Conditions()
-        cond.removeClouds = true
-        cond.fall = true
+    public static func wind(_ map: ArgumentMap, in maps: [ArgumentMap] = []) -> TestOutcome {
+        let before = evaluate(map, in: maps)
+        var cond = conditions(map, .wind)
+        cond.linkedScores = linkScores(map, in: maps, mode: .wind)
         let after = evaluate(map, cond)
         return TestOutcome(kind: "wind", before: before.score, after: after.score, result: after,
                            fallen: fallenIDs(after), toppled: after.toppled)
     }
 
     /// An earthquake: everything shakes, termite-eaten claims collapse, weak ones fall.
-    public static func earthquake(_ map: ArgumentMap) -> TestOutcome {
-        let before = evaluate(map)
-        var cond = Conditions()
-        cond.shake = K.quakeShake
-        cond.collapseTermites = true
-        cond.fall = true
+    public static func earthquake(_ map: ArgumentMap, in maps: [ArgumentMap] = []) -> TestOutcome {
+        let before = evaluate(map, in: maps)
+        var cond = conditions(map, .quake)
+        cond.linkedScores = linkScores(map, in: maps, mode: .quake)
         let after = evaluate(map, cond)
         return TestOutcome(kind: "earthquake", before: before.score, after: after.score, result: after,
                            fallen: fallenIDs(after), toppled: after.toppled)
@@ -380,13 +450,9 @@ public enum Engine {
 
     /// The opponent (1) throws out the sources it doesn't trust, (2) knocks out the premises
     /// you said it would reject, then (3) leans on everything you aren't sure of.
-    public static func combat(_ map: ArgumentMap, _ p: Perspective) -> Combat {
-        var base = Conditions()
-        base.distrustKinds = p.distrustKinds
-        base.distrustLeans = p.distrustLeans
-        base.singleSourceCountsZero = p.singleSourceCountsZero
-        base.removeClouds = p.removeClouds
-        let before = evaluate(map)
+    public static func combat(_ map: ArgumentMap, _ p: Perspective, in maps: [ArgumentMap] = []) -> Combat {
+        let base = perspectiveBase(p)
+        let before = evaluate(map, in: maps)
 
         var sourcesOut: [SourceRemoval] = []
         let afterSources = evaluate(map, base)
@@ -409,6 +475,7 @@ public enum Engine {
         cond.removed = Set(rejected)
         cond.lowConvictionPressure = K.convictionPressure
         cond.fall = true
+        cond.linkedScores = linkScores(map, in: maps, mode: .combat(p))
         let after = evaluate(map, cond)
         let fallen = fallenIDs(after)
         return Combat(perspective: p, before: before.score, after: after.score, result: after, toppled: after.toppled,

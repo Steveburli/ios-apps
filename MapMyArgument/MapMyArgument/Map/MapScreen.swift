@@ -36,12 +36,13 @@ struct MapScreen: View {
 
     var body: some View {
         let map = self.map
-        let evaluation = Engine.evaluate(map)
+        let evaluation = store.evaluate(map)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header(map, evaluation)
                 TowerView(map: map, evaluation: evaluation, scene: scene, quake: quake, gust: gust)
                 testPanel(map)
+                beliefSystem(map)
                 diagnostics(map, evaluation)
                 outline(map, evaluation)
                 knowledge(map)
@@ -188,7 +189,7 @@ struct MapScreen: View {
         let map = self.map
         reset()
         testing = true
-        let outcome = Engine.wind(map)
+        let outcome = Engine.wind(map, in: store.maps)
         gust += 1
         withAnimation(.easeIn(duration: 1.1)) { scene.cloudsGone = Set(map.claims.filter(\.cloud).map(\.id)) }
         await pause(1.0)
@@ -200,7 +201,7 @@ struct MapScreen: View {
         let map = self.map
         reset()
         testing = true
-        let outcome = Engine.earthquake(map)
+        let outcome = Engine.earthquake(map, in: store.maps)
         quake += 1
         await pause(0.8)
         await finish(title: "After the earthquake", map: map, fallen: outcome.fallen, before: outcome.before, after: outcome.after,
@@ -212,7 +213,7 @@ struct MapScreen: View {
         reset()
         testing = true
         dialogueLabel = "The " + p.label
-        let outcome = Engine.combat(map, p)
+        let outcome = Engine.combat(map, p, in: store.maps)
         let lines = Engine.lines(map, outcome)
         for phase in 0...3 {
             for line in lines where line.phase == phase {
@@ -247,6 +248,36 @@ struct MapScreen: View {
         case "test": Task { await runQuake() }
         case "combat": Task { await runCombat(Perspective.find("progressive")!) }
         default: break
+        }
+    }
+
+    // MARK: Belief system
+
+    @ViewBuilder
+    func beliefSystem(_ map: ArgumentMap) -> some View {
+        let below = Set(map.claims.map(\.link).filter { !$0.isEmpty })
+        let above = store.resting(on: map.id)
+        if !below.isEmpty || !above.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Part of a belief system").font(.subheadline.weight(.bold))
+                if !below.isEmpty {
+                    Text("This map rests on \(below.count) other map\(below.count == 1 ? "" : "s"). Wind, earthquakes and opponents shake \(below.count == 1 ? "it" : "them") too.")
+                        .font(.subheadline)
+                }
+                if !above.isEmpty {
+                    Text("It holds up \(above.count == 1 ? "another map" : "\(above.count) other maps"). If it weakens, so \(above.count == 1 ? "does that map" : "do they"):")
+                        .font(.subheadline)
+                    ForEach(above) { other in
+                        Button("“\(Engine.short(other.thesis.isEmpty ? other.topic : other.thesis, 60))”") {
+                            store.path.append(.map(other.id))
+                        }
+                        .font(.subheadline.weight(.semibold))
+                    }
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.sunk, in: RoundedRectangle(cornerRadius: Theme.radius))
         }
     }
 
@@ -310,7 +341,8 @@ struct MapScreen: View {
                 }
             }
             ForEach(map.outline) { item in
-                ClaimCard(map: map, claim: item.claim, label: item.label, depth: item.depth, result: e.claims[item.claim.id])
+                ClaimCard(map: map, claim: item.claim, label: item.label, depth: item.depth, result: e.claims[item.claim.id],
+                          linkedTitle: store.map(item.claim.link).map { $0.thesis.isEmpty ? $0.topic : $0.thesis })
                     .contentShape(Rectangle())
                     .onTapGesture { if !readOnly { editing = EditTarget(id: item.claim.id) } }
                     .contextMenu {
@@ -469,7 +501,9 @@ struct MapScreen: View {
             .buttonStyle(SecondaryButtonStyle())
             Button("Delete this map", role: .destructive) { confirmDelete = true }
                 .frame(maxWidth: .infinity)
-                .confirmationDialog("Delete this map for good?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                .confirmationDialog(store.resting(on: mapID).isEmpty ? "Delete this map for good?"
+                                    : "Delete this map for good? \(store.resting(on: mapID).count) of your maps rest on it.",
+                                    isPresented: $confirmDelete, titleVisibility: .visible) {
                     Button("Delete", role: .destructive) {
                         store.delete(mapID)
                         if !store.path.isEmpty { store.path.removeLast() }
@@ -486,6 +520,8 @@ struct ClaimCard: View {
     let label: String
     let depth: Int
     let result: ClaimResult?
+    /// The title of the map this claim rests on, when it's on this phone.
+    var linkedTitle: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -510,6 +546,17 @@ struct ClaimCard: View {
             .frame(height: 6)
             .accessibilityLabel("Stability \((result?.stability ?? 0).percent)")
             FlowText(parts: meta)
+            if !claim.link.isEmpty {
+                if let linkedTitle {
+                    Text("Rests on your map “\(Engine.short(linkedTitle, 60))”\(result?.linked.map { " · \($0.percent)" } ?? "")")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                } else {
+                    Text("Rests on a map that isn't on this phone, so it holds nothing up here.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                }
+            }
             ForEach(claim.sources) { source in
                 let distrusted = map.trust(source.kind) == .distrust
                 Text("• \(source.title.isEmpty ? "Untitled source" : source.title) · \(source.kind.label.lowercased())\(source.lean == .neutral ? "" : ", \(source.lean.rawValue)-leaning")\(distrusted ? " · you don't trust these" : "")")

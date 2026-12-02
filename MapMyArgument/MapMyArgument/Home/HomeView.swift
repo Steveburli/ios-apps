@@ -65,7 +65,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Your maps").font(Theme.display(20))
                         ForEach(store.maps) { map in
-                            Button { store.path.append(.map(map.id)) } label: { MapRow(map: map, me: store.name) }
+                            Button { store.path.append(.map(map.id)) } label: { MapRow(map: map, me: store.name, evaluation: store.evaluate(map)) }
                                 .buttonStyle(.plain)
                         }
                     }
@@ -158,9 +158,10 @@ struct HomeView: View {
 struct MapRow: View {
     let map: ArgumentMap
     let me: String
+    let evaluation: Evaluation
 
     var body: some View {
-        let e = Engine.evaluate(map)
+        let e = evaluation
         HStack(spacing: 12) {
             TowerView(map: map, evaluation: e, compact: true)
                 .frame(width: 84)
@@ -199,6 +200,7 @@ struct Legend: View {
             row("chart.bar", "Posts", "are sources. One is weak (I), two moderate (II), three independent ones are braced (IXI).")
             row("cloud", "Belief clouds", "hold up what you believe without evidence. Too many and your head is in the clouds.")
             row("ant", "Termites", "eat claims you're very sure of but haven't looked into.")
+            row("building.2", "Little buildings", "are other maps a reason rests on. Stack maps to build a whole belief system.")
             row("arrow.left", "Red arrows", "are counter-arguments you haven't answered yet.")
             row("house", "The roof", "is your conclusion. Its load is how much weight your reasons carry.")
         }

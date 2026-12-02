@@ -82,6 +82,16 @@ final class Store {
 
     func isExample(_ id: String) -> Bool { id == Catalog.example.id }
 
+    /// Scores a map, counting the other maps its reasons rest on.
+    func evaluate(_ map: ArgumentMap) -> Evaluation {
+        Engine.evaluate(map, in: maps)
+    }
+
+    /// My maps that have a reason resting on this one.
+    func resting(on id: String) -> [ArgumentMap] {
+        maps.filter { $0.id != id && $0.claims.contains { $0.link == id } }
+    }
+
     func upsert(_ map: ArgumentMap) {
         var map = map
         map.updated = Ids.now()

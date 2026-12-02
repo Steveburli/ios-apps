@@ -24,7 +24,7 @@ const map = (claims, trust) => M.normalize({ topic: "t", thesis: "t", trust: tru
 
 test("the shared cases still match the engine (rerun tools/make-fixtures.mjs after a deliberate change)", () => {
   for (const c of cases.maps) {
-    const e = M.evaluate(c.map);
+    const e = M.evaluateIn(c.map, c.world);
     const x = c.expect.evaluate;
     close(e.score, x.score, c.name + " score");
     assert.equal(e.grade, x.grade, c.name);
@@ -35,7 +35,7 @@ test("the shared cases still match the engine (rerun tools/make-fixtures.mjs aft
       assert.equal(e.claims[id].status, r.status, `${c.name}/${id}`);
     }
     for (const p of M.PERSPECTIVES) {
-      const o = M.combat(c.map, p.id);
+      const o = M.combat(c.map, p.id, c.world);
       close(o.after, c.expect.combat[p.id].after, `${c.name} vs ${p.id}`);
       assert.deepEqual([...o.fallen].sort(), c.expect.combat[p.id].fallen);
     }
@@ -168,4 +168,34 @@ test("normalize repairs bad input", () => {
   assert.equal(m.claims[0].sources[0].kind, "news");
   assert.equal(m.claims[0].sources[0].lean, "neutral");
   assert.deepEqual(m.claims[0].disputedBy, ["skeptic"]);
+});
+
+test("a reason can rest on another map, and gets that map's score", () => {
+  const under = map([claim("u", { importance: 1, confidence: 100, sources: [src("a", "study"), src("b", "study"), src("c", "study")] })], { study: "trust" });
+  under.id = "under";
+  const top = map([claim("t", { link: "under" })]);
+  const alone = M.evaluate(top).claims.t;
+  assert.equal(alone.linkMissing, true);
+  assert.ok(alone.unsupported);
+  const r = M.evaluateIn(top, [under]).claims.t;
+  assert.equal(r.linkMissing, false);
+  close(r.linked, M.evaluate(under).score, "linked score");
+  assert.ok(r.strength > alone.strength);
+});
+
+test("a stress test shakes the maps underneath too", () => {
+  const under = map([claim("u", { importance: 5, cloud: true })]);
+  under.id = "under";
+  const top = map([claim("t", { importance: 5, link: "under" })]);
+  const w = M.windTest(top, [under]);
+  assert.ok(w.after < w.before);
+  assert.deepEqual(w.fallen, ["t"]);
+});
+
+test("maps that rest on each other in a loop hold nothing up through the loop", () => {
+  const a = map([claim("a1", { link: "b" })]); a.id = "a";
+  const b = map([claim("b1", { link: "a" })]); b.id = "b";
+  const scores = M.linkScores(a, [a, b], { kind: "plain" });
+  assert.deepEqual(Object.keys(scores), ["b"]);
+  assert.equal(M.evaluateIn(b, [a, b]).claims.b1.linked, 0);
 });

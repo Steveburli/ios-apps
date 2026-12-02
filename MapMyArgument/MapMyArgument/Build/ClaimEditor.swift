@@ -33,6 +33,7 @@ struct ClaimForm: View {
     let showsSurvey: Bool
     @Binding var path: [String]
     @Environment(\.dismiss) private var dismiss
+    @Environment(Store.self) private var store
 
     var claim: Binding<Claim> { $map.claim(claimID) }
     var isSub: Bool { claim.wrappedValue.parent != nil }
@@ -109,6 +110,25 @@ struct ClaimForm: View {
                         map.claims.append(kid)
                         path.append(kid.id)
                     }
+                }
+            }
+
+            let others = store.maps.filter { $0.id != map.id }
+            if !others.isEmpty || !claim.wrappedValue.link.isEmpty {
+                Section {
+                    Picker("Rests on", selection: claim.link) {
+                        Text("No other map").tag("")
+                        ForEach(others) { other in
+                            Text(Engine.short(other.thesis.isEmpty ? other.topic : other.thesis, 50)).tag(other.id)
+                        }
+                        if !claim.wrappedValue.link.isEmpty && !others.contains(where: { $0.id == claim.wrappedValue.link }) {
+                            Text("A map that isn't on this phone").tag(claim.wrappedValue.link)
+                        }
+                    }
+                } header: {
+                    Text("Rests on another of your maps")
+                } footer: {
+                    Text("Build a belief system: this reason is held up by that whole map, and stress tests shake it too.")
                 }
             }
 

@@ -29,17 +29,23 @@ xcodebuild -project MapMyArgument/MapMyArgument.xcodeproj -scheme MapMyArgument 
 - Opponents act only on what the person entered (source kinds, leans they assigned, premises they marked "would reject"). The app never decides on its own what a political group believes.
 - Nothing is sent anywhere. Sharing is a code the person copies or sends with the share sheet.
 - Swift 5 language mode, iOS 18, iPhone portrait, light and dark.
-- `-screenshots <screen>` opens one screen with sample data: home, build, survey, map, test, combat, rate, compare, how (`Support/Screenshots.swift`).
+- `-screenshots <screen>` opens one screen with sample data: home, build, survey, map, test, combat, system, rate, compare, how (`Support/Screenshots.swift`).
 - Commit, push, or change signing and the bundle ID only when the user asks.
 
 ## Status (2026-11-25)
 
 First version of both. The website was clicked through end to end in a headless browser (build, stress tests, opponent, share, rate on a second "phone", compare). The first cloud Mac build (run 64, on the branch) passed: `swift test` including the shared engine cases, the Simulator build, and 10 screenshots. Nobody has looked at those screenshots yet, and the app hasn't run on a real iPhone.
 
+## Belief systems (2026-12-02)
+
+A reason can rest on another of your maps (`Claim.link`). It gets that map's score as support, and every stress
+test runs on the maps underneath too (`linkScores` in both engines). The map screen says what a map rests on and
+what rests on it; the tower draws a linked map as a small building under the pillar, labeled with its score. A
+shared code keeps the link, but the friend usually doesn't have that map, so it holds nothing up for them.
+
 ## Ideas not built yet
 
 - Public polling: "how strong is this from the perspective of others", filtered by group. Needs a server to collect ratings.
 - Matching with a stranger who disagrees, shared maps on the site, posting to social networks.
-- Stacking maps into a whole belief system (meta-beliefs) and zooming into one supporting belief.
 - A cartoon of two people arguing (the opponent dialogue is text bubbles for now).
 - Universal links so `mapmyargument.com/#m=…` opens the app.
