@@ -48,6 +48,10 @@ xcodebuild -project Littles.xcodeproj -scheme Littles -destination 'generic/plat
 - Every push to `main` runs `.github/workflows/build.yml` on a GitHub cloud Mac: `swift test` for the Kit and an unsigned Simulator build. The report artifact is `report-Littles`, with `errors.txt` and `screens/` (the app launched with `-screenshots <screen>`, see `Littles/Support/Screenshots.swift`).
 - TestFlight: push a tag `testflight-Littles-<n>`. The App ID `com.steveburlison.littles` must exist in the developer account first (the workflow creates the provisioning profile). No iCloud, push or App Groups capabilities are needed yet.
 
+## Status (2026-12-02)
+
+The Apple Watch app was added and shipped: TestFlight build 202612021241 (run 46879705570) created the App ID `com.steveburlison.littles.watchkitapp` and its profile and uploaded the iPhone app with the watch app inside. Not yet tried on a real watch.
+
 ## Status (2026-11-26)
 
 Shipped: TestFlight run 23 (2026-11-26, 14:52 UTC) signed and uploaded build 2026112614xx after the App Store Connect app record was created.
