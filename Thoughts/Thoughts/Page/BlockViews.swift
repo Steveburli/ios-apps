@@ -312,6 +312,13 @@ struct EditorToolbar: View {
         HStack(spacing: 0) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 2) {
+                    tool("arrow.uturn.backward", "Undo") { model.undo() }
+                        .disabled(!model.canUndo)
+                        .opacity(model.canUndo ? 1 : 0.35)
+                    tool("arrow.uturn.forward", "Redo") { model.redo() }
+                        .disabled(!model.canRedo)
+                        .opacity(model.canRedo ? 1 : 0.35)
+                    Rectangle().fill(Theme.line).frame(width: 1, height: 24)
                     tool("plus", "Insert a block") { actions.openInsertMenu() }
                     Menu {
                         ForEach(BlockKind.turnIntoChoices, id: \.self) { kind in

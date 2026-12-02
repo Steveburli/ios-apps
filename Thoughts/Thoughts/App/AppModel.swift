@@ -38,6 +38,9 @@ final class AppModel {
         didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "appearance") }
     }
 
+    /// Undo and redo for every change to the pages.
+    var history = History<Workspace>()
+
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private let savesToDisk: Bool
 
@@ -101,21 +104,46 @@ final class AppModel {
 
     // MARK: - Changing pages
 
-    /// Changes a page and marks it edited.
-    func update(_ id: UUID, touch: Bool = true, _ body: (inout Page) -> Void) {
+    /// Changes a page and marks it edited. Changes with the same `undoKey` close together
+    /// (typing in one block) undo as one step.
+    func update(_ id: UUID, touch: Bool = true, undoKey: String? = nil, _ body: (inout Page) -> Void) {
         guard var page = workspace[id] else { return }
+        let before = page
         body(&page)
+        guard page != before else { return }
+        history.record(workspace, key: undoKey)
         if touch { page.edited = Date() }
         workspace[id] = page
         changed()
     }
 
-    func updateBlocks(_ pageID: UUID, _ body: (inout [Block]) -> Void) {
-        update(pageID) { body(&$0.blocks) }
+    func updateBlocks(_ pageID: UUID, undoKey: String? = nil, _ body: (inout [Block]) -> Void) {
+        update(pageID, undoKey: undoKey) { body(&$0.blocks) }
     }
 
     func mutate(_ body: (inout Workspace) -> Void) {
-        body(&workspace)
+        var next = workspace
+        body(&next)
+        guard next != workspace else { return }
+        history.record(workspace)
+        workspace = next
+        changed()
+    }
+
+    // MARK: - Undo
+
+    var canUndo: Bool { history.canUndo }
+    var canRedo: Bool { history.canRedo }
+
+    func undo() {
+        guard let previous = history.undo(workspace) else { return }
+        workspace = previous
+        changed()
+    }
+
+    func redo() {
+        guard let next = history.redo(workspace) else { return }
+        workspace = next
         changed()
     }
 
@@ -199,7 +227,7 @@ final class AppModel {
     // MARK: - Databases
 
     func setValue(_ value: PropertyValue?, row: UUID, property: UUID) {
-        update(row) { $0.setValue(value, for: property) }
+        update(row, undoKey: "value-\(row)-\(property)") { $0.setValue(value, for: property) }
     }
 
     func updateSchema(_ databaseID: UUID, _ body: (inout DatabaseSchema) -> Void) {

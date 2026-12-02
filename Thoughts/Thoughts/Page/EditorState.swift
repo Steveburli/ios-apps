@@ -42,7 +42,7 @@ struct BlockActions {
         var follow: CursorTarget?
         var finalText = newText
         var kind: BlockKind = .text
-        model.updateBlocks(pageID) { blocks in
+        model.updateBlocks(pageID, undoKey: "text-\(id)") { blocks in
             guard let i = blocks.firstIndex(where: { $0.id == id }) else { return }
             blocks[i].text = newText
             if let match = MarkdownShortcut.match(newText, in: blocks[i].kind) {

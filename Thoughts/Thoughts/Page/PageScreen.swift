@@ -66,7 +66,7 @@ struct PageScreen: View {
         }
         .background(Theme.paper)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if editor.focusedBlockID != nil {
+            if let focused = editor.focusedBlockID, page.blocks.contains(where: { $0.id == focused }) {
                 VStack(spacing: 0) {
                     if editor.slash != nil && !editor.slashResults.isEmpty {
                         SlashMenu(editor: editor, actions: actions)
@@ -81,6 +81,12 @@ struct PageScreen: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Breadcrumb(pageID: pageID)
+            }
+            if model.canUndo && editor.focusedBlockID == nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { model.undo() } label: { Image(systemName: "arrow.uturn.backward") }
+                        .accessibilityLabel("Undo")
+                }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -269,10 +275,10 @@ struct PageHeader: View {
                 // Return in the title goes to the first line of the page.
                 if newValue.contains("\n") {
                     let cleaned = newValue.replacingOccurrences(of: "\n", with: "")
-                    model.update(pageID) { $0.title = cleaned }
+                    model.update(pageID, undoKey: "title-\(pageID)") { $0.title = cleaned }
                     if model.page(pageID)?.kind == .document { actions.focusStart() } else { titleFocused = false }
                 } else {
-                    model.update(pageID) { $0.title = newValue }
+                    model.update(pageID, undoKey: "title-\(pageID)") { $0.title = newValue }
                 }
             }
         )
