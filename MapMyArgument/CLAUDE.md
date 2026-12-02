@@ -4,7 +4,7 @@ An iPhone app and a website that turn an argument into a building and stress-tes
 
 ## Layout
 
-- `web/`: the website, plain HTML/CSS/JS with no build step and no server. `js/engine.js` (scoring, the reference), `js/catalog.js` (topics and the example maps, the single source for both apps), `js/tower.js` (the SVG building and its animations), `js/app.js` (screens: home, build, map, rate, compare, how; picked by `#hash`). Maps are kept in localStorage (`mma.v1`).
+- `web/`: the website, plain HTML/CSS/JS with no build step and no server. `js/engine.js` (scoring, the reference), `js/catalog.js` (topics and the example maps, the single source for both apps), `js/tower.js` (the SVG building and its animations), `js/cartoon.js` (the two arguing figures), `js/app.js` (screens: home, build, map, rate, compare, how; picked by `#hash`). Maps are kept in localStorage (`mma.v1`).
 - `Packages/ArgumentKit`: Foundation-only Swift logic plus XCTest. `Models.swift` (the same JSON shape as the website, decoded leniently), `Engine.swift`, `Compare.swift` (also `ShareCode`), `Catalog.swift` (generated).
 - `MapMyArgument.xcodeproj` is an Xcode 16 synchronized-folder project (objectVersion 77). Files added under `MapMyArgument/` join the app target automatically; never edit `project.pbxproj` just to add a file.
 - `MapMyArgument/App`: `Store` (@Observable; saves maps, source trust, name and the unfinished draft as JSON in UserDefaults under `maps.v1`; owns the navigation path, the map being rated and the open comparison).
@@ -43,9 +43,16 @@ test runs on the maps underneath too (`linkScores` in both engines). The map scr
 what rests on it; the tower draws a linked map as a small building under the pillar, labeled with its score. A
 shared code keeps the link, but the friend usually doesn't have that map, so it holds nothing up for them.
 
+## The argument as a cartoon, and revising (2026-12-02)
+
+An opponent's attack plays as two stick figures (you and them) trading lines in speech bubbles: `web/js/cartoon.js`
+and `Map/ArguingScene.swift`, which share the same script (your protest when a premise is knocked out, your last
+word when the tower stands or topples). The words still come from the engine's combat lines; the full transcript
+stays below. After any test, each claim that fell offers Shore it up (edit), I'm less sure now (−20%), Drop it, and
+Rethink my position when the tower toppled, which is the notes' "decide after if you want to revise your position".
+
 ## Ideas not built yet
 
 - Public polling: "how strong is this from the perspective of others", filtered by group. Needs a server to collect ratings.
 - Matching with a stranger who disagrees, shared maps on the site, posting to social networks.
-- A cartoon of two people arguing (the opponent dialogue is text bubbles for now).
 - Universal links so `mapmyargument.com/#m=…` opens the app.

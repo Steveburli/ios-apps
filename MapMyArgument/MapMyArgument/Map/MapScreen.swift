@@ -12,7 +12,7 @@ struct MapScreen: View {
     @State private var gust = 0
     @State private var testing = false
     @State private var testNote: TestNote?
-    @State private var dialogue: [Engine.Line] = []
+    @State private var dialogue: [ToonLine] = []
     @State private var dialogueLabel = ""
     @State private var editing: EditTarget?
     @State private var confirmDelete = false
@@ -25,6 +25,8 @@ struct MapScreen: View {
         let body: String
         let fell: Bool
         let toppled: Bool
+        /// The claims that fell, for "Revise your position?".
+        let fallenIDs: [String]
     }
 
     struct EditTarget: Identifiable {
@@ -132,26 +134,72 @@ struct MapScreen: View {
             .disabled(testing || map.claims.isEmpty)
             if let note = testNote {
                 Notice(title: note.title, text: note.body, tone: note.toppled ? .bad : note.fell ? .warn : .good)
+                revise(map, note)
                 Button("Rebuild the tower") { reset() }
                     .buttonStyle(SecondaryButtonStyle())
             }
             if !dialogue.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(dialogue.enumerated()), id: \.offset) { _, line in
-                        if line.who == .them {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(dialogueLabel.uppercased()).font(Theme.mono(10)).foregroundStyle(Theme.muted)
-                                Text(line.text).font(.subheadline)
-                            }
-                            .padding(10)
-                            .background(Theme.sunk, in: RoundedRectangle(cornerRadius: 12))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        } else {
-                            Text(line.text).font(.subheadline.italic()).foregroundStyle(Theme.muted)
-                                .frame(maxWidth: .infinity)
-                                .multilineTextAlignment(.center)
+                ArguingScene(label: dialogueLabel, lines: dialogue)
+                DisclosureGroup("Everything that was said") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(Array(dialogue.enumerated()), id: \.offset) { _, line in
+                            Text((line.who == .you ? "You: " : line.who == .them ? dialogueLabel + ": " : "") + line.text)
+                                .font(line.who == .narrator ? .footnote.italic() : .footnote)
+                                .foregroundStyle(line.who == .narrator ? Theme.muted : Theme.ink)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
+                    .padding(.top, 6)
+                }
+                .font(.subheadline.weight(.semibold))
+                .tint(Theme.accent)
+            }
+        }
+    }
+
+    /// "Revise your position?": quick ways to deal with each claim that fell.
+    @ViewBuilder
+    func revise(_ map: ArgumentMap, _ note: TestNote) -> some View {
+        let labels = map.labels
+        let fell = note.fallenIDs.compactMap { id in map.claims.first { $0.id == id } }
+        if !fell.isEmpty && readOnly {
+            Text("Make an editable copy of the example to revise it.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        } else if !fell.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Eyebrow("Revise your position?")
+                ForEach(fell) { claim in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("\(labels[claim.id] ?? "")  \(claim.text)  ·  \(claim.confidence)% sure")
+                            .font(.subheadline)
+                        HStack(spacing: 14) {
+                            Button("Shore it up") { editing = EditTarget(id: claim.id) }
+                            Button("I'm less sure now") {
+                                var copy = map
+                                if let i = copy.index(of: claim.id) {
+                                    copy.claims[i].confidence = max(0, copy.claims[i].confidence - 20)
+                                    store.upsert(copy)
+                                }
+                            }
+                            .disabled(claim.confidence <= 0)
+                            Button("Drop it", role: .destructive) {
+                                var copy = map
+                                copy.removeClaim(claim.id)
+                                store.upsert(copy)
+                            }
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .buttonStyle(.borderless)
+                    }
+                    Divider()
+                }
+                if note.toppled {
+                    Button("Rethink my position") {
+                        store.editPosition(of: mapID)
+                        store.path.append(.build)
+                    }
+                    .font(.footnote.weight(.semibold))
                 }
             }
         }
@@ -182,7 +230,7 @@ struct MapScreen: View {
         testNote = TestNote(
             title: toppled ? "\(title): it toppled" : "\(title): \(after.percent) stable (was \(before.percent))",
             body: names.isEmpty ? "Nothing fell." : "\(names.count == 1 ? "This fell" : "These fell"): \(names.joined(separator: "; ")).",
-            fell: !names.isEmpty, toppled: toppled)
+            fell: !names.isEmpty, toppled: toppled, fallenIDs: fallen)
     }
 
     func runWind() async {
@@ -214,11 +262,11 @@ struct MapScreen: View {
         testing = true
         dialogueLabel = "The " + p.label
         let outcome = Engine.combat(map, p, in: store.maps)
-        let lines = Engine.lines(map, outcome)
+        let lines = ToonLine.script(Engine.lines(map, outcome), toppled: outcome.toppled)
         for phase in 0...3 {
             for line in lines where line.phase == phase {
                 withAnimation { dialogue.append(line) }
-                await pause(0.6)
+                await pause(Screenshots.isActive ? 0.3 : 1.2)
             }
             switch phase {
             case 0:
