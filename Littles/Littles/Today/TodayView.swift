@@ -135,6 +135,10 @@ struct TodayView: View {
             } else {
                 model.start(.sleep, kidID: kid.id)
             }
+        case .brush, .bath:
+            // Nothing to fill in: log it now. Tap the entry in the log to change the time.
+            model.save(LogEntry(kidID: kid.id, kind: kind, start: when))
+            model.banner = "\(kind.emoji) Logged \(kind == .brush ? "brushing" : "a bath") for \(kid.name)."
         default:
             var entry = LogEntry(kidID: kid.id, kind: kind, start: when)
             prefill(&entry, kid: kid)

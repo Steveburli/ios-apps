@@ -196,13 +196,22 @@ public struct RoutineChart: Codable, Identifiable, Hashable {
     ]
 }
 
-public struct ChartStep: Codable, Hashable {
+public struct ChartStep: Codable, Hashable, Identifiable {
+    public var id: String
     public var emoji: String
     public var title: String
 
-    public init(emoji: String, title: String) {
+    public init(id: String = UUID().uuidString, emoji: String, title: String) {
+        self.id = id
         self.emoji = emoji
         self.title = title
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        emoji = try c.decodeIfPresent(String.self, forKey: .emoji) ?? "⭐️"
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
     }
 }
 

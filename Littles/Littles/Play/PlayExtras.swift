@@ -177,7 +177,10 @@ struct Weather: Equatable {
     }
 
     static func fetch(latitude: Double, longitude: Double) async -> Weather? {
-        let url = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=\(latitude)&longitude=\(longitude)&current=temperature_2m,weather_code&daily=temperature_2m_max,precipitation_probability_max&temperature_unit=fahrenheit&timezone=auto&forecast_days=1")
+        // Rounded to about a kilometer: plenty for the weather, and less precise to share.
+        let lat = String(format: "%.2f", latitude)
+        let lon = String(format: "%.2f", longitude)
+        let url = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=\(lat)&longitude=\(lon)&current=temperature_2m,weather_code&daily=temperature_2m_max,precipitation_probability_max&temperature_unit=fahrenheit&timezone=auto&forecast_days=1")
         guard let url, let result = try? await URLSession.shared.data(from: url) else { return nil }
         let data = result.0
         struct Response: Decodable {

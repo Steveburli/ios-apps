@@ -90,12 +90,11 @@ struct ChartEditor: View {
                     KidsToggle(kidIDs: $chart.kidIDs)
                 }
                 Section("Steps") {
-                    ForEach(chart.steps.indices, id: \.self) { index in
+                    ForEach($chart.steps) { $step in
                         HStack {
-                            TextField("🙂", text: Binding(get: { chart.steps[index].emoji },
-                                                          set: { chart.steps[index].emoji = String($0.prefix(2)) }))
+                            TextField("🙂", text: $step.emoji)
                                 .frame(width: 44)
-                            TextField("Step", text: Binding(get: { chart.steps[index].title }, set: { chart.steps[index].title = $0 }))
+                            TextField("Step", text: $step.title)
                         }
                     }
                     .onDelete { chart.steps.remove(atOffsets: $0) }

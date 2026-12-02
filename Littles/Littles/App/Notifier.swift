@@ -105,8 +105,19 @@ enum Notifier {
             }
         }
 
-        // iOS keeps 64 pending at most: the soonest first.
-        let wanted = Array(requests.prefix(64))
+        // iOS keeps 64 pending at most: medicine, checkups, leaving for school and
+        // routines before potty reminders, which are the most numerous.
+        func rank(_ id: String) -> Int {
+            if id.contains("-med-") { return 0 }
+            if id.contains("-checkup-") { return 1 }
+            if id.contains("-leave-") { return 2 }
+            if id.contains("-routine-") { return 3 }
+            return 4
+        }
+        let wanted = requests.enumerated()
+            .sorted { (rank($0.element.identifier), $0.offset) < (rank($1.element.identifier), $1.offset) }
+            .prefix(64)
+            .map { $0.element }
         let center = UNUserNotificationCenter.current()
         center.getPendingNotificationRequests { pending in
             let old = pending.map { $0.identifier }.filter { $0.hasPrefix("littles-") || $0.hasPrefix("routine-") }
