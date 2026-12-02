@@ -192,6 +192,49 @@
       "address": "1 Carter Green, Carmel, IN 46032",
       "teaser": "a domed concert hall that looks like it belongs in Renaissance Italy.",
       "narration": "This domed building is the Palladium, the concert hall at the heart of the Center for the Performing Arts in Carmel. It opened on January 29, 2011, and seats about sixteen hundred people. Its design draws on the Renaissance villas of the Italian architect Andrea Palladio, which is where it gets its name. The lawn in front, Carter Green, hosts festivals and an ice rink in winter."
+    },
+    {
+      "id": "westfield-welcome",
+      "kind": "area",
+      "category": "area",
+      "title": "Welcome to Westfield",
+      "subtitle": "A Quaker town on the road to freedom",
+      "location": {
+        "lat": 40.0428,
+        "lon": -86.1275
+      },
+      "radius": 4500,
+      "priority": 0,
+      "narration": "Welcome to Westfield. The town was founded on May 6, 1834, by Quakers from North Carolina, including Asa Bales, Ambrose Osborne and Simon Moon. Many of those settlers were committed opponents of slavery, and Westfield became a stop on the Underground Railroad, with at least eight documented stations where freedom seekers were sheltered on their way north. Asa Bales was one of its leaders, and he gave land for the Anti-Slavery Friends meeting house and cemetery. That cemetery is still there today, in a park named for him."
+    },
+    {
+      "id": "morse",
+      "category": "nature",
+      "title": "Morse Reservoir",
+      "subtitle": "Cicero Creek, dammed in the 1950s",
+      "location": {
+        "lat": 40.103,
+        "lon": -86.04
+      },
+      "radius": 1500,
+      "priority": 2,
+      "teaser": "Morse Reservoir, which once doubled the Indianapolis water supply.",
+      "narration": "You're near Morse Reservoir. The Indianapolis Water Company built it by putting an earthen dam across Cicero Creek, with construction starting in 1953. The reservoir was dedicated on July 31, 1956, and named for the company's president, Howard S. Morse. It was the third major reservoir built to serve Indianapolis, and it doubled the region's water supply. It's still owned by Citizens Energy Group, and today its shoreline is lined with homes and marinas."
+    },
+    {
+      "id": "grand-park",
+      "category": "entertainment",
+      "title": "Grand Park",
+      "subtitle": "Westfield's youth sports campus",
+      "location": {
+        "lat": 40.05806,
+        "lon": -86.14889
+      },
+      "radius": 600,
+      "priority": 2,
+      "address": "19000 Grand Park Boulevard, Westfield, IN",
+      "teaser": "a sports campus with more than fifty fields.",
+      "narration": "This is Grand Park, the sports campus that put Westfield on the map for traveling teams. It opened in June of 2014 and covers about four hundred acres, with twenty-six baseball and softball diamonds and thirty-one fields for soccer, football and lacrosse. An indoor events center followed in 2016. On a summer weekend, families from all over the Midwest come here for tournaments."
     }
   ],
   "demoRoute": [

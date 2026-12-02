@@ -71,5 +71,5 @@ The cloud build is green (run 68): all 29 GuideKit tests pass, the app builds fo
 1. Look at the screenshots in `report-FishersGuide` and fix anything that looks off.
 2. Register the App ID `com.steveburlison.fishersguide` and ship a TestFlight build (ask first).
 3. Drive the demo route for real: City Hall, then Allisonville Rd north past Conner Prairie, the Noblesville square, Potter's Bridge, Ruoff and Geist. Tune `radius`, `leadSeconds` and the stories.
-4. More stops (Fishers AgriPark, Saxony, Morse Reservoir, Cool Creek Park, the Carmel Arts & Design District, Westfield's Grand Park). Record real voice clips for the best ones.
+4. More stops. Morse Reservoir, Grand Park and a Westfield welcome were added on 2026-12-02. Researched but waiting on trustworthy coordinates: Fishers AgriPark (11171 Florida Rd, SE corner of 113th St and Florida Rd; opened 2020, about 33 acres, city-owned urban farm) and Cool Creek Park (2000 E 151st St, Carmel; opened 1990 by Hamilton County Parks, 90 acres, 4 miles of trails, nature center). Also still to do: Saxony and the Carmel Arts & Design District. Record real voice clips for the best stops.
 5. App Store screenshots (6.9-inch, 1320 × 2868) and the listing.

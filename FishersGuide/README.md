@@ -9,6 +9,6 @@ A hands-free, GPS-triggered driving tour of Fishers, Noblesville, Carmel and the
 - **Offline.** Every story is on the phone.
 - **Demo drive.** A pretend car drives the route so you can hear how it works from the couch.
 
-12 stops to start: Fishers City Hall and the Nickel Plate District, Ritchey Woods, Conner Prairie, the Hamilton County Courthouse Square, Potter's Covered Bridge, Strawtown Koteewi Park, Ruoff Music Center, Geist Reservoir, the Palladium, plus town welcomes for Fishers, Noblesville and Carmel.
+15 stops to start: Fishers City Hall and the Nickel Plate District, Ritchey Woods, Conner Prairie, the Hamilton County Courthouse Square, Potter's Covered Bridge, Strawtown Koteewi Park, Ruoff Music Center, Geist Reservoir, Morse Reservoir, Grand Park, the Palladium, plus town welcomes for Fishers, Noblesville, Carmel and Westfield.
 
 See `CLAUDE.md` for how it's built and how to add stops.
