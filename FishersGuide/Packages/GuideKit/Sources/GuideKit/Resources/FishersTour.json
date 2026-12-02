@@ -235,6 +235,21 @@
       "address": "19000 Grand Park Boulevard, Westfield, IN",
       "teaser": "a sports campus with more than fifty fields.",
       "narration": "This is Grand Park, the sports campus that put Westfield on the map for traveling teams. It opened in June of 2014 and covers about four hundred acres, with twenty-six baseball and softball diamonds and thirty-one fields for soccer, football and lacrosse. An indoor events center followed in 2016. On a summer weekend, families from all over the Midwest come here for tournaments."
+    },
+    {
+      "id": "cool-creek",
+      "category": "nature",
+      "title": "Cool Creek Park",
+      "subtitle": "Woods, trails and a nature center",
+      "location": {
+        "lat": 40.0102,
+        "lon": -86.1254
+      },
+      "radius": 500,
+      "priority": 1,
+      "address": "2000 East 151st Street, Carmel, IN 46033",
+      "teaser": "a wooded county park that's a favorite of bird watchers.",
+      "narration": "This is Cool Creek Park. Hamilton County Parks opened it in 1990, and its ninety acres of woods hold about four miles of trails along Cool Creek, plus a nature center about the area's native plants and animals. In spring it's one of the best places in central Indiana to watch songbirds passing through on their migration north."
     }
   ],
   "demoRoute": [
