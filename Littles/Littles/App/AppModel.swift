@@ -65,6 +65,7 @@ final class AppModel: ObservableObject {
         }
         Notifier.sync(state)
         LiveTimers.sync(state)
+        WatchBridge.shared.push(state)
     }
 
     func select(_ id: String) {

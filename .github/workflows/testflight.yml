@@ -74,7 +74,9 @@ jobs:
             MutualSwipe) bundle=com.steveburlison.mutualswipe ;;
             Littles) bundle=com.steveburlison.littles
               # The Live Activity extension, with its own App ID and profile.
-              echo "WIDGETS_BUNDLE_ID=com.steveburlison.littles.widgets" >> "$GITHUB_ENV" ;;
+              echo "WIDGETS_BUNDLE_ID=com.steveburlison.littles.widgets" >> "$GITHUB_ENV"
+              # The Apple Watch app, embedded in the iPhone app.
+              echo "WATCH_BUNDLE_ID=com.steveburlison.littles.watchkitapp" >> "$GITHUB_ENV" ;;
             Thoughts) bundle=com.steveburlison.thoughts ;;
             MapMyArgument) bundle=com.steveburlison.mapmyargument ;;
             FishersGuide) bundle=com.steveburlison.fishersguide ;;
@@ -107,7 +109,7 @@ jobs:
         run: |
           # A new app's App IDs are created on first ship; for an existing one this
           # just reports that it's already there.
-          for bundle in "$BUNDLE_ID" ${WIDGETS_BUNDLE_ID:+"$WIDGETS_BUNDLE_ID"}; do
+          for bundle in "$BUNDLE_ID" ${WIDGETS_BUNDLE_ID:+"$WIDGETS_BUNDLE_ID"} ${WATCH_BUNDLE_ID:+"$WATCH_BUNDLE_ID"}; do
             if app-store-connect bundle-ids list --bundle-id-identifier "$bundle" --strict-match-identifier --platform IOS 2>/dev/null | grep -q "$bundle"; then
               echo "App ID $bundle already exists"
             else
@@ -118,8 +120,8 @@ jobs:
       - name: Get the signing certificate and profiles
         run: |
           keychain initialize
-          # The app, plus its widgets extension when it has one (WIDGETS_BUNDLE_ID).
-          for bundle in "$BUNDLE_ID" ${WIDGETS_BUNDLE_ID:+"$WIDGETS_BUNDLE_ID"}; do
+          # The app, plus its widgets extension (WIDGETS_BUNDLE_ID) and watch app (WATCH_BUNDLE_ID) when it has them.
+          for bundle in "$BUNDLE_ID" ${WIDGETS_BUNDLE_ID:+"$WIDGETS_BUNDLE_ID"} ${WATCH_BUNDLE_ID:+"$WATCH_BUNDLE_ID"}; do
             app-store-connect fetch-signing-files "$bundle" \
               --platform IOS \
               --type IOS_APP_STORE \
@@ -146,7 +148,7 @@ jobs:
             done
           }
           IFS=$'\n'
-          for bundle in "$BUNDLE_ID" ${WIDGETS_BUNDLE_ID:+"$WIDGETS_BUNDLE_ID"}; do
+          for bundle in "$BUNDLE_ID" ${WIDGETS_BUNDLE_ID:+"$WIDGETS_BUNDLE_ID"} ${WATCH_BUNDLE_ID:+"$WATCH_BUNDLE_ID"}; do
             profile="$(profile_for "$bundle")"
             if [ -z "$profile" ]; then
               echo "::error::No provisioning profile was downloaded for $bundle."
@@ -157,6 +159,8 @@ jobs:
             name="$(security cms -D -i "$profile" | plutil -extract Name raw -o - -)"
             if [ "$bundle" = "$BUNDLE_ID" ]; then
               echo "PROFILE_NAME=$name" >> "$GITHUB_ENV"
+            elif [ "$bundle" = "${WATCH_BUNDLE_ID:-}" ]; then
+              echo "WATCH_PROFILE_NAME=$name" >> "$GITHUB_ENV"
             else
               echo "WIDGETS_PROFILE_NAME=$name" >> "$GITHUB_ENV"
             fi
@@ -179,6 +183,7 @@ jobs:
             SHIP_CODE_SIGN_IDENTITY="Apple Distribution" \
             SHIP_PROVISIONING_PROFILE="$PROFILE_NAME" \
             SHIP_WIDGETS_PROVISIONING_PROFILE="${WIDGETS_PROFILE_NAME:-}" \
+            SHIP_WATCH_PROVISIONING_PROFILE="${WATCH_PROFILE_NAME:-}" \
             archive 2>&1 | tee archive.log
 
       - name: Sign and upload to App Store Connect
@@ -191,6 +196,9 @@ jobs:
           widgets_profile=""
           if [ -n "${WIDGETS_BUNDLE_ID:-}" ]; then
             widgets_profile="<key>${WIDGETS_BUNDLE_ID}</key><string>${WIDGETS_PROFILE_NAME}</string>"
+          fi
+          if [ -n "${WATCH_BUNDLE_ID:-}" ]; then
+            widgets_profile="${widgets_profile}<key>${WATCH_BUNDLE_ID}</key><string>${WATCH_PROFILE_NAME}</string>"
           fi
 
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST

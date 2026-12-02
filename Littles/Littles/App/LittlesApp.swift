@@ -7,6 +7,7 @@ struct LittlesApp: App {
 
     init() {
         LittlesShortcuts.updateAppShortcutParameters()
+        WatchBridge.shared.activate()
     }
 
     var body: some Scene {
