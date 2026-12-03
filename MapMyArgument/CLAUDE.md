@@ -51,6 +51,20 @@ word when the tower stands or topples). The words still come from the engine's c
 stays below. After any test, each claim that fell offers Shore it up (edit), I'm less sure now (−20%), Drop it, and
 Rethink my position when the tower toppled, which is the notes' "decide after if you want to revise your position".
 
+## Next up (planned 2026-12-03, not started)
+
+1. **Friends push back, not just rate.** In the rating flow (web `js/app.js` `viewRate` step 1, app `Compare/RateFlow.swift`), let the friend object to any claim: an optional text, plus chips for common fallacies that fill in the start of it. Store each objection as a counter on that claim in the friend's rating map (`receive()` / `Store.receive` currently clears counters, which is fine; the friend adds new ones). In the comparison (web `viewCompare`, app `CompareView`), show their objections on the matched claims, and when it's my own map (`canAdopt`) offer "Add to my map as a counter-argument", which appends an unanswered counter (strength 3, skip duplicates by text) to my claim. No engine change, so the shared fixtures stay as they are. Put the fallacy list in `web/js/catalog.js` as `FALLACIES` and extend `tools/gen-swift-catalog.mjs` to write `Catalog.fallacies`:
+   - Cherry-picked: This only counts the facts that agree.
+   - Correlation, not causation: Two things happening together doesn't mean one causes the other.
+   - Just an anecdote: One story isn't a trend.
+   - Appeal to authority: Someone important saying so isn't evidence.
+   - Slippery slope: It doesn't follow that one step leads all the way to the worst case.
+   - Straw man: That argues against a weaker version of the other side.
+   - False choice: There are more than two options here.
+   - Circular: This assumes what it's trying to prove.
+2. **App Store listing**: `MapMyArgument/APP-STORE-LISTING.md` in the same format as `MutualSwipe/APP-STORE-LISTING.md` (name with backups, subtitle, promotional text, description, keywords, privacy answers: no data collected, What to Test).
+3. **Put the website online**: the repo is public and GitHub Pages is off. Add a workflow that deploys `MapMyArgument/web` to Pages on pushes to `main` that touch it, plus a `privacy.html` the App Store listing can link to. Steve has to turn Pages on (Settings → Pages → Source: GitHub Actions) and decide on the mapmyargument.com domain; ask before anything goes public.
+
 ## Ideas not built yet
 
 - Public polling: "how strong is this from the perspective of others", filtered by group. Needs a server to collect ratings.
