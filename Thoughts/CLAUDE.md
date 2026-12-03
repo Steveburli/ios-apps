@@ -48,6 +48,15 @@ Undo and redo were added on 2026-12-02: in the bar above the keyboard, and in th
 
 Not yet built: sync and sharing (everything stays on the phone), inline text styling (bold, links), images and files, block drag handles, more than one view per database, and relations or formulas.
 
+## In progress: inline formatting (handed off 2026-12-03)
+
+Bold, italic, strikethrough, code and links are stored as Markdown marks in a block's text; the editor shows them styled with the marks dimmed. Done in the Kit (not yet run on CI): `InlineMarkdown` (`spans`, `plain`, `toggle`, `addLink`, `link(at:)`, `openableURL`) with `InlineMarkdownTests`, search snippets without marks, and `CursorTarget.length` for a selection. Still to do in the app:
+
+1. `BlockTextView`: style the text with `InlineMarkdown.spans` (bold/italic add font traits, strikethrough, code in a monospaced font on `codeBackground`, links in the accent color and underlined, markers in the faint color; skip `.code` blocks and while `markedTextRange` is set). Restyle in `updateUIView` and in `textViewDidChange` through the text storage, and reset `typingAttributes` to the plain attributes. Add `onSelectionChange(NSRange)` from `textViewDidChangeSelection` (not while `updateUIView` is setting text). Make `cursorRequest` an `NSRange` so a selection can be restored. Add `uiFaint`, `uiAccent` and `uiCodeBackground` to `Theme`.
+2. `EditorState`: keep the focused block's selection. `BlockActions.format(_:)` calls `InlineMarkdown.toggle` and sets `pending` with the new selection; `addLink(_:)` calls `InlineMarkdown.addLink`. Present the link alert from `PageScreen` (the toolbar goes away when the alert takes the keyboard), with the block and selection captured when the button is tapped.
+3. `EditorToolbar`: buttons for bold, italic, strikethrough, code and link after Turn into, hidden for code and non-text blocks; an open-link button when the cursor is in a link (`openURL` with `InlineMarkdown.openableURL`).
+4. Put a formatted line in `Workspace.sample` so the screenshots show it, then update the Status section.
+
 ## Next tasks, in order
 
 1. Keep the GitHub build green after every change.

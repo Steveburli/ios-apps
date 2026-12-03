@@ -39,7 +39,7 @@ extension Workspace {
             var snippet: String?
             if !inTitle || rank > 0 {
                 if let line = foldedBody.firstIndex(where: { line in words.contains { line.contains($0) } }) {
-                    snippet = Workspace.snippet(body[line], around: words.first { foldedBody[line].contains($0) } ?? words[0])
+                    snippet = Workspace.snippet(InlineMarkdown.plain(body[line]), around: words.first { foldedBody[line].contains($0) } ?? words[0])
                 }
             }
             found.append((rank, page.edited, SearchResult(pageID: page.id, inTitle: inTitle, snippet: snippet)))

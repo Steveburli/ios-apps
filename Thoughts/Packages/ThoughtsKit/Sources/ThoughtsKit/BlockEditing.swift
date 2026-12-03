@@ -5,10 +5,13 @@ import Foundation
 public struct CursorTarget: Equatable, Sendable {
     public var blockID: UUID
     public var offset: Int
+    /// How much text after `offset` is selected (0 for a plain cursor).
+    public var length: Int
 
-    public init(blockID: UUID, offset: Int) {
+    public init(blockID: UUID, offset: Int, length: Int = 0) {
         self.blockID = blockID
         self.offset = offset
+        self.length = length
     }
 }
 
