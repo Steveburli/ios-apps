@@ -62,9 +62,9 @@ Facts in the stories were checked against Wikipedia, the City of Fishers history
 
 Same as the other apps (see the repo README): code is edited without a local compiler, and every push to `main` runs `.github/workflows/build.yml` (GuideKit tests, unsigned Simulator build, screenshots `map playing stops stop settings welcome` plus a dark `map`). Read `report-FishersGuide` → `errors.txt`. TestFlight uses the `testflight-FishersGuide-<n>` tag. The App ID `com.steveburlison.fishersguide` must exist in the developer account first; the workflow creates the profile.
 
-## Status (2026-11-25)
+## Status (2026-12-03)
 
-The cloud build is green (run 68): all 29 GuideKit tests pass, the app builds for the Simulator, and the screenshots run without a crash. The screenshots haven't been looked at yet. It hasn't run on a real iPhone.
+16 stops. Builds through run 46875603860 (15 stops) are green: 29 GuideKit tests pass, the Simulator build succeeds, and 7 screenshots are captured. The Cool Creek Park commit's FishersGuide job (run 46951791270) was cancelled by the runner with no log, while the other apps passed. It was re-run on 2026-12-03, so check that result first. Nobody has looked at the screenshots yet, and it hasn't run on a real iPhone. Everything is on branch `claude/laughing-brown-2fy9qu`, not yet merged to `main`.
 
 ## Next tasks, in order
 
