@@ -69,7 +69,9 @@ final class AppModel {
     private(set) var stretchRoutines: [StretchRoutine]
     var routineSheet: RoutineSheet?
     var tab: AppTab = .workout
-    private(set) var selection = GroupSelection()
+    private(set) var selection = GroupSelection() {
+        didSet { if oldValue != selection { reschedulePacing() } }
+    }
     private(set) var screen: Screen = .home
     private(set) var session: WorkoutSession?
     private(set) var stretch: StretchSession?
@@ -79,7 +81,10 @@ final class AppModel {
         didSet { defaults.set(durationMinutes, forKey: Keys.duration) }
     }
     var cardioOn: Bool {
-        didSet { defaults.set(cardioOn, forKey: Keys.cardioOn) }
+        didSet {
+            defaults.set(cardioOn, forKey: Keys.cardioOn)
+            reschedulePacing()
+        }
     }
     /// The cardio slider's value. `cardioMinutesForWorkout` fits it to the duration.
     var cardioMinutes: Int {
@@ -91,6 +96,21 @@ final class AppModel {
     /// Length of the Stretch tab's automatic routine, in minutes.
     var stretchMinutes: Int {
         didSet { defaults.set(stretchMinutes, forKey: Keys.stretchMinutes) }
+    }
+    /// Workday pacing: spread the sets across the workday. Saved apart from the
+    /// program, so Reset Program keeps it.
+    var pacing: PacingSettings {
+        didSet {
+            guard pacing != oldValue else { return }
+            savePacing()
+            if pacing.enabled && !oldValue.enabled { RestNotifier.requestPermission() }
+            reschedulePacing()
+        }
+    }
+    var showingPacingSettings = false
+    /// The day ("yyyy-MM-dd") a workout was last started, so pacing nudges stop for that day.
+    private var pacingStartedDay: String? {
+        didSet { defaults.set(pacingStartedDay, forKey: Keys.pacingStartedDay) }
     }
     /// Adds the groups coming up next to the automatic routine.
     var stretchUpcoming: Bool {
@@ -109,6 +129,8 @@ final class AppModel {
         static let stretchRoutines = "stretchRoutines.v1"
         static let stretchMinutes = "stretchMinutes"
         static let stretchUpcoming = "stretchUpcoming"
+        static let pacing = "pacing.v1"
+        static let pacingStartedDay = "pacing.startedDay"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -126,6 +148,10 @@ final class AppModel {
             stretchRoutines = Screenshots.sampleRoutines()
             stretchMinutes = StretchPlanner.defaultMinutes
             stretchUpcoming = false
+            // Every day is a workday in the screenshots, so the card always shows a plan.
+            pacing = PacingSettings(enabled: true, workdays: Set(1...7), name: "Steve")
+            pacingStartedDay = nil
+            showingPacingSettings = Screenshots.screen == "pacingsettings"
             openScreenshotScreen()
             return
         }
@@ -158,6 +184,13 @@ final class AppModel {
         let storedLength = defaults.integer(forKey: Keys.stretchMinutes)
         stretchMinutes = StretchPlanner.lengthChoices.contains(storedLength) ? storedLength : StretchPlanner.defaultMinutes
         stretchUpcoming = defaults.bool(forKey: Keys.stretchUpcoming)
+        if let data = defaults.data(forKey: Keys.pacing),
+           let saved = try? JSONDecoder().decode(PacingSettings.self, from: data) {
+            pacing = saved
+        } else {
+            pacing = PacingSettings()
+        }
+        pacingStartedDay = defaults.string(forKey: Keys.pacingStartedDay)
         selection.fillSuggested(from: program)
     }
 
@@ -171,6 +204,9 @@ final class AppModel {
             startWorkout()
             session?.advance(startingRest: true)
             session?.adjustRest(by: WorkoutSession.restStep)
+        case "pacedworkout":
+            // Four hours of workday left, so the rest timer is paced.
+            startWorkout(pacingEnd: Date().addingTimeInterval(4 * 3600))
         case "howto":
             // Mid chest has the how-to drawings; the workout row opens the first one.
             // The sample program has Mid crossed out, so reopen it and train only Mid.
@@ -232,15 +268,61 @@ final class AppModel {
     }
 
     func startWorkout() {
+        startWorkout(pacingEnd: nil)
+    }
+
+    /// `pacingEnd` stands in for the end of work (screenshots only).
+    private func startWorkout(pacingEnd: Date?) {
         let keys = selection.orderedKeys
         guard !keys.isEmpty else { return }
+        let now = Date()
         quickLog = nil
-        program.markStarted(at: Date())
+        program.markStarted(at: now)
         save()
-        session = WorkoutSession(plan: WorkoutPlan(groupKeys: keys, durationMinutes: durationMinutes,
-                                                   cardioMinutes: cardioMinutesForWorkout))
+        let plan = WorkoutPlan(groupKeys: keys, durationMinutes: durationMinutes,
+                               cardioMinutes: cardioMinutesForWorkout)
+        let target = pacingEnd.map { WorkoutSession.PacingTarget(end: $0, minRestMinutes: pacing.minRestMinutes) }
+            ?? pacingTarget(now: now)
+        session = WorkoutSession(plan: plan, pacing: target)
         screen = .workout
         RestNotifier.requestPermission()
+        // Today's pacing nudges stop once a workout starts.
+        pacingStartedDay = DayKey.string(for: now)
+        reschedulePacing()
+    }
+
+    // MARK: Workday pacing
+
+    /// Sets in the workout picked on the home grid (usually 3 groups × 3 sets).
+    var pacingSets: Int {
+        selection.orderedKeys.count * WorkoutPlan.setsPerGroup
+    }
+
+    /// True once a workout was started, or sets were logged, today.
+    func startedToday(now: Date = Date()) -> Bool {
+        let today = DayKey.string(for: now)
+        return pacingStartedDay == today || (program.dailySets[today] ?? 0) > 0
+    }
+
+    func pacingStatus(now: Date = Date()) -> WorkdayPacing.Status {
+        WorkdayPacing.status(settings: pacing, sets: pacingSets, cardioMinutes: cardioMinutesForWorkout,
+                             startedToday: startedToday(now: now), now: now)
+    }
+
+    /// The end of work, when a workout started now should be paced to it.
+    private func pacingTarget(now: Date) -> WorkoutSession.PacingTarget? {
+        guard pacing.enabled, pacing.isWorkday(now),
+              let end = pacing.workEnd.date(on: now), now < end else { return nil }
+        return WorkoutSession.PacingTarget(end: end, minRestMinutes: pacing.minRestMinutes)
+    }
+
+    /// Re-plans the pacing nudges. Runs when settings or the picks change, when
+    /// a workout starts, and when the app comes forward.
+    func reschedulePacing(now: Date = Date()) {
+        guard !Screenshots.isActive else { return }
+        let reminders = WorkdayPacing.plan(settings: pacing, sets: pacingSets, cardioMinutes: cardioMinutesForWorkout,
+                                           skipToday: startedToday(now: now) || program.isComplete, now: now)
+        PacingNotifier.replace(with: program.isComplete ? [] : reminders)
     }
 
     func resetProgram() {
@@ -444,6 +526,7 @@ final class AppModel {
     func refreshTimers() {
         session?.refresh()
         stretch?.refresh()
+        reschedulePacing()
     }
 
     private func showHomeOrComplete() {
@@ -457,6 +540,13 @@ final class AppModel {
     private func save() {
         if let data = try? JSONEncoder().encode(program) {
             defaults.set(data, forKey: Keys.program)
+        }
+    }
+
+    private func savePacing() {
+        guard !Screenshots.isActive else { return }
+        if let data = try? JSONEncoder().encode(pacing) {
+            defaults.set(data, forKey: Keys.pacing)
         }
     }
 
