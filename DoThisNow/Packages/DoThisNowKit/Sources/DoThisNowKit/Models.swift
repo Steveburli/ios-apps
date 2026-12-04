@@ -163,6 +163,8 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
     /// The reminder's priority (0 to 3) at the last sync, so a change made in a
     /// shared list shows up as a suggestion.
     public var reminderPriority: Int?
+    /// Work or Personal, set by hand. nil follows the Reminders list (see `PlannerState.area(of:)`).
+    public var area: TaskArea?
 
     public init(id: String = newID(), title: String, created: Date) {
         self.id = id
@@ -178,7 +180,7 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
         case id, title, kind, tier, places, estimate, weekly, minBlock, place, deadline, stakes, binge,
              maxSession, focus, posture, outside, tv, notes, isExample, created, spent, lastDone, done,
              doneAt, archived, snoozeUntil, snoozes, remindSeen, nudgeUntil, reminderID, reminderClosed, reminderListID,
-             reminderPriority
+             reminderPriority, area
     }
 
     public init(from decoder: Decoder) throws {
@@ -216,6 +218,7 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
         reminderClosed = try c.decodeIfPresent(Bool.self, forKey: .reminderClosed) ?? reminderClosed
         reminderListID = try c.decodeIfPresent(String.self, forKey: .reminderListID)
         reminderPriority = try c.decodeIfPresent(Int.self, forKey: .reminderPriority)
+        area = try c.decodeIfPresent(TaskArea.self, forKey: .area)
     }
 }
 
@@ -467,13 +470,15 @@ public struct PlannerState: Codable, Equatable, Sendable {
     public var meetingSettings = MeetingSettings()
     /// Track timers that start and stop by place.
     public var placeTimers = PlaceTimers()
+    /// Work and personal tasks, and the work hours that decide which show.
+    public var workLife = WorkLifeSettings()
     public var updatedAt = Date(timeIntervalSince1970: 0)
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case tasks, events, log, days, settings, context, cafeDismissed, active, blocks, inboxItems, inbox,
-             activities, timings, running, wake, suggestions, breaks, meetings, meetingSettings, placeTimers, updatedAt
+             activities, timings, running, wake, suggestions, breaks, meetings, meetingSettings, placeTimers, workLife, updatedAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -498,6 +503,7 @@ public struct PlannerState: Codable, Equatable, Sendable {
         meetings = try c.decodeIfPresent([Meeting].self, forKey: .meetings) ?? []
         meetingSettings = try c.decodeIfPresent(MeetingSettings.self, forKey: .meetingSettings) ?? MeetingSettings()
         placeTimers = try c.decodeIfPresent(PlaceTimers.self, forKey: .placeTimers) ?? PlaceTimers()
+        workLife = try c.decodeIfPresent(WorkLifeSettings.self, forKey: .workLife) ?? WorkLifeSettings()
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date(timeIntervalSince1970: 0)
     }
 

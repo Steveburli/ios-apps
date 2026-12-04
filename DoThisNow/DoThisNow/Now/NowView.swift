@@ -132,6 +132,7 @@ struct AskView: View {
                 .accessibilityAddTraits(.isHeader)
 
             BreakBalanceBar()
+            AreaFilterBar()
 
             if model.offersReminders {
                 RemindersOfferCard()
@@ -142,7 +143,7 @@ struct AskView: View {
             ForEach(engine.dueReminders()) { task in
                 ReminderCard(task: task)
             }
-            let suggestions = model.state.pendingSuggestions
+            let suggestions = model.visible.pendingSuggestions
             if !suggestions.isEmpty {
                 SuggestionsCard(suggestions: suggestions)
             }

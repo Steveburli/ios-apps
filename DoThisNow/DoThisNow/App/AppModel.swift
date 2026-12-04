@@ -337,6 +337,7 @@ final class AppModel {
         if Int(date.timeIntervalSince1970 / 60) != Int(now.timeIntervalSince1970 / 60) {
             now = date
             if dayShown < today { dayShown = today }
+            dropHiddenPicks()
         }
         if var session = state.active, !session.chimed, session.pausedAt == nil, session.isOver(at: date) {
             session.chimed = true
@@ -377,6 +378,19 @@ final class AppModel {
     func refreshPicks() {
         picks = engine.recommend(state.context, available: available, skip: skip)
         pickIndex = 0
+        panel = nil
+    }
+
+    /// Takes picks off the "Do this." card once their tasks stop showing,
+    /// such as a work task when work hours end (see `AppModel+WorkLife`).
+    func dropHiddenPicks() {
+        guard !picks.isEmpty else { return }
+        let shown = Set(visible.activeTasks.map(\.id))
+        let current = currentPick?.id
+        let kept = picks.filter { pick in pick.tasks.allSatisfy { shown.contains($0.id) } }
+        guard kept.count != picks.count else { return }
+        picks = kept
+        pickIndex = kept.firstIndex { $0.id == current } ?? 0
         panel = nil
     }
 

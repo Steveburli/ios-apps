@@ -50,7 +50,8 @@ enum Notifier {
         center.removePendingNotificationRequests(withIdentifiers: state.tasks.map { reminderPrefix + $0.id })
         let upcoming = state.activeTasks
             .compactMap { task in task.snoozeUntil.map { (task, $0) } }
-            .filter { $0.1 > now }
+            // A work task snoozed past work hours stays quiet (see WorkLife).
+            .filter { $0.1 > now && state.allows($0.0, at: $0.1, calendar: .current) }
             .sorted { $0.1 < $1.1 }
             .prefix(reminderLimit)
         for (task, date) in upcoming {

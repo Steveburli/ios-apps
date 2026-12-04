@@ -235,7 +235,7 @@ extension Engine {
         let settings = state.inbox
         let hidden = Set(settings.hidden)
         let planned = state.plannedKeys(from: today).union(state.queuedKeys(from: today))
-        let all = appSourceTasks() + inboxSourceTasks() + external
+        let all = appSourceTasks() + inboxSourceTasks() + shownOnly(external)
         let kept = all.filter { task in
             let filter = settings[task.ref.source]
             return filter.on && !hidden.contains(task.id) && !planned.contains(task.id)
@@ -251,6 +251,11 @@ extension Engine {
                 }
             }
             .map { InboxEntry(task: $0, estimate: estimate(for: $0)) }
+    }
+
+    /// Tasks from outside the saved state, through the work and personal filter.
+    func shownOnly(_ external: [SourceTask]) -> [SourceTask] {
+        external.filter { state.shows($0, at: now, calendar: calendar) }
     }
 
     public func estimate(for task: SourceTask) -> Estimate {

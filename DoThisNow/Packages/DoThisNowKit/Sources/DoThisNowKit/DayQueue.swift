@@ -52,7 +52,7 @@ extension Engine {
         let refs = state.queue(on: day)
         guard !refs.isEmpty else { return [] }
         var byKey: [String: SourceTask] = [:]
-        for task in appSourceTasks() + inboxSourceTasks() + external where byKey[task.id] == nil {
+        for task in appSourceTasks() + inboxSourceTasks() + shownOnly(external) where byKey[task.id] == nil {
             byKey[task.id] = task
         }
         let hidden = Set(state.inbox.hidden)
