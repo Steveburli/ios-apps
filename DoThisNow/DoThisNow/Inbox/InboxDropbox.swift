@@ -93,5 +93,10 @@ struct DoThisNowShortcuts: AppShortcutsProvider {
                     phrases: ["Add a task to \(.applicationName)", "Add to my \(.applicationName) Inbox"],
                     shortTitle: "Add to Inbox",
                     systemImageName: "tray.and.arrow.down")
+        AppShortcut(intent: WhatNowIntent(),
+                    phrases: ["What should I do in \(.applicationName)", "Ask \(.applicationName) what to do",
+                              "What’s next in \(.applicationName)"],
+                    shortTitle: "What should I do now?",
+                    systemImageName: "sparkles")
     }
 }
