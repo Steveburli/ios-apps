@@ -1,0 +1,7 @@
+{
+  "name": "do-this-now-alexa-setup",
+  "private": true,
+  "type": "module",
+  "scripts": { "setup": "node setup.mjs" },
+  "dependencies": { "qrcode": "^1.5.4" }
+}

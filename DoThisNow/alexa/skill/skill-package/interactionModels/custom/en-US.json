@@ -1,0 +1,311 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "do this now",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": []
+        },
+        {
+          "name": "WhatNowIntent",
+          "slots": [
+            {
+              "name": "duration",
+              "type": "AMAZON.DURATION"
+            },
+            {
+              "name": "room",
+              "type": "ROOM"
+            }
+          ],
+          "samples": [
+            "what should I do",
+            "what should I do now",
+            "what I should do",
+            "what I should do now",
+            "what to do",
+            "what to do now",
+            "what do I do now",
+            "tell me what to do",
+            "pick something",
+            "give me something to do",
+            "I have {duration}",
+            "I've got {duration}",
+            "I have {duration} what should I do",
+            "what can I do in {duration}",
+            "what should I do with {duration}",
+            "I'm in the {room}",
+            "I am in the {room}",
+            "I'm in the {room} what should I do",
+            "what should I do in the {room}",
+            "I'm at {room}",
+            "I'm on my {room}",
+            "I'm {room}",
+            "I'm in the {room} and I have {duration}",
+            "I'm in the {room} and I have {duration} what should I do",
+            "I am in the {room} and I have {duration}",
+            "I have {duration} in the {room}",
+            "I have {duration} and I'm in the {room}",
+            "I've got {duration} in the {room}",
+            "what should I do in the {room} with {duration}"
+          ]
+        },
+        {
+          "name": "NextIntent",
+          "slots": [
+            {
+              "name": "duration",
+              "type": "AMAZON.DURATION"
+            },
+            {
+              "name": "room",
+              "type": "ROOM"
+            }
+          ],
+          "samples": [
+            "what should I do next",
+            "what I should do next",
+            "what's next",
+            "what is next",
+            "what do I do next",
+            "what to do next",
+            "what comes next",
+            "what should I do after this",
+            "what should I do next in the {room}"
+          ]
+        },
+        {
+          "name": "SomethingElseIntent",
+          "samples": [
+            "something else",
+            "what else",
+            "another one",
+            "give me another",
+            "skip",
+            "skip it",
+            "not that",
+            "pick something else",
+            "anything else"
+          ]
+        },
+        {
+          "name": "SetRoomIntent",
+          "slots": [
+            {
+              "name": "room",
+              "type": "ROOM"
+            }
+          ],
+          "samples": [
+            "this is the {room}",
+            "this echo is in the {room}",
+            "you're in the {room}",
+            "you are in the {room}",
+            "this one is in the {room}",
+            "remember this is the {room}"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "ROOM",
+          "values": [
+            {
+              "id": "family_room",
+              "name": {
+                "value": "family room",
+                "synonyms": [
+                  "den",
+                  "tv room",
+                  "rec room"
+                ]
+              }
+            },
+            {
+              "id": "living_room",
+              "name": {
+                "value": "living room",
+                "synonyms": [
+                  "front room",
+                  "lounge"
+                ]
+              }
+            },
+            {
+              "id": "kitchen",
+              "name": {
+                "value": "kitchen",
+                "synonyms": [
+                  "pantry"
+                ]
+              }
+            },
+            {
+              "id": "dining_room",
+              "name": {
+                "value": "dining room",
+                "synonyms": []
+              }
+            },
+            {
+              "id": "garage",
+              "name": {
+                "value": "garage",
+                "synonyms": []
+              }
+            },
+            {
+              "id": "basement",
+              "name": {
+                "value": "basement",
+                "synonyms": []
+              }
+            },
+            {
+              "id": "bedroom",
+              "name": {
+                "value": "bedroom",
+                "synonyms": [
+                  "master bedroom",
+                  "our room",
+                  "my room"
+                ]
+              }
+            },
+            {
+              "id": "kids_room",
+              "name": {
+                "value": "kids room",
+                "synonyms": [
+                  "playroom",
+                  "play room",
+                  "nursery",
+                  "kids' room"
+                ]
+              }
+            },
+            {
+              "id": "bathroom",
+              "name": {
+                "value": "bathroom",
+                "synonyms": [
+                  "bath"
+                ]
+              }
+            },
+            {
+              "id": "laundry_room",
+              "name": {
+                "value": "laundry room",
+                "synonyms": [
+                  "mudroom",
+                  "mud room"
+                ]
+              }
+            },
+            {
+              "id": "yard",
+              "name": {
+                "value": "yard",
+                "synonyms": [
+                  "backyard",
+                  "back yard",
+                  "front yard",
+                  "patio",
+                  "deck",
+                  "porch",
+                  "driveway"
+                ]
+              }
+            },
+            {
+              "id": "office",
+              "name": {
+                "value": "office",
+                "synonyms": [
+                  "home office"
+                ]
+              }
+            },
+            {
+              "id": "computer",
+              "name": {
+                "value": "computer",
+                "synonyms": [
+                  "desk",
+                  "laptop",
+                  "my computer"
+                ]
+              }
+            },
+            {
+              "id": "at_work",
+              "name": {
+                "value": "at work",
+                "synonyms": [
+                  "the office",
+                  "work"
+                ]
+              }
+            },
+            {
+              "id": "out",
+              "name": {
+                "value": "out",
+                "synonyms": [
+                  "errands",
+                  "out and about",
+                  "the car",
+                  "car",
+                  "store",
+                  "town",
+                  "shopping"
+                ]
+              }
+            },
+            {
+              "id": "phone",
+              "name": {
+                "value": "phone",
+                "synonyms": [
+                  "my phone"
+                ]
+              }
+            },
+            {
+              "id": "home",
+              "name": {
+                "value": "home",
+                "synonyms": [
+                  "house",
+                  "inside"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

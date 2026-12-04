@@ -111,7 +111,14 @@ final class VoiceTests: XCTestCase {
         let home20 = try XCTUnwrap(snapshot.cells.first { $0.place == .home && $0.minutes == 20 })
         XCTAssertEqual(home20.picks.first?.title, "Vacuum the kitchen")
         XCTAssertEqual(home20.picks.first?.rooms, ["kitchen"])
-        let data = try JSONEncoder().encode(snapshot)
-        XCTAssertEqual(try JSONDecoder().decode(VoiceSnapshot.self, from: data), snapshot)
+        XCTAssertEqual(home20.picks.first?.lead, "Do this now: Vacuum the kitchen. It takes about 20 minutes.")
+        XCTAssertEqual(snapshot.roomPlaces["office"], .computer)
+        XCTAssertEqual(snapshot.taskCount, 1)
+        XCTAssertNil(snapshot.active)
+        let data = try VoiceSnapshot.encoder.encode(snapshot)
+        XCTAssertEqual(try VoiceSnapshot.decoder.decode(VoiceSnapshot.self, from: data), snapshot)
+        // JavaScript reads dates as plain seconds since 1970.
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(json["made"] as? Double, wednesday10am.timeIntervalSince1970)
     }
 }

@@ -320,6 +320,7 @@ final class AppModel {
         Notifier.sync(state, now: Date())
         syncAlarms()
         syncTimers()
+        AlexaLink.shared.changed()
     }
 
     func show(_ message: String) {

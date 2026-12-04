@@ -36,6 +36,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = NotificationActions.shared
         PlaceNotices.registerCategories()
         PlaceWatcher.shared.attach(AppModel.shared)
+        // Keeps Alexa's copy fresh when the app isn't opened (Settings > Alexa).
+        AlexaLink.registerBackgroundRefresh()
         return true
     }
 
@@ -138,6 +140,7 @@ struct RootView: View {
         .task { await model.refreshSources() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await TripStore.shared.refresh() } }
+            if phase == .background { AlexaLink.shared.sendOnLeave() }
         }
         .onChange(of: TripStore.shared.openRequests) {
             // Just joined a shared trip: show it.

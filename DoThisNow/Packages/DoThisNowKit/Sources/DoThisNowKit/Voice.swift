@@ -199,8 +199,8 @@ public enum VoiceText {
         return items.dropLast().joined(separator: ", ") + " and " + last
     }
 
-    /// The sentence for a pick.
-    public static func say(_ pick: Candidate) -> String {
+    /// The sentence for a pick, with its best reason unless `reason` is false.
+    public static func say(_ pick: Candidate, reason: Bool = true) -> String {
         var parts: [String] = []
         switch pick.kind {
         case .task:
@@ -213,8 +213,8 @@ public enum VoiceText {
             parts.append("Knock out \(pick.tasks.count) little things: \(list(pick.tasks.map(\.title))).")
             parts.append("About \(spoken(pick.minutes)) in all.")
         }
-        if let reason = pick.reasons.first(where: { !$0.hasPrefix("You can finish it") }) {
-            parts.append(reason + ".")
+        if reason, let why = pick.reasons.first(where: { !$0.hasPrefix("You can finish it") }) {
+            parts.append(why + ".")
         }
         return parts.joined(separator: " ")
     }

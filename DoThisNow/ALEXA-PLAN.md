@@ -1,6 +1,6 @@
 # Do This Now on Alexa: plan
 
-*Written 2026-12-04. Nothing has been signed up for or paid for yet. Pick an option at the bottom.*
+*Written 2026-12-04. **Steve picked Option A (Bluehost relay) the same day.** It is built and tested on the PC (see `alexa/README.md` for the setup steps); nothing has been uploaded or signed up for yet.*
 
 ## What you asked for
 
@@ -78,6 +78,13 @@ Skill code on AWS Lambda, snapshot in DynamoDB, an API Gateway address the phone
 - **Tests** for all of the above (`Tests/VoiceTests.swift`).
 
 Tip: to make the room boost work, put the room in a reminder's title or notes ("Sort toy bins, family room").
+
+## Built for Option A (2026-12-04)
+
+- `alexa/relay/`: the one-file PHP relay. It only accepts requests carrying the secret token and stores the locked snapshot where the web can't reach it.
+- `alexa/skill/`: the Alexa-hosted skill (Node.js) and its voice model: "what should I do", "what's next", "I'm in the kitchen and I have 20 minutes", "something else", "this is the family room" (remembers each Echo's room). 11 tests pass, and a run with the real Alexa SDK answered correctly.
+- `alexa/tools/setup.mjs`: makes the token and key, the relay's `config.php`, the skill's `secrets.js` and the QR code for the phone.
+- In the app: Settings > Alexa (scan the code, Send now, Turn off). It sends a locked snapshot after changes, when leaving the app and on background refresh. Not compiled yet (no Swift on the PC).
 
 ## What happens after you pick
 

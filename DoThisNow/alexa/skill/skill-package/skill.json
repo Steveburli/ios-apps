@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "en-US": {
+          "name": "Do This Now",
+          "summary": "Says the one best thing to do now from your Do This Now list.",
+          "description": "A private skill for the Do This Now iPhone app. Ask what you should do now, and it reads your list as your phone last sent it.",
+          "examplePhrases": [
+            "Alexa, ask Do This Now what I should do",
+            "Alexa, ask Do This Now what's next",
+            "Alexa, tell Do This Now this is the family room"
+          ],
+          "keywords": []
+        }
+      },
+      "isAvailableWorldwide": false,
+      "distributionCountries": [
+        "US"
+      ],
+      "category": "PRODUCTIVITY"
+    },
+    "apis": {
+      "custom": {}
+    },
+    "manifestVersion": "1.0",
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false,
+      "locales": {
+        "en-US": {}
+      }
+    }
+  }
+}

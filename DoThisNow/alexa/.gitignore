@@ -1,0 +1,6 @@
+# Secrets made by tools/setup.mjs. Never commit these (the repo is public).
+relay/config.php
+relay/data/snapshot.bin*
+skill/lambda/secrets.js
+tools/out/
+node_modules/

@@ -128,13 +128,27 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        AlexaSettingsView()
+                    } label: {
+                        LabeledContent("Alexa", value: AlexaLink.shared.isOn ? "On" : "Off")
+                    }
+                } header: {
+                    Text("Ask out loud")
+                } footer: {
+                    Text("Say “Hey Siri, ask Do This Now what to do” any time. Alexa needs a one-time setup.")
+                }
+
+                Section {
                     Toggle("Sounds", isOn: $draft.sound)
                 } footer: {
                     Text("A chime when your timer runs out, and Sleep grumbling when you push bedtime. Sounds follow the silent switch.")
                 }
 
                 Section {
-                    Text("Your tasks are saved on this iPhone and nothing is sent anywhere. Deleting the app erases everything here, but not what’s in Reminders.")
+                    Text(AlexaLink.shared.isOn
+                         ? "Your tasks are saved on this iPhone. With Alexa on, a locked copy of your best picks goes to your own relay for Alexa to read; nothing else is sent. Deleting the app erases everything here, but not what’s in Reminders."
+                         : "Your tasks are saved on this iPhone and nothing is sent anywhere. Deleting the app erases everything here, but not what’s in Reminders.")
                         .font(.footnote)
                         .foregroundStyle(Theme.ink2)
                     if model.state.hasExamples {

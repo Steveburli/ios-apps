@@ -154,7 +154,8 @@ struct ScanView: View {
 }
 
 /// VisionKit's live barcode scanner, reporting each new code it sees.
-private struct CodeScanner: UIViewControllerRepresentable {
+/// Also used by Settings > Alexa to scan the setup code.
+struct CodeScanner: UIViewControllerRepresentable {
     var paused: Bool
     let onCode: (String) -> Void
 
