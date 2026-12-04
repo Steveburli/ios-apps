@@ -10,7 +10,8 @@ struct PacingCard: View {
         @Bindable var model = model
         Card {
             TimelineView(.periodic(from: .now, by: 60)) { context in
-                content(status: model.pacingStatus(now: Screenshots.isActive ? Self.screenshotNow : context.date))
+                let now = Screenshots.isActive ? Self.screenshotNow : context.date
+                content(status: model.pacingStatus(now: now), now: now)
             }
         }
         .sheet(isPresented: $model.showingPacingSettings) {
@@ -24,7 +25,7 @@ struct PacingCard: View {
         Calendar.current.date(bySettingHour: 13, minute: 0, second: 0, of: Date()) ?? Date()
     }
 
-    private func content(status: WorkdayPacing.Status) -> some View {
+    private func content(status: WorkdayPacing.Status, now: Date) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Workday Pacing")
@@ -56,7 +57,7 @@ struct PacingCard: View {
                 deadline(latest: latest, end: end, urgent: false)
             case .open(let rest, let latest, let end):
                 pace(rest, "between sets if you start now")
-                deadline(latest: latest, end: end, urgent: latest.timeIntervalSinceNow < Double(WorkdayPacing.warningLeadMinutes * 60))
+                deadline(latest: latest, end: end, urgent: latest.timeIntervalSince(now) < Double(WorkdayPacing.warningLeadMinutes * 60))
             case .tight(let rest, let end):
                 pace(rest, "between sets if you start now")
                 Text("That's under your \(model.pacing.minRestMinutes)-minute minimum. Start now to finish close to \(time(end)), or it's a workout after work.")

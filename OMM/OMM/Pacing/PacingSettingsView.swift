@@ -37,8 +37,11 @@ struct PacingSettingsView: View {
                                 Text(WorkdayPacing.durationText(minutes)).tag(minutes)
                             }
                         }
-                        TextField("Your first name (optional)", text: $model.pacing.name)
-                            .textContentType(.givenName)
+                        LabeledContent("Your first name") {
+                            TextField("Optional", text: $model.pacing.name)
+                                .textContentType(.givenName)
+                                .multilineTextAlignment(.trailing)
+                        }
                     } header: {
                         Text("Nudges")
                     } footer: {
