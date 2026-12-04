@@ -36,6 +36,17 @@ struct TaskFormView: View {
                                 selection: $draft.kind)
                 }
 
+                if model.state.workLife.on {
+                    Section {
+                        ChoiceChips(options: [(TaskArea.personal, "Personal"), (.work, "Work")],
+                                    selection: Binding(get: { model.state.area(of: draft) }, set: { draft.area = $0 }))
+                    } header: {
+                        Text("Work or personal?")
+                    } footer: {
+                        Text("Work tasks only show during work hours.")
+                    }
+                }
+
                 Section {
                     if draft.kind == .recurring {
                         MinuteStepper(title: "How much time a week?", minutes: $draft.weekly, range: 5...3000)

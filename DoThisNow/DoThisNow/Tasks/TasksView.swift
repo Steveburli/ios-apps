@@ -20,8 +20,9 @@ struct TasksView: View {
         }
     }
 
+    // Read through `visible`, so after work hours work tasks are left out.
     private var rows: [Row] {
-        let active = model.state.activeTasks
+        let active = model.visible.activeTasks
         return Tier.all.flatMap { tier -> [Row] in
             let tasks = active.filter { $0.tier == tier }
             return [Row.header(tier, count: tasks.count)] + tasks.map { Row.task($0) }
@@ -30,8 +31,8 @@ struct TasksView: View {
 
     var body: some View {
         let engine = model.engine
-        let active = model.state.activeTasks
-        let finished = model.state.tasks.filter { !$0.isActive }
+        let active = model.visible.activeTasks
+        let finished = model.visible.tasks.filter { !$0.isActive }
             .sorted { ($0.doneAt ?? .distantPast) > ($1.doneAt ?? .distantPast) }
 
         List {
@@ -65,7 +66,10 @@ struct TasksView: View {
                     .plainRow()
                 }
 
-                let suggestions = model.state.pendingSuggestions
+                AreaFilterBar()
+                    .plainRow()
+
+                let suggestions = model.visible.pendingSuggestions
                 if !suggestions.isEmpty && !Screenshots.isActive {
                     SuggestionsCard(suggestions: suggestions)
                         .plainRow()

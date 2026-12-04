@@ -167,7 +167,7 @@ struct SendToDaySheet: View {
         let open = model.canShow(day)
         let isToday = day == model.today
         let chosen = day == current
-        let waiting = model.state.queue(on: day).count
+        let waiting = model.visible.queue(on: day).count
         let symbols = calendar.veryShortWeekdaySymbols
         let index = day.weekdayIndex(calendar: calendar)
         let name = isToday ? "Today" : day == model.today.adding(days: 1, calendar: calendar) ? "Tomorrow" : model.formats.weekdayName(day)
