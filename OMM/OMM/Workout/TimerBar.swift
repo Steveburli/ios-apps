@@ -13,14 +13,14 @@ struct TimerBar: View {
             BottomPanel {
                 ProgressBar(fraction: status.fraction)
                 HStack(spacing: 16) {
-                    adjustButton(-WorkoutSession.restStep, systemImage: "minus", label: "15 seconds less rest")
+                    adjustButton(-session.adjustStep, systemImage: "minus", label: "\(stepLabel) less rest")
                         .disabled(session.restSeconds == 0)
                     Text(status.clock)
                         .font(.system(size: 46, weight: .heavy).monospacedDigit())
                         .foregroundStyle(status.clockColor)
                         .frame(minWidth: 130)
                         .accessibilityLabel(status.accessibleClock)
-                    adjustButton(WorkoutSession.restStep, systemImage: "plus", label: "15 seconds more rest")
+                    adjustButton(session.adjustStep, systemImage: "plus", label: "\(stepLabel) more rest")
                 }
                 .padding(.top, 8)
                 Text(status.info)
@@ -31,6 +31,10 @@ struct TimerBar: View {
                     .padding(.top, 4)
                 if session.restAdjustment != 0 {
                     adjustedLine(now: context.date)
+                        .padding(.top, 6)
+                }
+                if !session.isResting, session.canPace(now: context.date), let pacing = session.pacing {
+                    pacingLine(pacing, now: context.date)
                         .padding(.top, 6)
                 }
                 HStack(spacing: 10) {
@@ -70,7 +74,25 @@ struct TimerBar: View {
             Button("Reset") { session.resetRest() }
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(Theme.primary)
-                .accessibilityLabel("Reset to suggested rest, \(Clock.string(session.plan.restSeconds))")
+                .accessibilityLabel("Reset to suggested rest, \(Clock.string(session.baseRestSeconds()))")
+        }
+    }
+
+    private var stepLabel: String {
+        session.adjustStep == 60 ? "1 minute" : "\(session.adjustStep) seconds"
+    }
+
+    /// "Paced to end by 5:00 PM · Use normal rest", or the other way round.
+    private func pacingLine(_ pacing: WorkoutSession.PacingTarget, now: Date) -> some View {
+        let end = pacing.end.formatted(date: .omitted, time: .shortened)
+        let paced = session.isPaced(now: now)
+        return HStack(spacing: 8) {
+            Label(paced ? "Paced to finish by \(end)" : "Normal rest", systemImage: "briefcase.fill")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.text)
+            Button(paced ? "Use normal rest" : "Pace to \(end)") { session.setPacedRest(!paced) }
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(Theme.primary)
         }
     }
 }
