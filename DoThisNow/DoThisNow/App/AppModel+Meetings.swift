@@ -42,6 +42,8 @@ extension AppModel {
         state.meetingSettings.on = true
         commit()
         if granted {
+            // For the "meeting's over" notifications, which are on by default.
+            if state.meetingSettings.gapNotices { Notifier.requestPermission() }
             refreshMeetings()
         } else {
             meetingsProblem = "Do This Now can’t see your calendars. Turn on Calendars for Do This Now in the Settings app, under Apps."

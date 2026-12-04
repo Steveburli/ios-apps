@@ -136,6 +136,9 @@ struct AskView: View {
             if model.offersReminders {
                 RemindersOfferCard()
             }
+            if let gap = model.currentGap {
+                GapCard(gap: gap)
+            }
             if let happening = engine.eventNow() {
                 EventNowBanner(event: happening.event, leaveNow: happening.leaveNow)
             }

@@ -60,8 +60,15 @@ public struct MeetingSettings: Codable, Equatable, Sendable {
     /// The calendars you picked, by calendar ID. Nil means the default: every
     /// calendar whose name has "Alignops" in it.
     public var calendarIDs: [String]?
+    /// When a meeting ends with another one coming up, a notification says how
+    /// long you have and offers things that fit ("use this gap").
+    public var gapNotices = true
+    /// Gaps shorter than this many minutes get no notification.
+    public var minGap = MeetingSettings.defaultMinGap
 
     public init() {}
+
+    public static let defaultMinGap = 5
 
     /// Calendars whose name holds this lock by default.
     public static let defaultName = "alignops"
@@ -72,12 +79,14 @@ public struct MeetingSettings: Codable, Equatable, Sendable {
         return name.lowercased().contains(Self.defaultName)
     }
 
-    private enum CodingKeys: String, CodingKey { case on, calendarIDs }
+    private enum CodingKeys: String, CodingKey { case on, calendarIDs, gapNotices, minGap }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         on = try c.decodeIfPresent(Bool.self, forKey: .on) ?? false
         calendarIDs = try c.decodeIfPresent([String].self, forKey: .calendarIDs)
+        gapNotices = try c.decodeIfPresent(Bool.self, forKey: .gapNotices) ?? true
+        minGap = try c.decodeIfPresent(Int.self, forKey: .minGap) ?? Self.defaultMinGap
     }
 }
 

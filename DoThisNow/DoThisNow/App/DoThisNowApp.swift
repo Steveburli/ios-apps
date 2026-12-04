@@ -36,6 +36,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = NotificationActions.shared
         PlaceNotices.registerCategories()
         PlaceWatcher.shared.attach(AppModel.shared)
+        // Re-reads the work calendar now and then, so the "meeting's over"
+        // notifications follow meetings that move while the app is closed.
+        BackgroundRefresh.register()
         return true
     }
 
@@ -122,6 +125,9 @@ struct RootView: View {
             Task { await model.refreshSources() }
         }
         .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                BackgroundRefresh.schedule()
+            }
             if phase == .active {
                 model.tick(Date())
                 model.takeDroppedTasks()
@@ -237,6 +243,8 @@ private struct SheetContent: View {
             SendToDaySheet(key: key)
         case .places:
             PlacesView()
+        case .useGap(let gap):
+            GapSheet(gap: gap)
         }
     }
 }

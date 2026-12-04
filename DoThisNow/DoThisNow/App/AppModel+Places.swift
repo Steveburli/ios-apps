@@ -178,6 +178,8 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
         let action = response.actionIdentifier
         let firingID = response.notification.request.content.userInfo["firing"] as? String
         let isPlace = response.notification.request.content.categoryIdentifier.hasPrefix("place-")
+        let isGap = response.notification.request.content.categoryIdentifier == GapNotices.category
+        let noticeGap = isGap ? GapNotices.gap(from: response.notification.request.content.userInfo) : nil
         Task { @MainActor in
             let model = AppModel.shared
             switch action {
@@ -188,7 +190,9 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
             case PlaceNotices.keepAction:
                 model.keepCheckedTimer()
             default:
-                if isPlace {
+                if isGap {
+                    model.openGap(fromNotice: noticeGap)
+                } else if isPlace {
                     model.tab = .track
                 }
             }
