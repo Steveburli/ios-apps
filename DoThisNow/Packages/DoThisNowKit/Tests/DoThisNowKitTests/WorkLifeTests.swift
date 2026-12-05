@@ -130,6 +130,75 @@ final class WorkLifeTests: XCTestCase {
         XCTAssertTrue(state.isWorkTime(at: at(10, 15, 10), calendar: utc), "only that day")
     }
 
+    // MARK: Days off you pick
+
+    func testPickedDaysOffHaveNoWorkTasks() {
+        var state = sample()
+        state.setDaysOff([day(10, 14), day(10, 16)], from: day(10, 14))
+        XCTAssertEqual(state.daysOff(from: day(10, 14)), [day(10, 14), day(10, 16)])
+        XCTAssertEqual(titles(state, at: wednesday10am), ["Laundry"])
+        XCTAssertEqual(titles(state, at: at(10, 15, 10)), ["Report", "Laundry", "Expenses"], "Thursday is a work day")
+        XCTAssertEqual(titles(state, at: at(10, 16, 10)), ["Laundry"])
+    }
+
+    func testHolidaysAreNotDaysOffUnlessPicked() {
+        // Thanksgiving 2026 is Thursday, November 26.
+        var state = sample()
+        XCTAssertTrue(state.isWorkTime(at: at(11, 26, 10), calendar: utc))
+        state.setDaysOff([day(11, 26)], from: day(10, 14))
+        XCTAssertFalse(state.isWorkTime(at: at(11, 26, 10), calendar: utc))
+    }
+
+    func testSettingDaysOffReplacesThePickFromTodayOn() {
+        var state = sample()
+        state.updateDay(day(10, 13)) { $0.noWork = true }   // yesterday: left alone
+        state.setDaysOff([day(10, 15), day(10, 20)], from: day(10, 14))
+        state.setDaysOff([day(10, 20), day(10, 22)], from: day(10, 14))
+        XCTAssertEqual(state.daysOff(from: day(10, 14)), [day(10, 20), day(10, 22)])
+        XCTAssertFalse(state.dayConfig(day(10, 15)).noWork, "unpicked")
+        XCTAssertTrue(state.dayConfig(day(10, 13)).noWork, "days before today aren't touched")
+
+        state.setDaysOff([], from: day(10, 14))
+        XCTAssertEqual(state.daysOff(from: day(10, 14)), [])
+    }
+
+    func testPickedDaysBeforeTodayAreIgnored() {
+        var state = sample()
+        state.setDaysOff([day(10, 12), day(10, 14)], from: day(10, 14))
+        XCTAssertFalse(state.dayConfig(day(10, 12)).noWork)
+        XCTAssertEqual(state.daysOff(from: day(10, 14)), [day(10, 14)])
+    }
+
+    func testADayOffKeepsTheOtherDaySettings() {
+        var state = sample()
+        state.updateDay(day(10, 16)) { $0.dinner = .oven }
+        state.setDaysOff([day(10, 16)], from: day(10, 14))
+        state.setDaysOff([], from: day(10, 14))
+        XCTAssertEqual(state.dayConfig(day(10, 16)).dinner, .oven)
+    }
+
+    func testTheDayLeavesOutTheWorkBlockOnAPickedDayOff() {
+        var state = sample()
+        state.settings.work.on = true
+        XCTAssertEqual(engine(state, now: wednesday10am).planDay(day(10, 15)).rocks.count, 1)
+        state.setDaysOff([day(10, 15)], from: day(10, 14))
+        XCTAssertEqual(engine(state, now: wednesday10am).planDay(day(10, 15)).rocks, [])
+    }
+
+    func testNextChangeSkipsADayOff() {
+        var state = sample()
+        // Wednesday 6 PM; Thursday is off, so work starts again Friday at 8.
+        state.setDaysOff([day(10, 15)], from: day(10, 14))
+        XCTAssertEqual(state.nextWorkChange(after: at(10, 14, 18), calendar: utc), at(10, 16, 8))
+    }
+
+    func testDaysOffSurviveSaving() throws {
+        var state = sample()
+        state.setDaysOff([day(10, 20)], from: day(10, 14))
+        let copy = try JSONDecoder().decode(PlannerState.self, from: JSONEncoder().encode(state))
+        XCTAssertEqual(copy.daysOff(from: day(10, 14)), [day(10, 20)])
+    }
+
     // MARK: The filter
 
     func testDuringWorkHoursBothShow() {

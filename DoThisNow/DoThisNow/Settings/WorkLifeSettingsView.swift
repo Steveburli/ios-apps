@@ -46,6 +46,20 @@ struct WorkLifeSettingsView: View {
                 }
 
                 Section {
+                    MultiDatePicker("Days off", selection: daysOffBinding, in: model.today.startDate(calendar: model.calendar)...)
+                    if !model.daysOff.isEmpty {
+                        Text(model.daysOff.map { dayLabel($0) }.joined(separator: ", "))
+                            .font(.footnote)
+                            .foregroundStyle(Theme.ink2)
+                        Button("Clear all days off", role: .destructive) { model.setDaysOff([]) }
+                    }
+                } header: {
+                    Text("Days off")
+                } footer: {
+                    Text("Tap the dates you're off work, like holidays or vacation. On those days work tasks stay away and the Day leaves out your work block.")
+                }
+
+                Section {
                     if !model.state.inbox.reminders.on {
                         Text("Connect Apple Reminders to mark whole lists as Work.")
                             .font(.footnote)
@@ -71,6 +85,26 @@ struct WorkLifeSettingsView: View {
         .navigationTitle("Work and personal")
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.refreshSources() }
+    }
+
+    /// The picker works in `DateComponents`; the model keeps `CalendarDay`s.
+    private var daysOffBinding: Binding<Set<DateComponents>> {
+        Binding(
+            get: {
+                Set(model.daysOff.map { day in
+                    DateComponents(calendar: model.calendar, year: day.year, month: day.month, day: day.day)
+                })
+            },
+            set: { picked in
+                model.setDaysOff(Set(picked.compactMap { parts in
+                    guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
+                    return CalendarDay(year: year, month: month, day: day)
+                }))
+            })
+    }
+
+    private func dayLabel(_ day: CalendarDay) -> String {
+        day.startDate(calendar: model.calendar).formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 
     private func toggle(_ weekday: Int) {

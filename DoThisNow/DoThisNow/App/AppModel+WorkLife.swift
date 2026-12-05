@@ -51,6 +51,17 @@ extension AppModel {
         afterWorkLifeChange()
     }
 
+    /// The days off you picked, today on.
+    var daysOff: [CalendarDay] {
+        state.daysOff(from: today)
+    }
+
+    /// Settings > Days off: exactly these days are off work, today on.
+    func setDaysOff(_ picked: Set<CalendarDay>) {
+        state.setDaysOff(picked, from: today)
+        afterWorkLifeChange()
+    }
+
     private func afterWorkLifeChange() {
         if nowStep == .pick { refreshPicks() }
         commit()

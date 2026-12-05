@@ -134,6 +134,31 @@ extension PlannerState {
         return !dayConfig(CalendarDay(date, calendar: calendar)).noWork
     }
 
+    // MARK: Days off
+
+    /// The days you picked as off work, from `from` on, in order. Stored as
+    /// each day's `noWork`, so the Day and the wake plan leave out work too.
+    /// Past days are pruned with the rest of the day settings. No holidays
+    /// are added on their own: you choose every one.
+    public func daysOff(from: CalendarDay) -> [CalendarDay] {
+        days.compactMap { key, config in
+            guard config.noWork, let day = CalendarDay(key: key), day >= from else { return nil }
+            return day
+        }.sorted()
+    }
+
+    /// Makes exactly `picked` the days off from `from` on: those days are
+    /// marked, any other day from `from` on is unmarked. Days before `from`
+    /// are left alone.
+    public mutating func setDaysOff(_ picked: Set<CalendarDay>, from: CalendarDay) {
+        for day in daysOff(from: from) where !picked.contains(day) {
+            updateDay(day) { $0.noWork = false }
+        }
+        for day in picked where day >= from && !dayConfig(day).noWork {
+            updateDay(day) { $0.noWork = true }
+        }
+    }
+
     /// The kinds that show at `date`: both with the split off, only
     /// Personal outside work hours, and the quick filter's pick inside them.
     public func shownAreas(at date: Date, calendar: Calendar) -> Set<TaskArea> {
