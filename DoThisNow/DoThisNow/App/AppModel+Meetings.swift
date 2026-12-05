@@ -10,7 +10,11 @@ extension AppModel {
         let source = MeetingsSource.shared
         guard source.isAuthorized else {
             meetingCalendars = []
-            meetingsProblem = "Do This Now can’t see your calendars. Turn on Calendars for Do This Now in the Settings app, under Apps."
+            if source.notAsked {
+                Task { await checkCalendarAccess() }
+                return
+            }
+            meetingsProblem = Self.noAccessText(source)
             return
         }
         meetingCalendars = source.calendars()
@@ -19,7 +23,8 @@ extension AppModel {
             return
         }
         meetingsProblem = lockedCalendarNames.isEmpty
-            ? "No locked calendar yet. Pick your work calendar below."
+            ? "No work calendar picked yet. Switch on your work calendar below. A Google calendar shows up here "
+                + "once its Google account is added on your iPhone: Settings > Apps > Calendar > Calendar Accounts > Add Account > Google, with Calendars on."
             : nil
         if state.syncMeetings(fresh) { commit() }
     }
@@ -38,17 +43,28 @@ extension AppModel {
             commit()
             return
         }
-        let granted = await MeetingsSource.shared.requestAccess()
         state.meetingSettings.on = true
         commit()
-        if granted {
-            // For the "meeting's over" notifications, which are on by default.
-            if state.meetingSettings.gapNotices { Notifier.requestPermission() }
+        // For the "meeting's over" notifications, which are on by default.
+        if state.meetingSettings.gapNotices { Notifier.requestPermission() }
+        await checkCalendarAccess()
+    }
+
+    /// Asks for calendar access if iPhone hasn't asked yet, then reads the
+    /// calendars again. Also behind "Check again" in Settings.
+    func checkCalendarAccess() async {
+        let source = MeetingsSource.shared
+        if await source.requestAccess() {
             refreshMeetings()
         } else {
-            meetingsProblem = "Do This Now can’t see your calendars. Turn on Calendars for Do This Now in the Settings app, under Apps."
-            show("Turn on Calendars for Do This Now in the Settings app, under Apps.")
+            meetingCalendars = []
+            meetingsProblem = Self.noAccessText(source)
         }
+    }
+
+    private static func noAccessText(_ source: MeetingsSource) -> String {
+        "Do This Now can’t read your calendars (iPhone says Calendars access is \(source.statusText)). "
+            + "In the Settings app, go to Apps > Do This Now > Calendars and pick Full Access, then come back and tap Check again."
     }
 
     /// Locks or unlocks one calendar's meetings. The first pick replaces the

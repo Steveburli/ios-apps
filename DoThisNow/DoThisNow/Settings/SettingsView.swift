@@ -64,6 +64,7 @@ struct SettingsView: View {
                             Text(problem)
                                 .font(.footnote)
                                 .foregroundStyle(Theme.ink2)
+                            Button("Check again") { Task { await model.checkCalendarAccess() } }
                         }
                         ForEach(model.meetingCalendars) { list in
                             Toggle(list.name, isOn: Binding(
