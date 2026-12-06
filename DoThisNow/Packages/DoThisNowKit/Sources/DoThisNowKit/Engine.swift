@@ -75,8 +75,11 @@ public struct Engine {
 
     public var calendar: Calendar { formats.calendar }
 
+    /// `state` is scoped to the work and personal tasks that show at `now`
+    /// (`PlannerState.scoped`), so after work hours nothing built on an
+    /// Engine can see a work task.
     public init(state: PlannerState, now: Date, formats: Formats, preferredEventID: String? = nil) {
-        self.state = state
+        self.state = state.scoped(at: now, calendar: formats.calendar)
         self.now = now
         self.formats = formats
         self.preferredEventID = preferredEventID

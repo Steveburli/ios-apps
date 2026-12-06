@@ -56,6 +56,16 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        WorkLifeSettingsView()
+                    } label: {
+                        LabeledContent("Work and personal", value: model.state.workLife.on ? "On" : "Off")
+                    }
+                } footer: {
+                    Text("Work tasks show only during work hours.")
+                }
+
+                Section {
                     Toggle("Lock my work meetings", isOn: Binding(
                         get: { model.state.meetingSettings.on },
                         set: { on in Task { await model.setMeetingsOn(on) } }))

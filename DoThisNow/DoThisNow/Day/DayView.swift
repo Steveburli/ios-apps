@@ -244,7 +244,7 @@ struct DayView: View {
         let f = model.formats
         let which = offset == 0 ? "today" : "this day"
         let events = model.state.events.filter { $0.day == plan.day }.sorted { $0.start < $1.start }
-        let skipped = model.state.dayConfig(plan.day).skip.compactMap { model.state.task($0) }.filter(\.isActive)
+        let skipped = model.state.dayConfig(plan.day).skip.compactMap { model.visible.task($0) }.filter(\.isActive)
 
         VStack(alignment: .leading, spacing: 18) {
             if !plan.ghosts.isEmpty {
