@@ -197,8 +197,12 @@ public struct TriggerEngine: Sendable {
 /// The words around a stop's story.
 public enum Script {
     public static func arrival(_ stop: Stop, side: RelativeSide?, distance: Double, course: Double?) -> String {
-        let story = stop.narration(forCourse: course)
+        var story = stop.narration(forCourse: course)
         if stop.kind == .area { return story }
+        // The intro already names the place, so drop a story's opening "This is <title>." to avoid saying it twice.
+        for opening in ["This is \(stop.title). ", "This is the \(stop.title). "] where story.hasPrefix(opening) {
+            story = String(story.dropFirst(opening.count))
+        }
         let intro: String
         switch side {
         case .left?, .right?:

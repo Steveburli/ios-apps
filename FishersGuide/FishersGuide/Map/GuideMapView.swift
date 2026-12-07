@@ -6,11 +6,13 @@ import SwiftUI
 /// demo route while a demo drive is running.
 struct GuideMapView: View {
     @Environment(GuideModel.self) private var model
+    /// Shared with `RootView`, which puts the compass below its top buttons so it never sits on the status bar.
+    let scope: Namespace.ID
     @State private var position: MapCameraPosition = .automatic
     @State private var didFrame = false
 
     var body: some View {
-        Map(position: $position) {
+        Map(position: $position, scope: scope) {
             if model.isTouring && model.source == .demo {
                 MapPolyline(coordinates: model.tour.demoRoute.map(\.coordinate))
                     .stroke(Color.accentColor.opacity(0.45), lineWidth: 5)
@@ -41,10 +43,7 @@ struct GuideMapView: View {
             }
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
-        .mapControls {
-            MapCompass()
-            MapScaleView()
-        }
+        .mapControls { }
         .onAppear(perform: frameTour)
         .onChange(of: model.lastFix) { _, fix in
             guard model.isTouring, model.source == .demo, let fix else { return }

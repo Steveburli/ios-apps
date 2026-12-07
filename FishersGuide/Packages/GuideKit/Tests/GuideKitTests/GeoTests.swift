@@ -66,4 +66,13 @@ final class GeoTests: XCTestCase {
         XCTAssertEqual(Script.distanceWords(1609), "a mile")
         XCTAssertEqual(Script.distanceWords(5000), "3 miles")
     }
+
+    func testArrivalDoesNotRepeatTheName() throws {
+        let tour = try Tour.bundledFishers()
+        let conner = try XCTUnwrap(tour.stop(id: "conner-prairie"))
+        let script = Script.arrival(conner, side: .left, distance: conner.radius, course: nil)
+        XCTAssertTrue(script.hasPrefix("Coming up on your left: Conner Prairie. In the early 1800s"), script)
+        let courthouse = try XCTUnwrap(tour.stops.first { $0.title == "Hamilton County Courthouse Square" })
+        XCTAssertFalse(Script.arrival(courthouse, side: .right, distance: 0, course: nil).contains("This is the"))
+    }
 }
