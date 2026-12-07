@@ -1,4 +1,5 @@
 import GuideKit
+import MapKit
 import SwiftUI
 
 /// The map fills the screen; the tour controls or the story playing now sit at the bottom.
