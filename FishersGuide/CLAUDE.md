@@ -66,6 +66,8 @@ Same as the other apps (see the repo README): code is edited without a local com
 
 The cloud build is green (run 68): all 29 GuideKit tests pass, the app builds for the Simulator, and the screenshots run without a crash. The screenshots haven't been looked at yet. It hasn't run on a real iPhone.
 
+2026-12-07: the screenshots were reviewed. Two fixes: the compass moved from the status bar to under the top buttons (shared `mapScope` in `RootView`), and `Script.arrival` drops a story's opening "This is <title>." so the name isn't said twice. Build run 47928800795 green (30 tests). TestFlight run 47975133278 (Run workflow on branch `claude/fishersguide-next-ab713b`) created the App ID and App Store profile, and the archive signed, but the upload stopped at "Error Downloading App Information": the App Store Connect app record doesn't exist yet. After Steve creates it (Apps > + > New App, bundle ID `com.steveburlison.fishersguide`), run the workflow again.
+
 ## Next tasks, in order
 
 1. Look at the screenshots in `report-FishersGuide` and fix anything that looks off.
