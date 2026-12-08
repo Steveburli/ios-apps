@@ -67,6 +67,9 @@ final class AppModel {
     private(set) var quickLog: QuickLogNote?
     /// Saved stretch routines, apart from the program so Reset Program keeps them.
     private(set) var stretchRoutines: [StretchRoutine]
+    /// Weights that went up, for the "Going up" line. Saved apart from the
+    /// program (`liftWins.v1`), so Reset Program keeps them.
+    private(set) var liftWins: [ProgressWin]
     var routineSheet: RoutineSheet?
     var tab: AppTab = .workout
     private(set) var selection = GroupSelection() {
@@ -131,6 +134,7 @@ final class AppModel {
         static let stretchUpcoming = "stretchUpcoming"
         static let pacing = "pacing.v1"
         static let pacingStartedDay = "pacing.startedDay"
+        static let liftWins = "liftWins.v1"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -146,6 +150,7 @@ final class AppModel {
             cardioMinutes = Cardio.defaultMinutes
             stretchAfter = true
             stretchRoutines = Screenshots.sampleRoutines()
+            liftWins = Screenshots.sampleLiftWins()
             stretchMinutes = StretchPlanner.defaultMinutes
             stretchUpcoming = false
             // Every day is a workday in the screenshots, so the card always shows a plan.
@@ -180,6 +185,12 @@ final class AppModel {
             stretchRoutines = saved
         } else {
             stretchRoutines = []
+        }
+        if let data = defaults.data(forKey: Keys.liftWins),
+           let saved = try? JSONDecoder().decode([ProgressWin].self, from: data) {
+            liftWins = saved
+        } else {
+            liftWins = []
         }
         let storedLength = defaults.integer(forKey: Keys.stretchMinutes)
         stretchMinutes = StretchPlanner.lengthChoices.contains(storedLength) ? storedLength : StretchPlanner.defaultMinutes
@@ -229,6 +240,14 @@ final class AppModel {
             }
             skipToNext()
             session?.startCardio()
+        case "intervals":
+            // The cardio screen starts the Norwegian 4x4 itself when it appears.
+            cardioOn = true
+            startWorkout()
+            while let current = session, !current.isLastStep {
+                current.advance(startingRest: false)
+            }
+            skipToNext()
         case "stretch":
             startStretch(areas: ["Shoulders", "Thighs", "Core"], afterWorkout: true)
             stretch?.startHold()
@@ -440,11 +459,16 @@ final class AppModel {
     /// "Save & Continue" on the weight sheet: weights, reps and "too heavy"
     /// ticks by weight key. Then stretching, if it's on.
     func saveWeights(_ weights: [String: String], reps: [String: [Int]], tooHeavy: Set<String>) {
+        let now = Date()
         for (key, value) in weights {
+            if let win = GoingUp.liftWin(key: key, old: program.weights[key], new: value, date: now) {
+                liftWins.append(win)
+            }
             program.setWeight(value, forKey: key)
             program.logLift(forKey: key, weight: value, reps: reps[key] ?? [], tooHeavy: tooHeavy.contains(key))
         }
         save()
+        saveLiftWins(now: now)
         isEnteringWeights = false
         let areas = session?.plan.areas ?? []
         session = nil
@@ -554,6 +578,13 @@ final class AppModel {
         if let data = try? JSONEncoder().encode(stretchRoutines) {
             defaults.set(data, forKey: Keys.stretchRoutines)
         }
+    }
+
+    /// Keeps the last 30 days of lift wins.
+    private func saveLiftWins(now: Date) {
+        liftWins.removeAll { $0.date < now.addingTimeInterval(-30 * 86_400) }
+        guard !Screenshots.isActive, let data = try? JSONEncoder().encode(liftWins) else { return }
+        defaults.set(data, forKey: Keys.liftWins)
     }
 
     private func savePresets() {

@@ -6,12 +6,17 @@ import AVFoundation
 enum Chime {
     private static var player: AVAudioPlayer?
     private static let sound = makeSound()
+    /// True while the interval timer owns the audio session (playback, so it
+    /// keeps going with the screen locked). The chime then plays in that session.
+    static var holdsSession = false
 
     static func play() {
-        // Ambient mixes with the person's music and respects the silent switch.
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.ambient)
-        try? session.setActive(true)
+        if !holdsSession {
+            // Ambient mixes with the person's music and respects the silent switch.
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.ambient)
+            try? session.setActive(true)
+        }
         player = try? AVAudioPlayer(data: sound, fileTypeHint: AVFileType.wav.rawValue)
         player?.play()
     }

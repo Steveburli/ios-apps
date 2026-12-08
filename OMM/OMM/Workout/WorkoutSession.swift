@@ -32,6 +32,8 @@ final class WorkoutSession {
     private(set) var usePacedRest = true
     let rest = Countdown()
     let cardio = Countdown()
+    /// The interval timer, when the cardio block runs one instead of a steady countdown.
+    let intervals = IntervalRunner()
     private(set) var index = 0
     private(set) var phase: Phase = .sets
     private(set) var isFinished = false
@@ -168,12 +170,14 @@ final class WorkoutSession {
     func stop() {
         rest.cancel()
         cardio.cancel()
+        intervals.stop()
     }
 
     /// Catches up after the app comes back from the background.
     func refresh(now: Date = Date()) {
         rest.refresh(now: now)
         cardio.refresh(now: now)
+        intervals.refresh(now: now)
     }
 
     private func beginRest() {

@@ -14,6 +14,7 @@ struct HomeView: View {
                 PacingCard()
                 SunlightCard()
                 QuickLogCard()
+                CardioHomeCard()
                 Card(padding: 6) {
                     MuscleGrid()
                 }
