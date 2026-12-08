@@ -12,9 +12,34 @@ final class MeetingsSource: @unchecked Sendable {
         EKEventStore.authorizationStatus(for: .event) == .fullAccess
     }
 
+    /// iPhone hasn't asked about Calendars yet.
+    var notAsked: Bool {
+        EKEventStore.authorizationStatus(for: .event) == .notDetermined
+    }
+
+    /// What iPhone says about Calendars access, in words, for the Settings screen.
+    var statusText: String {
+        switch EKEventStore.authorizationStatus(for: .event) {
+        case .fullAccess: return "Full Access"
+        case .writeOnly: return "Add Events Only"
+        case .denied: return "None"
+        case .restricted: return "blocked by Screen Time or a work profile"
+        case .notDetermined: return "not asked yet"
+        @unknown default: return "unknown"
+        }
+    }
+
+    /// Asks for full access the first time. The answer is read back from
+    /// iPhone's own setting afterwards, not from the request, because the
+    /// request can report an error even when access was given.
     func requestAccess() async -> Bool {
         if isAuthorized { return true }
-        return (try? await store.requestFullAccessToEvents()) ?? false
+        if notAsked {
+            _ = try? await store.requestFullAccessToEvents()
+        }
+        // A store made before access was given can keep seeing no calendars.
+        store.reset()
+        return isAuthorized
     }
 
     func calendars() -> [AppModel.SourceList] {

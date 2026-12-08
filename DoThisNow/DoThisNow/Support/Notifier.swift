@@ -63,6 +63,9 @@ enum Notifier {
         }
 
         PlaceNotices.sync(state, now: now)
+        if !Screenshots.isActive {
+            GapNotices.sync(state, now: now, formats: Formats(calendar: .current), center: center)
+        }
     }
 
     private static func add(_ center: UNUserNotificationCenter, id: String, content: UNNotificationContent, at date: Date, now: Date) {

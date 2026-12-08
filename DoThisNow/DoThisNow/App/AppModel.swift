@@ -44,6 +44,8 @@ final class AppModel {
         case sendToDay(String)
         /// Places and the rules that start and stop Track timers by them.
         case places
+        /// What fits in the free time between two meetings.
+        case useGap(MeetingGap)
 
         var id: String {
             switch self {
@@ -67,6 +69,7 @@ final class AppModel {
             case .replan: return "replan"
             case .sendToDay(let key): return "send-to-day-" + key
             case .places: return "places"
+            case .useGap(let gap): return "gap-" + gap.id
             }
         }
     }
@@ -266,6 +269,10 @@ final class AppModel {
             tab = .track
             loadPlaceExample()
             sheet = .places
+        case "gap":
+            tab = .now
+            loadGapExample()
+            if let gap = state.meetingGaps(on: today).first { sheet = .useGap(gap) }
         case "wake":
             tab = .wake
             state.wake.alarm.on = true

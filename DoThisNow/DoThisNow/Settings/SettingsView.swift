@@ -74,17 +74,33 @@ struct SettingsView: View {
                             Text(problem)
                                 .font(.footnote)
                                 .foregroundStyle(Theme.ink2)
+                            Button("Check again") { Task { await model.checkCalendarAccess() } }
                         }
                         ForEach(model.meetingCalendars) { list in
                             Toggle(list.name, isOn: Binding(
                                 get: { model.state.meetingSettings.locks(calendarID: list.id, name: list.name) },
                                 set: { model.setCalendarLocked(list, $0) }))
                         }
+                        Toggle("Tell me when a meeting ends", isOn: Binding(
+                            get: { model.state.meetingSettings.gapNotices },
+                            set: { model.setGapNotices($0) }))
+                        if model.state.meetingSettings.gapNotices {
+                            Stepper(value: Binding(get: { model.state.meetingSettings.minGap },
+                                                   set: { model.setMinGap($0) }), in: 1...60) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Skip gaps shorter than")
+                                    Text("\(model.state.meetingSettings.minGap) min")
+                                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                                        .foregroundStyle(Theme.accent)
+                                }
+                            }
+                            .accessibilityValue("\(model.state.meetingSettings.minGap) minutes")
+                        }
                     }
                 } header: {
                     Text("Work meetings")
                 } footer: {
-                    Text("Meetings from the calendars switched on here (Alignops to start) keep their exact times and show a lock. You can still put tasks in work hours: anything dropped on a meeting moves to the next open gap.")
+                    Text("Meetings from the calendars switched on here (Alignops to start) keep their exact times and show a lock. You can still put tasks in work hours: anything dropped on a meeting moves to the next open gap. When a meeting ends and another is coming up, a notification says how long you have and offers a break, a walk or tasks that fit.")
                 }
 
                 Section {

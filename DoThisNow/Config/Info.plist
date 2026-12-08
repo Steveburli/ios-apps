@@ -23,6 +23,11 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
+		<string>fetch</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.steveburlison.dothisnow.refresh</string>
 	</array>
 </dict>
 </plist>
