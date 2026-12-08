@@ -68,6 +68,8 @@ The cloud build is green (run 68): all 29 GuideKit tests pass, the app builds fo
 
 2026-12-07: the screenshots were reviewed. Two fixes: the compass moved from the status bar to under the top buttons (shared `mapScope` in `RootView`), and `Script.arrival` drops a story's opening "This is <title>." so the name isn't said twice. Build run 47928800795 green (30 tests). TestFlight run 47975133278 (Run workflow on branch `claude/fishersguide-next-ab713b`) created the App ID and App Store profile, and the archive signed, but the upload stopped at "Error Downloading App Information": the App Store Connect app record doesn't exist yet. After Steve creates it (Apps > + > New App, bundle ID `com.steveburlison.fishersguide`), run the workflow again.
 
+Shipped: TestFlight run 47976434684 (2026-12-08, 03:17 UTC) signed and uploaded the first build after Steve created the app record. Not yet tried on his iPhone.
+
 ## Next tasks, in order
 
 1. Look at the screenshots in `report-FishersGuide` and fix anything that looks off.
