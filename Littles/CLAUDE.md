@@ -10,7 +10,8 @@ A native SwiftUI app (iOS 18+, iPhone, portrait, light and dark) for tracking ev
   - `Dates`: day keys (`yyyy-MM-dd`), minutes after midnight, `Age` labels ("8 mo", "3 yr 4 mo")
   - `Summary`: a day's totals (sleep split at midnight), last of a kind, running timers, the typical feed gap (median, skipping overnight) and the next feed, which side to nurse on next, and the quick-log buttons by age
   - `Foods` (`FoodGuide`: 60+ foods with how to serve at 6–8, 9–11 and 12+ months, choking level, allergen, minimum age; `holdOffs`) and `FoodProgress` (foods tried toward 100, the nine allergens' states — not started, introducing, in rotation, due after 7 days, reaction — and `suggestions`: one allergen, two new foods, one refused food to retry, one favorite, rotating daily)
-  - `Activities`: `ActivityLibrary` (40+ ideas with age ranges, minutes, place, energy, mess, skills, materials, steps) and `ActivityPicker` (every chosen kid's age must fit, so "Everyone" finds things both can do; favorites first, things done in the last 3 days last)
+  - `Activities`: `ActivityLibrary` (40+ ideas with age ranges, minutes, place, energy, mess, skills, materials, steps) and `ActivityPicker` (every chosen kid's age must fit, so "Everyone" finds things both can do; favorites first, things done in the last 3 days last; hits rise a little and misses sink). `ActivityDone` carries a thumbs up/down and a short note.
+  - `Situations`: the Play tab's situation pickers — `PlaySpot` (home, walk, playground, park, car), `PlayStyle` (together, on their own), `needsTwo` (hidden for "Just me"), `PlaySetup` (no setup, a few things, DIY), per-age `AgeTweak`s, `safety` and `source` on each idea — and `SituationIdeas.batch1`, 22 researched ideas (Dec 2026) that Steve reviews and trims. `PLAY-IDEAS.md` is the review table (regenerate it when the batch changes). The first library is tagged by `ActivityLibrary.retag`.
   - `Schedule`: `RoutineItem` (weekly, with weekdays, times, place, reminder and an end date for the school year), `OneOffEvent` ("No school" crosses off school, drop-off and pickup; `bring` goes on the pack list), `PackItem`, and `Agenda` (a day's entries, the pack list, the next thing up)
   - `Milestones`: the CDC 2022 checklists (2 months to 5 years), paraphrased; `current`, `upcoming`, `progress` and `toMention` (earlier ones still "not yet")
   - `Tips`: 20 short "instead of / try / why" scripts by situation, and a tip of the day
@@ -46,6 +47,10 @@ xcodebuild -project Littles.xcodeproj -scheme Littles -destination 'generic/plat
 - Code is edited on the user's Windows PC (or in a cloud session), neither of which has a Swift compiler.
 - Every push to `main` runs `.github/workflows/build.yml` on a GitHub cloud Mac: `swift test` for the Kit and an unsigned Simulator build. The report artifact is `report-Littles`, with `errors.txt` and `screens/` (the app launched with `-screenshots <screen>`, see `Littles/Support/Screenshots.swift`).
 - TestFlight: push a tag `testflight-Littles-<n>`. The App ID `com.steveburlison.littles` must exist in the developer account first (the workflow creates the provisioning profile). No iCloud, push or App Groups capabilities are needed yet.
+
+## Status (2026-12-09)
+
+Play got situation pickers (Where are we / Who is here / Play style / Setup / Favorites), batch 1 of researched ideas with a tweak per boy and safety notes, and a "Tried it?" card (thumbs up or down plus a note). Next: Steve reviews `PLAY-IDEAS.md`, then batch 2.
 
 ## Status (2026-11-26)
 

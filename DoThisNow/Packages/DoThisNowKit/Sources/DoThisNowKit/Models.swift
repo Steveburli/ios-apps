@@ -472,13 +472,15 @@ public struct PlannerState: Codable, Equatable, Sendable {
     public var placeTimers = PlaceTimers()
     /// Work and personal tasks, and the work hours that decide which show.
     public var workLife = WorkLifeSettings()
+    /// Things you'd like to do someday, by your own categories.
+    public var someday = SomedayList()
     public var updatedAt = Date(timeIntervalSince1970: 0)
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case tasks, events, log, days, settings, context, cafeDismissed, active, blocks, inboxItems, inbox,
-             activities, timings, running, wake, suggestions, breaks, meetings, meetingSettings, placeTimers, workLife, updatedAt
+             activities, timings, running, wake, suggestions, breaks, meetings, meetingSettings, placeTimers, workLife, someday, updatedAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -504,6 +506,7 @@ public struct PlannerState: Codable, Equatable, Sendable {
         meetingSettings = try c.decodeIfPresent(MeetingSettings.self, forKey: .meetingSettings) ?? MeetingSettings()
         placeTimers = try c.decodeIfPresent(PlaceTimers.self, forKey: .placeTimers) ?? PlaceTimers()
         workLife = try c.decodeIfPresent(WorkLifeSettings.self, forKey: .workLife) ?? WorkLifeSettings()
+        someday = try c.decodeIfPresent(SomedayList.self, forKey: .someday) ?? SomedayList()
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date(timeIntervalSince1970: 0)
     }
 
@@ -562,5 +565,6 @@ public struct PlannerState: Codable, Equatable, Sendable {
         events.removeAll { $0.day < eventCutoff }
         blocks.removeAll { $0.day < eventCutoff }
         meetings.removeAll { $0.day < eventCutoff }
+        pruneSomeday(today: today, calendar: calendar)
     }
 }

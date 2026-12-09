@@ -35,6 +35,7 @@ struct TasksView: View {
         let finished = model.visible.tasks.filter { !$0.isActive }
             .sorted { ($0.doneAt ?? .distantPast) > ($1.doneAt ?? .distantPast) }
 
+        ScrollViewReader { proxy in
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
@@ -115,6 +116,8 @@ struct TasksView: View {
                 .onMove(perform: move)
             }
 
+            SomedaySection()
+
             if !finished.isEmpty {
                 Section {
                     DisclosureGroup("Done and let go (\(finished.count))") {
@@ -143,6 +146,14 @@ struct TasksView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .environment(\.editMode, $editMode)
+        .task {
+            // The cloud screenshot of the Someday list.
+            if Screenshots.screen == "someday" {
+                try? await Task.sleep(for: .seconds(1))
+                proxy.scrollTo("someday", anchor: .top)
+            }
+        }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 if !active.isEmpty {

@@ -2,7 +2,8 @@ import Foundation
 
 /// The cloud build launches the app with `-screenshots <screen>` to photograph
 /// each screen with the example tasks: now, pick, doing, gap, tasks, day, dayfull, week,
-/// inbox, inboxpage, replan, trip, tripcatchup, track, places or wake. On iPad, day
+/// inbox, inboxpage, replan, trip, tripcatchup, track, places, wake, someday,
+/// somedaypick, somedayadd or somedaycheckin. On iPad, day
 /// shows the two-column layout.
 /// Nothing here runs in normal use.
 enum Screenshots {

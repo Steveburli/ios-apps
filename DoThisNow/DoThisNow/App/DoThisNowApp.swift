@@ -245,6 +245,14 @@ private struct SheetContent: View {
             PlacesView()
         case .useGap(let gap):
             GapSheet(gap: gap)
+        case .newSomeday(let category):
+            SomedayFormView(item: nil, categoryID: category)
+        case .editSomeday(let id):
+            SomedayFormView(item: model.state.someday.item(id), categoryID: nil)
+        case .somedayCategories:
+            SomedayCategoriesView()
+        case .somedayCheckIn:
+            SomedayCheckInView()
         }
     }
 }
