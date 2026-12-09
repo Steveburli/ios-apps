@@ -310,7 +310,13 @@ struct DayTimeline: View {
         let dragging = model.draggingBlockID == block.id
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         var detail = [f.range(day, Double(block.start), Double(block.end))]
-        if block.done { detail.append("done") } else if block.ref.source != .app && !AppModel.isRest(block.ref) { detail.append(block.ref.source.label) }
+        if block.done {
+            detail.append("done")
+        } else if block.ref.source == .inbox && Engine.somedayID(from: block.ref.id) != nil {
+            detail.append("Someday")
+        } else if block.ref.source != .app && !AppModel.isRest(block.ref) {
+            detail.append(block.ref.source.label)
+        }
         if let label = model.state.listLabel(for: block.ref) { detail.append(label) }
 
         return BlockLabel(title: block.title, detail: detail.joined(separator: " · "), trailingPadding: 34)

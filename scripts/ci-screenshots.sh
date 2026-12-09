@@ -14,7 +14,7 @@ case "$app" in
   OMM)         bundle="com.steveburlison.omm";         screens="home quicklog preset workout howto weights cardio stretch stretchtab routine complete sunlight sunlightsettings pacedworkout pacingsettings intervals cardiolog" ;;
   MutualSwipe) bundle="com.steveburlison.mutualswipe"; screens="home swipe results overlap card import spin round roundresults startround starter starterpreview starterswipe journey cardphotos questions answer allanswers plan plancard planedit" ;;
   Littles)     bundle="com.steveburlison.littles";     screens="today bottle meal food fooddetail mealplan dinner play activity schedule import grow growth health memories tips family night welcome" ;;
-  DoThisNow)   bundle="com.steveburlison.dothisnow";   screens="now pick doing gap tasks day dayfull week inbox inboxpage replan trip tripcatchup track places wake" ;;
+  DoThisNow)   bundle="com.steveburlison.dothisnow";   screens="now pick doing gap tasks day dayfull week inbox inboxpage replan trip tripcatchup track places wake someday somedaypick somedayadd somedaycheckin" ;;
   Thoughts)    bundle="com.steveburlison.thoughts";    screens="home page slash table board row search settings" ;;
   MapMyArgument) bundle="com.steveburlison.mapmyargument"; screens="home build survey map test combat rate compare how" ;;
   FishersGuide) bundle="com.steveburlison.fishersguide"; screens="map playing stops stop settings welcome" ;;

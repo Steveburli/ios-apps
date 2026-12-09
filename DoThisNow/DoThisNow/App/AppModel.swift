@@ -46,6 +46,11 @@ final class AppModel {
         case places
         /// What fits in the free time between two meetings.
         case useGap(MeetingGap)
+        /// A new Someday idea, optionally in a category.
+        case newSomeday(String?)
+        case editSomeday(String)
+        case somedayCategories
+        case somedayCheckIn
 
         var id: String {
             switch self {
@@ -70,6 +75,10 @@ final class AppModel {
             case .sendToDay(let key): return "send-to-day-" + key
             case .places: return "places"
             case .useGap(let gap): return "gap-" + gap.id
+            case .newSomeday(let category): return "new-someday-" + (category ?? "")
+            case .editSomeday(let id): return "someday-" + id
+            case .somedayCategories: return "someday-categories"
+            case .somedayCheckIn: return "someday-check-in"
             }
         }
     }
@@ -200,6 +209,7 @@ final class AppModel {
             sample.loadExamples(now: now, calendar: calendar)
             sample.context.timeMinutes = 60
             state = sample
+            loadSomedayExample()
             openScreenshotScreen()
         } else if let data = try? Data(contentsOf: fileURL),
                   let saved = try? JSONDecoder().decode(PlannerState.self, from: data) {
@@ -225,6 +235,18 @@ final class AppModel {
             startCurrentPick()
         case "tasks":
             tab = .tasks
+        case "someday":
+            tab = .tasks
+        case "somedaypick":
+            tab = .now
+            go()
+            if let index = picks.firstIndex(where: { somedayID(of: $0) != nil }) { pickIndex = index }
+        case "somedayadd":
+            tab = .now
+            sheet = .newSomeday(nil)
+        case "somedaycheckin":
+            tab = .tasks
+            sheet = .somedayCheckIn
         case "day":
             tab = .day
             openDayTab()
@@ -383,7 +405,7 @@ final class AppModel {
     }
 
     func refreshPicks() {
-        picks = engine.recommend(state.context, available: available, skip: skip)
+        picks = engine.recommendWithSomeday(state.context, available: available, skip: skip)
         pickIndex = 0
         panel = nil
     }
@@ -409,6 +431,10 @@ final class AppModel {
 
     func startCurrentPick() {
         guard let pick = currentPick else { return }
+        if somedayID(of: pick) != nil {
+            startSomedayPick(pick)
+            return
+        }
         startSession(tasks: pick.tasks, title: pick.title, minutes: pick.minutes)
     }
 
@@ -424,6 +450,10 @@ final class AppModel {
 
     func markDone(_ when: DoneWhen) {
         guard let pick = currentPick else { return }
+        if let id = somedayID(of: pick) {
+            markSomedayDone(pick, id: id)
+            return
+        }
         state.markAlreadyDone(pick, when: when, now: Date())
         refreshPicks()
         commit()
@@ -433,6 +463,10 @@ final class AppModel {
     func snooze(_ choice: SnoozeChoice) {
         guard let pick = currentPick else { return }
         let date = choice.date(from: Date(), wake: state.settings.wake, calendar: calendar)
+        if let id = somedayID(of: pick) {
+            snoozeSomeday(id, until: date)
+            return
+        }
         state.snooze(pick.tasks.map(\.id), until: date)
         refreshPicks()
         Notifier.requestPermission()
@@ -444,6 +478,7 @@ final class AppModel {
     func skipPick() {
         guard let pick = currentPick else { return }
         skip.formUnion(pick.tasks.map(\.id))
+        skip.insert(pick.id)
         refreshPicks()
     }
 
@@ -486,6 +521,7 @@ final class AppModel {
 
     func endSession(finished: Bool) {
         earnBreakForSession(at: Date())
+        logSomedaySession(finished: finished, at: Date())
         let message = state.endSession(finished: finished, at: Date())
         nowStep = .ask
         commit()

@@ -7,7 +7,7 @@ struct NowView: View {
 
     private var screenKey: String {
         if model.state.active != nil { return "doing" }
-        if model.state.activeTasks.isEmpty { return "empty" }
+        if model.state.activeTasks.isEmpty && model.state.someday.openItems.isEmpty { return "empty" }
         return model.nowStep == .pick ? "pick" : "ask"
     }
 
@@ -51,6 +51,7 @@ private struct EmptyNowView: View {
                         .buttonStyle(.dtn(.primary))
                     Button("Try it with example tasks") { model.loadExamples() }
                         .buttonStyle(.dtn())
+                    SomedayQuickAddButton()
                 }
             }
             .card()
@@ -126,10 +127,14 @@ struct AskView: View {
         let firstNudge = engine.nudges().first
 
         VStack(alignment: .leading, spacing: 22) {
-            Text("What should I do now?")
-                .font(Theme.hero)
-                .foregroundStyle(Theme.ink)
-                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline) {
+                Text("What should I do now?")
+                    .font(Theme.hero)
+                    .foregroundStyle(Theme.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                SomedayQuickAddButton(compact: true)
+            }
 
             BreakBalanceBar()
             AreaFilterBar()
@@ -179,6 +184,10 @@ struct AskView: View {
             Question(title: "Are you watching TV?") {
                 Chip(title: "No", isOn: !context.tv) { model.setContext { $0.tv = false } }
                 Chip(title: "Yes, keep me in this room", isOn: context.tv) { model.setContext { $0.tv = true } }
+            }
+
+            if !model.visible.someday.openItems.isEmpty {
+                SomedayIncludeQuestion()
             }
 
             MoodSection(context: context)

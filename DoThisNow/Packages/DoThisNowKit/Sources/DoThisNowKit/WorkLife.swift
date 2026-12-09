@@ -190,6 +190,11 @@ extension PlannerState {
         }
         let kept = Set(copy.tasks.map(\.id))
         copy.suggestions = suggestions.filter { kept.contains($0.taskID) }
+        // Someday ideas are personal.
+        if !shown.contains(.personal) {
+            copy.someday.include = []
+            copy.someday.items = []
+        }
         return copy
     }
 

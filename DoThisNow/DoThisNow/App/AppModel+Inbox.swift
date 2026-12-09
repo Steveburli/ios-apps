@@ -313,10 +313,11 @@ extension AppModel {
     /// Back to the Inbox: off the day, still to do.
     func unschedule(_ id: String) {
         let title = state.block(id)?.title ?? ""
+        let someday = state.block(id).flatMap { $0.ref.source == .inbox ? somedayID($0.ref.id) : nil } != nil
         state.blocks.removeAll { $0.id == id }
         sheet = nil
         commit()
-        show("“\(title)” is back in the Inbox")
+        show(someday ? "“\(title)” is back on your Someday list" : "“\(title)” is back in the Inbox")
     }
 
     func startBlock(_ id: String) {
@@ -366,6 +367,7 @@ extension AppModel {
                 state.finishBlocks(for: ref)
             }
         case .inbox:
+            if completeSomedayBlock(ref, minutes: minutes) { return }
             if let index = state.inboxItems.firstIndex(where: { $0.id == ref.id }) {
                 state.inboxItems[index].done = true
                 state.inboxItems[index].doneAt = now
