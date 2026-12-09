@@ -8,7 +8,11 @@ struct PlayView: View {
     @EnvironmentObject var model: AppModel
     @State private var who = ""
     @State private var minutes: Int?
-    @State private var place: Place?
+    @State private var spot: PlaySpot?
+    @AppStorage("play.justMe") private var justMe = true
+    @State private var style: PlayStyle?
+    @State private var setup: PlaySetup?
+    @State private var favoritesOnly = false
     @State private var energy: Energy?
     @State private var skill: Skill?
     @State private var path: [String] = []
@@ -19,11 +23,13 @@ struct PlayView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     KidPicker(selection: $who, allowBoth: true)
                         .padding(.horizontal, -16)
+                    SituationCard(spot: $spot, justMe: $justMe, style: $style, setup: $setup, favoritesOnly: $favoritesOnly)
                     filters
                     let list = ranked
                     if let pick = list.first {
                         NavigationLink(value: pick.id) {
-                            PickCard(activity: pick, favorite: model.state.favoriteActivities.contains(pick.id))
+                            PickCard(activity: pick, favorite: model.state.favoriteActivities.contains(pick.id),
+                                     label: spot == nil && style == nil ? "Today's pick" : "Best fit right now")
                         }
                         .buttonStyle(.plain)
                     }
@@ -43,7 +49,9 @@ struct PlayView: View {
                     TimeTotalsCard(kidIDs: kidIDs)
                     SectionTitle(text: "Ideas", trailing: "\(list.count)")
                     if list.isEmpty {
-                        EmptyNote(emoji: "🧸", text: "Nothing fits all of that. Try more time, or anywhere.").card()
+                        EmptyNote(emoji: "🧸", text: favoritesOnly
+                                  ? "No favorites fit this yet. Tap the heart on an idea to save it."
+                                  : "Nothing fits all of that. Try more time, any setup, or anywhere.").card()
                     } else {
                         ForEach(list.dropFirst()) { activity in
                             NavigationLink(value: activity.id) {
@@ -76,7 +84,9 @@ struct PlayView: View {
 
     private var ranked: [Activity] {
         let ages = kidIDs.compactMap { model.kid($0)?.ageMonths(on: Date()) }
-        let filter = ActivityFilter(agesMonths: ages, maxMinutes: minutes, place: place, energy: energy, skill: skill)
+        let filter = ActivityFilter(agesMonths: ages, maxMinutes: minutes, energy: energy, skill: skill, spot: spot,
+                                    justMe: justMe, style: style, setup: setup,
+                                    only: favoritesOnly ? Set(model.state.favoriteActivities) : nil)
         return ActivityPicker.ranked(filter, done: model.state.activitiesDone, favorites: model.state.favoriteActivities,
                                      today: Dates.key(Date()))
     }
@@ -93,15 +103,6 @@ struct PlayView: View {
                     }
                 } label: {
                     chip(minutes.map { "⏱ \($0) min" } ?? "⏱ Any time", on: minutes != nil)
-                }
-                Menu {
-                    Picker("Where", selection: $place) {
-                        Text("Anywhere").tag(Place?.none)
-                        Text("Inside").tag(Place?.some(.inside))
-                        Text("Outside").tag(Place?.some(.outside))
-                    }
-                } label: {
-                    chip(place.map { $0 == .inside ? "🏠 Inside" : "🌳 Outside" } ?? "📍 Anywhere", on: place != nil)
                 }
                 Menu {
                     Picker("Energy", selection: $energy) {
@@ -139,11 +140,12 @@ struct PlayView: View {
 struct PickCard: View {
     let activity: Activity
     let favorite: Bool
+    var label = "Today's pick"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Today's pick")
+                Text(label)
                     .font(.caption.weight(.heavy))
                     .textCase(.uppercase)
                     .foregroundStyle(.white.opacity(0.85))
@@ -159,7 +161,7 @@ struct PickCard: View {
             }
             HStack(spacing: 6) {
                 Pill(text: "\(activity.minutes) min", color: .white)
-                Pill(text: activity.place.title, color: .white)
+                Pill(text: activity.setup.title, color: .white)
                 Pill(text: activity.ageLabel, color: .white)
             }
         }
@@ -188,7 +190,7 @@ struct ActivityRow: View {
                     Text(activity.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink)
                     if favorite { Image(systemName: "heart.fill").font(.caption).foregroundStyle(Color.pink) }
                 }
-                Text("\(activity.minutes) min · \(activity.place.title) · \(activity.energy.title)" + (activity.mess > 0 ? " · messy" : ""))
+                Text("\(activity.minutes) min · \(activity.setup.title) · \(activity.energy.title)" + (activity.mess > 0 ? " · messy" : ""))
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
                 Text(activity.skills.map { $0.title }.joined(separator: ", "))
@@ -209,7 +211,6 @@ struct ActivityDetailView: View {
     @EnvironmentObject var model: AppModel
     let activity: Activity
     let kidIDs: [String]
-    @State private var logged = false
 
     var body: some View {
         ScrollView {
@@ -221,7 +222,7 @@ struct ActivityDetailView: View {
                         .background(Theme.sunk, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     VStack(alignment: .leading, spacing: 6) {
                         Text(activity.title).font(Theme.display(24)).foregroundStyle(Theme.ink)
-                        Text("\(activity.ageLabel) · \(activity.minutes) min · \(activity.place.title)")
+                        Text("\(activity.ageLabel) · \(activity.minutes) min · \(activity.setup.title)")
                             .font(.subheadline)
                             .foregroundStyle(Theme.muted)
                         HStack(spacing: 6) {
@@ -233,6 +234,24 @@ struct ActivityDetailView: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.ink)
                     .card()
+                if !activity.spots.isEmpty || activity.needsTwo || activity.styles.contains(.solo) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(activity.spots) { Pill(text: "\($0.emoji) \($0.title)") }
+                            if activity.styles.contains(.solo) { Pill(text: "🧸 On their own") }
+                            if activity.needsTwo { Pill(text: "👫 Needs two grown-ups", color: Theme.warn) }
+                        }
+                    }
+                }
+                TweaksCard(activity: activity, kidIDs: kidIDs)
+                if !activity.safety.isEmpty {
+                    Label(activity.safety, systemImage: "exclamationmark.shield.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(14)
+                        .background(Theme.warnSoft, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+                }
                 if !activity.materials.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("You'll need").font(.headline)
@@ -257,17 +276,12 @@ struct ActivityDetailView: View {
                     }
                 }
                 .card()
-                Button {
-                    model.markDone(activity.id, kidIDs: kidIDs, hit: true)
-                    logged = true
-                } label: {
-                    Label(logged ? "Nice! Logged for today" : "We did this", systemImage: logged ? "checkmark" : "hand.thumbsup.fill")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                TriedItCard(activity: activity, kidIDs: kidIDs)
+                if !activity.source.isEmpty {
+                    Text("Based on: \(activity.source). Written for Littles; read the safety notes yourself, especially for the little one.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.muted)
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(logged)
                 Text("Always stay close with water, small parts and anything that goes in a mouth.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)

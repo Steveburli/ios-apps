@@ -283,8 +283,14 @@ final class AppModel: ObservableObject {
 
     // MARK: Activities
 
-    func markDone(_ activityID: String, kidIDs: [String], hit: Bool) {
-        state.activitiesDone.append(ActivityDone(activityID: activityID, day: Dates.key(Date()), kidIDs: kidIDs, hit: hit))
+    func markDone(_ activityID: String, kidIDs: [String], hit: Bool, note: String = "") {
+        state.activitiesDone.append(ActivityDone(activityID: activityID, day: Dates.key(Date()), kidIDs: kidIDs, hit: hit,
+                                                 note: note.trimmingCharacters(in: .whitespacesAndNewlines)))
+    }
+
+    /// Past tries of one idea, newest first.
+    func tries(_ activityID: String) -> [ActivityDone] {
+        state.activitiesDone.filter { $0.activityID == activityID }.sorted { $0.day > $1.day }
     }
 
     func toggleFavorite(_ activityID: String) {
