@@ -128,7 +128,10 @@ private struct PickCard: View {
         switch pick.kind {
         case .errands: return "About \(TimeText.duration(pick.minutes)) with driving"
         case .sweep: return "About \(TimeText.duration(pick.minutes))"
-        case .task: return pick.finish ? "Finish it · about \(TimeText.duration(pick.minutes))" : "Work on it for \(TimeText.duration(pick.minutes))"
+        case .task:
+            // A Someday idea: no task to finish or work on, just time to spend.
+            if pick.tasks.isEmpty { return "About \(TimeText.duration(pick.minutes))" }
+            return pick.finish ? "Finish it · about \(TimeText.duration(pick.minutes))" : "Work on it for \(TimeText.duration(pick.minutes))"
         }
     }
 
