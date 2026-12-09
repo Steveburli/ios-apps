@@ -221,10 +221,9 @@ final class AppModel {
     /// planned reminders a week ahead with ids `sunlight-*`; clear any left.
     /// Its saved log (`sunlight.v1`) is left alone and simply no longer read.
     private static func clearSunlightReminders() {
-        let center = UNUserNotificationCenter.current()
-        center.getPendingNotificationRequests { pending in
+        UNUserNotificationCenter.current().getPendingNotificationRequests { pending in
             let old = pending.map(\.identifier).filter { $0.hasPrefix("sunlight-") }
-            if !old.isEmpty { center.removePendingNotificationRequests(withIdentifiers: old) }
+            if !old.isEmpty { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: old) }
         }
     }
 
