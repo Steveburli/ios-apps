@@ -183,6 +183,61 @@ final class LittlesKitTests: XCTestCase {
         XCTAssertEqual(ranked.count, ActivityPicker.matches(filter).count)
     }
 
+    func testSituationPickersFilterTheIdeas() {
+        let ages = [20, 44]
+        let car = ActivityPicker.matches(ActivityFilter(agesMonths: ages, spot: .car))
+        XCTAssertFalse(car.isEmpty)
+        XCTAssertTrue(car.allSatisfy { $0.spots.contains(.car) })
+
+        let all = ActivityPicker.matches(ActivityFilter(agesMonths: ages))
+        let justMe = ActivityPicker.matches(ActivityFilter(agesMonths: ages, justMe: true))
+        XCTAssertTrue(all.contains { $0.needsTwo }, "Some ideas need two grown-ups")
+        XCTAssertFalse(justMe.contains { $0.needsTwo })
+
+        let solo = ActivityPicker.matches(ActivityFilter(agesMonths: ages, spot: .home, style: .solo))
+        XCTAssertFalse(solo.isEmpty)
+        XCTAssertTrue(solo.allSatisfy { $0.styles.contains(.solo) })
+
+        let diy = ActivityPicker.matches(ActivityFilter(agesMonths: ages, setup: .diy))
+        XCTAssertTrue(diy.contains { $0.id == "s-noodle-course" })
+        XCTAssertTrue(diy.allSatisfy { $0.setup == .diy })
+        let quick = ActivityPicker.matches(ActivityFilter(agesMonths: ages, setup: PlaySetup.ready))
+        XCTAssertTrue(quick.allSatisfy { $0.materials.isEmpty || $0.setup == .ready })
+
+        let favorites = ActivityPicker.matches(ActivityFilter(agesMonths: ages, only: ["s-simon", "fort"]))
+        XCTAssertEqual(Set(favorites.map { $0.id }), ["s-simon"], "The fort doesn't fit a 20-month-old")
+
+        // Every place has at least one idea for a toddler and a preschooler together.
+        for spot in PlaySpot.allCases {
+            XCTAssertFalse(ActivityPicker.matches(ActivityFilter(agesMonths: ages, spot: spot)).isEmpty, spot.rawValue)
+        }
+    }
+
+    func testResearchedIdeasHaveTweaksSafetyAndSources() {
+        XCTAssertGreaterThanOrEqual(SituationIdeas.batch1.count, 15)
+        for idea in SituationIdeas.batch1 {
+            XCTAssertFalse(idea.source.isEmpty, idea.id)
+            XCTAssertNotNil(idea.tweak(forAgeMonths: 20), idea.id)
+            XCTAssertNotNil(idea.tweak(forAgeMonths: 44), idea.id)
+            XCTAssertNotEqual(idea.tweak(forAgeMonths: 20), idea.tweak(forAgeMonths: 44), idea.id)
+            if idea.setup == .diy { XCTAssertFalse(idea.safety.isEmpty, "DIY ideas need a safety note: \(idea.id)") }
+            XCTAssertFalse(idea.spots.isEmpty, idea.id)
+        }
+        XCTAssertEqual(ActivityLibrary.activity("playground")?.spots, [.playground])
+    }
+
+    func testMissesSinkAndNotesSurviveSaving() throws {
+        let filter = ActivityFilter(agesMonths: [40], spot: .car)
+        let miss = ActivityDone(activityID: "s-wrong-word", day: "2026-11-01", kidIDs: ["b"], hit: false, note: "Too easy")
+        let ranked = ActivityPicker.ranked(filter, done: [miss], favorites: [], today: "2026-11-25", calendar: calendar)
+        XCTAssertEqual(ranked.last?.id, "s-wrong-word")
+
+        let data = try JSONEncoder().encode(miss)
+        XCTAssertEqual(try JSONDecoder().decode(ActivityDone.self, from: data).note, "Too easy")
+        let old = try JSONDecoder().decode(ActivityDone.self, from: Data(#"{"id":"x","activityID":"fort","day":"2026-11-01","kidIDs":[]}"#.utf8))
+        XCTAssertEqual(old.note, "")
+    }
+
     // MARK: Schedule
 
     func schoolState() -> FamilyState {

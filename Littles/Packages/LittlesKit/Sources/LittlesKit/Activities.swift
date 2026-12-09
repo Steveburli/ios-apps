@@ -51,9 +51,24 @@ public struct Activity: Identifiable, Hashable {
     public var materials: [String]
     public var steps: [String]
     public var why: String
+    /// Where this works: home, a walk, the playground, the park, the car.
+    public var spots: [PlaySpot]
+    /// Played with a grown-up, on their own while you're close, or both.
+    public var styles: [PlayStyle]
+    /// Needs two grown-ups (one at each end, a bridge, a parachute).
+    public var needsTwo: Bool
+    public var setup: PlaySetup
+    /// Shown in orange on the detail page. Empty when there's nothing special.
+    public var safety: String
+    /// One tweak per age band, so both boys can play the same game.
+    public var tweaks: [AgeTweak]
+    /// Where the idea comes from, in plain words. Empty for the first library.
+    public var source: String
 
     public init(_ id: String, _ title: String, _ emoji: String, ages: ClosedRange<Int>, minutes: Int, place: Place,
-                energy: Energy, mess: Int = 0, skills: [Skill], materials: [String] = [], steps: [String], why: String) {
+                energy: Energy, mess: Int = 0, skills: [Skill], materials: [String] = [], steps: [String], why: String,
+                spots: [PlaySpot]? = nil, styles: [PlayStyle] = [.together], needsTwo: Bool = false, setup: PlaySetup? = nil,
+                safety: String = "", tweaks: [AgeTweak] = [], source: String = "") {
         self.id = id
         self.title = title
         self.emoji = emoji
@@ -67,6 +82,18 @@ public struct Activity: Identifiable, Hashable {
         self.materials = materials
         self.steps = steps
         self.why = why
+        self.spots = spots ?? PlaySpot.defaults(for: place)
+        self.styles = styles
+        self.needsTwo = needsTwo
+        self.setup = setup ?? (materials.isEmpty ? .ready : .few)
+        self.safety = safety
+        self.tweaks = tweaks
+        self.source = source
+    }
+
+    /// The tweak for a kid this age, if there is one.
+    public func tweak(forAgeMonths months: Int) -> String? {
+        tweaks.first { months >= $0.minMonths && months <= $0.maxMonths }?.text
     }
 
     public func fits(ageMonths: Int) -> Bool {
@@ -85,13 +112,16 @@ public struct ActivityDone: Codable, Identifiable, Hashable {
     public var day: String
     public var kidIDs: [String]
     public var hit: Bool
+    /// A short note after trying it ("loved the hurdles, skip the tunnel").
+    public var note: String
 
-    public init(id: String = UUID().uuidString, activityID: String, day: String, kidIDs: [String], hit: Bool = true) {
+    public init(id: String = UUID().uuidString, activityID: String, day: String, kidIDs: [String], hit: Bool = true, note: String = "") {
         self.id = id
         self.activityID = activityID
         self.day = day
         self.kidIDs = kidIDs
         self.hit = hit
+        self.note = note
     }
 
     public init(from decoder: Decoder) throws {
@@ -101,6 +131,7 @@ public struct ActivityDone: Codable, Identifiable, Hashable {
         day = try c.decodeIfPresent(String.self, forKey: .day) ?? ""
         kidIDs = try c.decodeIfPresent([String].self, forKey: .kidIDs) ?? []
         hit = try c.decodeIfPresent(Bool.self, forKey: .hit) ?? true
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
     }
 }
 
@@ -112,15 +143,31 @@ public struct ActivityFilter: Equatable {
     public var energy: Energy?
     public var maxMess: Int
     public var skill: Skill?
+    /// "Where are we".
+    public var spot: PlaySpot?
+    /// "Who is here": just one grown-up hides ideas that need two.
+    public var justMe: Bool
+    /// "Play style": together, or on their own while you're close.
+    public var style: PlayStyle?
+    /// No setup or DIY; nil shows both and everything between.
+    public var setup: PlaySetup?
+    /// Only these ids (the Favorites filter).
+    public var only: Set<String>?
 
     public init(agesMonths: [Int], maxMinutes: Int? = nil, place: Place? = nil, energy: Energy? = nil,
-                maxMess: Int = 2, skill: Skill? = nil) {
+                maxMess: Int = 2, skill: Skill? = nil, spot: PlaySpot? = nil, justMe: Bool = false,
+                style: PlayStyle? = nil, setup: PlaySetup? = nil, only: Set<String>? = nil) {
         self.agesMonths = agesMonths
         self.maxMinutes = maxMinutes
         self.place = place
         self.energy = energy
         self.maxMess = maxMess
         self.skill = skill
+        self.spot = spot
+        self.justMe = justMe
+        self.style = style
+        self.setup = setup
+        self.only = only
     }
 }
 
@@ -133,6 +180,11 @@ public enum ActivityPicker {
             if let energy = filter.energy, activity.energy != energy { return false }
             if activity.mess > filter.maxMess { return false }
             if let skill = filter.skill, !activity.skills.contains(skill) { return false }
+            if let spot = filter.spot, !activity.spots.contains(spot) { return false }
+            if filter.justMe, activity.needsTwo { return false }
+            if let style = filter.style, !activity.styles.contains(style) { return false }
+            if let setup = filter.setup, activity.setup != setup { return false }
+            if let only = filter.only, !only.contains(activity.id) { return false }
             return true
         }
     }
@@ -146,9 +198,13 @@ public enum ActivityPicker {
             .map { $0.activityID })
         let favoriteSet = Set(favorites)
         let day = Dates.ordinal(today, calendar: calendar)
+        // What the family thought after trying it: hits rise a little, misses sink.
+        var tried: [String: Int] = [:]
+        for entry in done { tried[entry.activityID, default: 0] += entry.hit ? 15 : -60 }
         func score(_ activity: Activity, _ index: Int) -> Int {
             var value = 0
             if favoriteSet.contains(activity.id) { value += 100 }
+            if let feel = tried[activity.id] { value += max(-120, min(30, feel)) }
             if recent.contains(activity.id) { value -= 200 }
             // A daily shuffle so the same few don't always lead.
             value += ((index + day) * 37) % 50
@@ -173,7 +229,11 @@ public enum ActivityLibrary {
         all.first { $0.id == id }
     }
 
-    public static let all: [Activity] = [
+    /// The first library, tagged with places and play styles, then the
+    /// researched situation ideas (`SituationIdeas`).
+    public static let all: [Activity] = classic.map(retag) + SituationIdeas.batch1
+
+    static let classic: [Activity] = [
         // Babies
         Activity("tummy-mirror", "Tummy time mirror", "🪞", ages: 0...6, minutes: 5, place: .inside, energy: .calm,
                  skills: [.movement, .social], materials: ["Baby-safe mirror or your phone's selfie camera"],
