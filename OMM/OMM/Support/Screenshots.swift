@@ -3,8 +3,8 @@ import OMMKit
 
 /// The cloud build launches the app with `-screenshots <screen>` to photograph
 /// each screen with sample data: home, quicklog, preset, workout, howto, weights,
-/// cardio, stretch, stretchtab, routine, complete, sunlight, sunlightsettings,
-/// pacedworkout or pacingsettings. Nothing here runs in normal use.
+/// cardio, stretch, stretchtab, routine, complete, settings, pacedworkout
+/// or pacingsettings. Nothing here runs in normal use.
 enum Screenshots {
     static let screen: String? = {
         let arguments = ProcessInfo.processInfo.arguments

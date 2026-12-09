@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import UserNotifications
 import OMMKit
 
 /// App state: saved progress, the home grid's picks, the workout in progress
@@ -111,6 +112,12 @@ final class AppModel {
         }
     }
     var showingPacingSettings = false
+    /// Quick Log on the home screen. Off until it's turned on in Settings; the
+    /// presets stay saved while it's off.
+    var quickLogOn: Bool {
+        didSet { defaults.set(quickLogOn, forKey: Keys.quickLogOn) }
+    }
+    var showingSettings = false
     /// The day ("yyyy-MM-dd") a workout was last started, so pacing nudges stop for that day.
     private var pacingStartedDay: String? {
         didSet { defaults.set(pacingStartedDay, forKey: Keys.pacingStartedDay) }
@@ -135,6 +142,7 @@ final class AppModel {
         static let pacing = "pacing.v1"
         static let pacingStartedDay = "pacing.startedDay"
         static let liftWins = "liftWins.v1"
+        static let quickLogOn = "quickLog.on"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -145,6 +153,8 @@ final class AppModel {
             self.defaults = scratch
             program = Screenshots.sampleProgram()
             presets = Screenshots.samplePresets()
+            quickLogOn = true
+            showingSettings = Screenshots.screen == "settings"
             durationMinutes = WorkoutPlan.defaultDuration
             cardioOn = false
             cardioMinutes = Cardio.defaultMinutes
@@ -173,6 +183,7 @@ final class AppModel {
         } else {
             presets = []
         }
+        quickLogOn = defaults.bool(forKey: Keys.quickLogOn)
         let storedDuration = defaults.integer(forKey: Keys.duration)
         durationMinutes = WorkoutPlan.durationRange.contains(storedDuration) ? storedDuration : WorkoutPlan.defaultDuration
         cardioOn = defaults.bool(forKey: Keys.cardioOn)
@@ -203,6 +214,18 @@ final class AppModel {
         }
         pacingStartedDay = defaults.string(forKey: Keys.pacingStartedDay)
         selection.fillSuggested(from: program)
+        Self.clearSunlightReminders()
+    }
+
+    /// Sunlight moved to Do This Now (App HQ, 2026-12-08). Builds that had it
+    /// planned reminders a week ahead with ids `sunlight-*`; clear any left.
+    /// Its saved log (`sunlight.v1`) is left alone and simply no longer read.
+    private static func clearSunlightReminders() {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { pending in
+            let old = pending.map(\.identifier).filter { $0.hasPrefix("sunlight-") }
+            if !old.isEmpty { center.removePendingNotificationRequests(withIdentifiers: old) }
+        }
     }
 
     /// Picks three groups and goes to the screen named by `-screenshots`.

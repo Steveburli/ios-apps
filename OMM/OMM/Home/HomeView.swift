@@ -11,9 +11,12 @@ struct HomeView: View {
             VStack(spacing: 14) {
                 header
                 StatsCard(program: model.program)
-                PacingCard()
-                SunlightCard()
-                QuickLogCard()
+                if model.pacing.enabled {
+                    PacingCard()
+                }
+                if model.quickLogOn && !model.presets.isEmpty {
+                    QuickLogCard()
+                }
                 CardioHomeCard()
                 Card(padding: 6) {
                     MuscleGrid()
@@ -37,6 +40,10 @@ struct HomeView: View {
             PresetEditorView(sheet: sheet)
                 .environment(model)
         }
+        .sheet(isPresented: $model.showingSettings) {
+            SettingsView()
+                .environment(model)
+        }
     }
 
     private var header: some View {
@@ -53,6 +60,18 @@ struct HomeView: View {
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .topTrailing) {
+            Button {
+                model.showingSettings = true
+            } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.title2)
+                    .foregroundStyle(Color.white)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Settings")
+        }
     }
 
     private var setupCard: some View {
