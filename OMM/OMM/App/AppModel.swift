@@ -312,6 +312,28 @@ final class AppModel {
         startWorkout(pacingEnd: nil)
     }
 
+    /// The recommended next lift: one upper, one lower and one core group,
+    /// picked by `NextGroups` the same way the home grid fills itself in.
+    var recommendedGroups: [MuscleGroup] {
+        NextGroups.picks(in: program)
+    }
+
+    /// "Jump into recommended next lift" on the home screen, and a tap on a
+    /// "time to start your workout" notification: picks the recommended groups
+    /// and opens the workout on its first set, at the saved duration. Does
+    /// nothing while a workout, a stretch or the weight sheet is already up.
+    func startRecommendedWorkout() {
+        guard screen == .home, session == nil, !isEnteringWeights, !recommendedGroups.isEmpty else { return }
+        presetSheet = nil
+        routineSheet = nil
+        showingSettings = false
+        showingPacingSettings = false
+        tab = .workout
+        selection.clear()
+        selection.fillSuggested(from: program)
+        startWorkout()
+    }
+
     /// `pacingEnd` stands in for the end of work (screenshots only).
     private func startWorkout(pacingEnd: Date?) {
         let keys = selection.orderedKeys

@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct OMMApp: App {
+    @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @State private var model = AppModel()
     @State private var cardio = CardioStore()
 
@@ -10,6 +11,10 @@ struct OMMApp: App {
             RootView()
                 .environment(model)
                 .environment(cardio)
+                .onAppear {
+                    let model = model
+                    appDelegate.startRecommendedWorkout = { model.startRecommendedWorkout() }
+                }
         }
     }
 }

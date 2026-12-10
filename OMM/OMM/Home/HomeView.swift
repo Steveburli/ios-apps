@@ -11,6 +11,9 @@ struct HomeView: View {
             VStack(spacing: 14) {
                 header
                 StatsCard(program: model.program)
+                if !model.recommendedGroups.isEmpty {
+                    JumpInCard()
+                }
                 if model.pacing.enabled {
                     PacingCard()
                 }
