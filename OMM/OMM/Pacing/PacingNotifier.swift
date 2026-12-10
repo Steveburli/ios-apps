@@ -7,7 +7,9 @@ import OMMKit
 enum PacingNotifier {
     /// More than `WorkdayPacing.plan` can return (about 7 a day, 3 workdays).
     private static let maxCount = 40
-    private static let ids = (0..<maxCount).map { "pacing-\($0)" }
+    /// Tapping any of these opens the recommended next lift (`AppDelegate`).
+    static let idPrefix = "pacing-"
+    private static let ids = (0..<maxCount).map { "\(idPrefix)\($0)" }
 
     static func replace(with reminders: [PacingReminder]) {
         let center = UNUserNotificationCenter.current()
