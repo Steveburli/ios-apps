@@ -239,8 +239,8 @@ final class AppModel {
             session?.adjustRest(by: WorkoutSession.restStep)
             // Hams is on screen: show a picked exercise with its set log.
             if let hams = Catalog.group("Hams") {
-                session?.choose("Romanian Deadlift (Barbell/Dumbbell)", for: hams)
-                session?.setWeight("100", forKey: "Hams|Romanian Deadlift (Barbell/Dumbbell)")
+                session?.choose("Glute Bridges", for: hams)
+                session?.setReps("15", forKey: "Hams|Glute Bridges", set: 0)
             }
         case "pacedworkout":
             // Four hours of workday left, so the rest timer is paced.
@@ -255,10 +255,11 @@ final class AppModel {
         case "weights":
             startWorkout()
             session?.toggleWeight("100", forKey: "Hams|Romanian Deadlift (Barbell/Dumbbell)")
-            if let hams = Catalog.group("Hams") {
-                session?.choose("Romanian Deadlift (Barbell/Dumbbell)", for: hams)
+            // Front (first card) has a pick, so the sheet opens on the short version.
+            if let front = Catalog.group("Front") {
+                session?.choose("Dumbbell Shoulder Press", for: front)
                 for (set, reps) in ["12", "10", "9"].enumerated() {
-                    session?.setReps(reps, forKey: "Hams|Romanian Deadlift (Barbell/Dumbbell)", set: set)
+                    session?.setReps(reps, forKey: "Front|Dumbbell Shoulder Press", set: set)
                 }
             }
             while let current = session, !current.isLastStep {
