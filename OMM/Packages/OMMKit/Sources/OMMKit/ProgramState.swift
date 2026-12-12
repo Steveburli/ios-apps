@@ -2,6 +2,11 @@ import Foundation
 
 /// What you did on one exercise the last time you logged reps for it.
 public struct LiftLog: Codable, Equatable, Sendable {
+    /// The weight saved for a picked exercise done with no weight (push-ups,
+    /// glute bridges), so its reps are kept. It isn't a number, so no weight
+    /// suggestion is made for it.
+    public static let bodyweight = "bodyweight"
+
     /// Pounds, as typed.
     public var weight: String
     /// Reps for each set, in order.

@@ -135,7 +135,8 @@ struct WeightEntryView: View {
                         .accessibilityLabel("\(exercise) weight in pounds")
                 }
             }
-            if hasWeight {
+            // A picked exercise takes reps even with no weight (bodyweight moves).
+            if hasWeight || session.chosenExercise(for: group) == exercise {
                 repsRow(key: key, exercise: exercise)
             }
         }

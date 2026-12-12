@@ -242,7 +242,7 @@ struct ExerciseSection: View {
 
     /// "Last: 35 lbs × 12, 10, 9" or "Last: 35 lbs, too heavy".
     private func lastLine(_ lift: LiftLog) -> String {
-        var line = "Last: \(lift.weight) lbs"
+        var line = Double(lift.weight) == nil ? "Last: \(lift.weight)" : "Last: \(lift.weight) lbs"
         if !lift.reps.isEmpty {
             line += " × " + lift.reps.map(String.init).joined(separator: ", ")
         }

@@ -516,12 +516,16 @@ final class AppModel {
     /// ticks by weight key. Then stretching, if it's on.
     func saveWeights(_ weights: [String: String], reps: [String: [Int]], tooHeavy: Set<String>) {
         let now = Date()
+        // Exercises picked on the workout screen: a blank weight there means bodyweight.
+        let picked = Set((session?.chosenExercises ?? [:]).map { "\($0.key)|\($0.value)" })
         for (key, value) in weights {
             if let win = GoingUp.liftWin(key: key, old: program.weights[key], new: value, date: now) {
                 liftWins.append(win)
             }
             program.setWeight(value, forKey: key)
-            program.logLift(forKey: key, weight: value, reps: reps[key] ?? [], tooHeavy: tooHeavy.contains(key))
+            let blank = value.trimmingCharacters(in: .whitespaces).isEmpty
+            let logged = blank && picked.contains(key) && !(reps[key] ?? []).isEmpty ? LiftLog.bodyweight : value
+            program.logLift(forKey: key, weight: logged, reps: reps[key] ?? [], tooHeavy: tooHeavy.contains(key))
         }
         save()
         saveLiftWins(now: now)
