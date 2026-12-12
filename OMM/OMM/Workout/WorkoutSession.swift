@@ -42,6 +42,12 @@ final class WorkoutSession {
     /// Weights picked from a suggestion before lifting: weight key → pounds.
     /// They prefill the weight sheet.
     private(set) var plannedWeights: [String: String] = [:]
+    /// The exercise you're doing for each group: group key → exercise. Picked
+    /// with a tap on the workout screen; sets 2 and 3 keep it.
+    private(set) var chosenExercises: [String: String] = [:]
+    /// Reps typed on the workout screen: weight key → one entry per set ("" if
+    /// not typed). They prefill the weight sheet.
+    private(set) var loggedReps: [String: [String]] = [:]
 
     init(plan: WorkoutPlan, pacing: PacingTarget? = nil) {
         self.plan = plan
@@ -152,6 +158,35 @@ final class WorkoutSession {
         plannedWeights[key] = plannedWeights[key] == pounds ? nil : pounds
     }
 
+    /// The exercise picked for a group, if any.
+    func chosenExercise(for group: MuscleGroup) -> String? {
+        chosenExercises[group.key]
+    }
+
+    /// Picks the exercise you're doing for a group, or clears it on a second tap.
+    func choose(_ exercise: String, for group: MuscleGroup) {
+        chosenExercises[group.key] = chosenExercises[group.key] == exercise ? nil : exercise
+    }
+
+    /// Sets the weight for today from the workout screen (blank clears it).
+    func setWeight(_ pounds: String, forKey key: String) {
+        let trimmed = pounds.trimmingCharacters(in: .whitespaces)
+        plannedWeights[key] = trimmed.isEmpty ? nil : pounds
+    }
+
+    /// Reps typed for one set (0-based) of an exercise.
+    func reps(forKey key: String, set: Int) -> String {
+        guard let sets = loggedReps[key], sets.indices.contains(set) else { return "" }
+        return sets[set]
+    }
+
+    func setReps(_ value: String, forKey key: String, set: Int) {
+        guard (0..<WorkoutPlan.setsPerGroup).contains(set) else { return }
+        var sets = loggedReps[key] ?? Array(repeating: "", count: WorkoutPlan.setsPerGroup)
+        sets[set] = value
+        loggedReps[key] = sets
+    }
+
     /// The sets are done: stop the timer.
     func finish() {
         rest.cancel()
@@ -183,7 +218,8 @@ final class WorkoutSession {
     private func beginRest() {
         let body: String
         if let group {
-            body = "Up next: \(group.area) · \(group.name), set \(step.set) of \(WorkoutPlan.setsPerGroup)."
+            let exercise = chosenExercise(for: group).map { " (\(ExerciseText.split($0).title))" } ?? ""
+            body = "Up next: \(group.area) · \(group.name)\(exercise), set \(step.set) of \(WorkoutPlan.setsPerGroup)."
         } else {
             body = "Time for your next set."
         }

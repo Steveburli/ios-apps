@@ -65,6 +65,13 @@ final class VersionTwoTests: XCTestCase {
         XCTAssertEqual(WeightAdvice(log: LiftLog(weight: "35", reps: [12, 12, 12]))?.direction, .up)
     }
 
+    func testBodyweightKeepsRepsButSuggestsNoWeight() {
+        var state = ProgramState()
+        state.logLift(forKey: "Mid|Push-ups", weight: LiftLog.bodyweight, reps: [15, 12, 10], tooHeavy: false)
+        XCTAssertEqual(state.lifts["Mid|Push-ups"]?.reps, [15, 12, 10])
+        XCTAssertNil(WeightAdvice(log: LiftLog(weight: LiftLog.bodyweight, reps: [15, 12, 10])))
+    }
+
     func testStayWhenRepsDropOff() {
         let advice = WeightAdvice(log: LiftLog(weight: "35", reps: [12, 10, 8]))
         XCTAssertEqual(advice?.direction, .same)

@@ -237,6 +237,11 @@ final class AppModel {
             startWorkout()
             session?.advance(startingRest: true)
             session?.adjustRest(by: WorkoutSession.restStep)
+            // Hams is on screen: show a picked exercise with its set log.
+            if let hams = Catalog.group("Hams") {
+                session?.choose("Glute Bridges", for: hams)
+                session?.setReps("15", forKey: "Hams|Glute Bridges", set: 0)
+            }
         case "pacedworkout":
             // Four hours of workday left, so the rest timer is paced.
             startWorkout(pacingEnd: Date().addingTimeInterval(4 * 3600))
@@ -250,6 +255,13 @@ final class AppModel {
         case "weights":
             startWorkout()
             session?.toggleWeight("100", forKey: "Hams|Romanian Deadlift (Barbell/Dumbbell)")
+            // Front (first card) has a pick, so the sheet opens on the short version.
+            if let front = Catalog.group("Front") {
+                session?.choose("Dumbbell Shoulder Press", for: front)
+                for (set, reps) in ["12", "10", "9"].enumerated() {
+                    session?.setReps(reps, forKey: "Front|Dumbbell Shoulder Press", set: set)
+                }
+            }
             while let current = session, !current.isLastStep {
                 current.advance(startingRest: false)
             }
@@ -504,12 +516,16 @@ final class AppModel {
     /// ticks by weight key. Then stretching, if it's on.
     func saveWeights(_ weights: [String: String], reps: [String: [Int]], tooHeavy: Set<String>) {
         let now = Date()
+        // Exercises picked on the workout screen: a blank weight there means bodyweight.
+        let picked = Set((session?.chosenExercises ?? [:]).map { "\($0.key)|\($0.value)" })
         for (key, value) in weights {
             if let win = GoingUp.liftWin(key: key, old: program.weights[key], new: value, date: now) {
                 liftWins.append(win)
             }
             program.setWeight(value, forKey: key)
-            program.logLift(forKey: key, weight: value, reps: reps[key] ?? [], tooHeavy: tooHeavy.contains(key))
+            let blank = value.trimmingCharacters(in: .whitespaces).isEmpty
+            let logged = blank && picked.contains(key) && !(reps[key] ?? []).isEmpty ? LiftLog.bodyweight : value
+            program.logLift(forKey: key, weight: logged, reps: reps[key] ?? [], tooHeavy: tooHeavy.contains(key))
         }
         save()
         saveLiftWins(now: now)

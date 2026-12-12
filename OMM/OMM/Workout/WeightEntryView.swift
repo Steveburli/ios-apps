@@ -4,13 +4,17 @@ import OMMKit
 /// Shown after the sets (and any cardio): a weight for each of the ten
 /// exercises of every group in the workout, prefilled with a weight picked
 /// from a suggestion or else the last one entered. Rows with a weight also
-/// take reps for each set and a "too heavy" tick.
+/// take reps for each set and a "too heavy" tick. A group whose exercise was
+/// picked on the workout screen shows just that one, with its reps filled in;
+/// the other nine sit behind "Show other exercises".
 struct WeightEntryView: View {
     @Environment(AppModel.self) private var model
     let session: WorkoutSession
     @State private var weights: [String: String] = [:]
     @State private var reps: [String: [String]] = [:]
     @State private var tooHeavy: Set<String> = []
+    /// Groups with a picked exercise whose other exercises are showing.
+    @State private var showingOthers: Set<String> = []
     @FocusState private var focusedField: String?
 
     private var groups: [MuscleGroup] {
@@ -66,8 +70,31 @@ struct WeightEntryView: View {
                 .foregroundStyle(Theme.text)
                 .padding(.top, 12)
                 .padding(.bottom, 2)
-            subsection("No Equipment", tint: Theme.primary, group: group, exercises: group.noEquipment)
-            subsection("Gym / Equipment", tint: Theme.deep, group: group, exercises: group.gym)
+            if let chosen = session.chosenExercise(for: group) {
+                subsection("What you did", tint: group.category.color, group: group, exercises: [chosen])
+                let others = showingOthers.contains(group.key)
+                Divider().overlay(Theme.border)
+                Button {
+                    if others { showingOthers.remove(group.key) } else { showingOthers.insert(group.key) }
+                } label: {
+                    Label(others ? "Hide other exercises" : "Show other exercises",
+                          systemImage: others ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Theme.primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 12)
+                }
+                .buttonStyle(.plain)
+                if others {
+                    subsection("No Equipment", tint: Theme.primary, group: group,
+                               exercises: group.noEquipment.filter { $0 != chosen })
+                    subsection("Gym / Equipment", tint: Theme.deep, group: group,
+                               exercises: group.gym.filter { $0 != chosen })
+                }
+            } else {
+                subsection("No Equipment", tint: Theme.primary, group: group, exercises: group.noEquipment)
+                subsection("Gym / Equipment", tint: Theme.deep, group: group, exercises: group.gym)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
@@ -108,7 +135,8 @@ struct WeightEntryView: View {
                         .accessibilityLabel("\(exercise) weight in pounds")
                 }
             }
-            if hasWeight {
+            // A picked exercise takes reps even with no weight (bodyweight moves).
+            if hasWeight || session.chosenExercise(for: group) == exercise {
                 repsRow(key: key, exercise: exercise)
             }
         }
@@ -182,6 +210,9 @@ struct WeightEntryView: View {
             for exercise in group.allExercises {
                 let key = ProgramState.weightKey(group: group, exercise: exercise)
                 weights[key] = session.plannedWeights[key] ?? model.program.weights[key] ?? ""
+                if let typed = session.loggedReps[key], typed.contains(where: { !$0.isEmpty }) {
+                    reps[key] = typed
+                }
             }
         }
     }

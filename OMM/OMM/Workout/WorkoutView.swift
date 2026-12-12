@@ -25,6 +25,12 @@ struct WorkoutView: View {
 
                     if let group = session.group {
                         header(group)
+                        if session.chosenExercise(for: group) == nil {
+                            Label("Tap the exercise you're doing to log it.", systemImage: "hand.tap.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Color.white)
+                                .padding(.horizontal, 4)
+                        }
                         ExerciseSection(title: "No Equipment", tint: Theme.primary, group: group,
                                         exercises: group.noEquipment)
                         ExerciseSection(title: "Gym / Equipment", tint: Theme.deep, group: group,
@@ -36,6 +42,7 @@ struct WorkoutView: View {
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
             }
+            .scrollDismissesKeyboard(.interactively)
             .onChange(of: session.index) {
                 proxy.scrollTo("top", anchor: .top)
             }
@@ -131,16 +138,47 @@ struct ExerciseSection: View {
     }
 
     private func row(number: Int, exercise: String) -> some View {
+        let chosen = group.map { model.session?.chosenExercise(for: $0) == exercise } ?? false
+        return VStack(alignment: .leading, spacing: 10) {
+            rowContent(number: number, exercise: exercise, chosen: chosen)
+                .contentShape(Rectangle())
+                .onTapGesture { choose(exercise) }
+            if chosen, let group, let session = model.session {
+                SetLogPanel(session: session, group: group, exercise: exercise, tint: tint)
+                    .padding(.leading, 36)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(chosen ? tint.opacity(0.08) : Color.clear)
+        .animation(.easeOut(duration: 0.2), value: chosen)
+    }
+
+    private func choose(_ exercise: String) {
+        guard let group else { return }
+        model.session?.choose(exercise, for: group)
+    }
+
+    private func rowContent(number: Int, exercise: String, chosen: Bool) -> some View {
         let text = ExerciseText.split(exercise)
         let lift = group.flatMap { model.program.lift(for: $0, exercise: exercise) }
         let lastWeight = group.flatMap { model.program.weight(for: $0, exercise: exercise) }
         return HStack(alignment: .top, spacing: 12) {
-            Text("\(number)")
-                .font(.footnote.weight(.heavy))
-                .foregroundStyle(tint)
-                .frame(width: 24, height: 24)
-                .background(Theme.labelBackground, in: Circle())
-                .accessibilityHidden(true)
+            Group {
+                if chosen {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 24))
+                        .foregroundStyle(tint)
+                } else {
+                    Text("\(number)")
+                        .font(.footnote.weight(.heavy))
+                        .foregroundStyle(tint)
+                        .frame(width: 24, height: 24)
+                        .background(Theme.labelBackground, in: Circle())
+                }
+            }
+            .frame(width: 24, height: 24)
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(text.title)
@@ -159,6 +197,15 @@ struct ExerciseSection: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(group == nil ? [] : (chosen ? [.isButton, .isSelected] : .isButton))
+                .accessibilityHint(group == nil ? "" : (chosen ? "Doing this one. Double-tap to clear." : "Marks this as the exercise you're doing"))
+                if chosen {
+                    Text("Doing this one")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(tint)
+                        .padding(.top, 2)
+                        .accessibilityHidden(true)
+                }
                 if let group, let move = HowTo.move(groupKey: group.key, exercise: exercise) {
                     Button {
                         howTo = HowToItem(move: move)
@@ -191,13 +238,11 @@ struct ExerciseSection: View {
                     .background(Theme.primary.opacity(0.12), in: Capsule())
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
     }
 
     /// "Last: 35 lbs × 12, 10, 9" or "Last: 35 lbs, too heavy".
     private func lastLine(_ lift: LiftLog) -> String {
-        var line = "Last: \(lift.weight) lbs"
+        var line = Double(lift.weight) == nil ? "Last: \(lift.weight)" : "Last: \(lift.weight) lbs"
         if !lift.reps.isEmpty {
             line += " × " + lift.reps.map(String.init).joined(separator: ", ")
         }
@@ -250,6 +295,93 @@ private struct AdviceChip: View {
         case .up: return Theme.success
         case .same: return Theme.primary
         case .down: return Theme.core
+        }
+    }
+}
+
+/// Under the exercise you picked: today's weight and this set's reps, so the
+/// record is ready before the weight sheet. Earlier sets' reps show below.
+private struct SetLogPanel: View {
+    let session: WorkoutSession
+    let group: MuscleGroup
+    let exercise: String
+    let tint: Color
+    @Environment(AppModel.self) private var model
+    @FocusState private var focused: Field?
+
+    private enum Field: Hashable {
+        case weight
+        case reps
+    }
+
+    private var key: String {
+        ProgramState.weightKey(group: group, exercise: exercise)
+    }
+
+    /// The set on screen for this group (0-based), or the last one once the
+    /// group's sets have moved on.
+    private var setIndex: Int {
+        session.step.groupKey == group.key ? session.step.set - 1 : WorkoutPlan.setsPerGroup - 1
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .bottom, spacing: 10) {
+                field(title: "Weight (lbs)", prompt: model.program.weights[key] ?? "0",
+                      text: Binding(get: { session.plannedWeights[key] ?? "" },
+                                    set: { session.setWeight($0, forKey: key) }),
+                      which: .weight, width: 100, decimal: true)
+                    .accessibilityLabel("\(exercise) weight in pounds")
+                field(title: "Set \(setIndex + 1) reps", prompt: "–",
+                      text: Binding(get: { session.reps(forKey: key, set: setIndex) },
+                                    set: { session.setReps($0, forKey: key, set: setIndex) }),
+                      which: .reps, width: 76, decimal: false)
+                    .accessibilityLabel("\(exercise), set \(setIndex + 1) reps")
+                Spacer(minLength: 0)
+            }
+            if let earlier = earlierSets {
+                Text(earlier)
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { focused = nil }
+            }
+        }
+    }
+
+    /// "Set 1: 12 · Set 2: 10"
+    private var earlierSets: String? {
+        let parts = (0..<setIndex).compactMap { set -> String? in
+            let reps = session.reps(forKey: key, set: set).trimmingCharacters(in: .whitespaces)
+            return reps.isEmpty ? nil : "Set \(set + 1): \(reps)"
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private func field(title: String, prompt: String, text: Binding<String>, which: Field,
+                       width: CGFloat, decimal: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Theme.muted)
+                .accessibilityHidden(true)
+            TextField(prompt, text: text)
+                .keyboardType(decimal ? .decimalPad : .numberPad)
+                .multilineTextAlignment(.center)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Theme.text)
+                .focused($focused, equals: which)
+                .padding(.vertical, 8)
+                .frame(width: width)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(focused == which ? tint : Theme.border, lineWidth: 1.5)
+                )
         }
     }
 }
