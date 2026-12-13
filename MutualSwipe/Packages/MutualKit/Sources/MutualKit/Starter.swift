@@ -74,13 +74,16 @@ public enum Starter {
     /// winner's title (say, "Pizza") narrows Dinners to cards tagged with it.
     public static let mealsID = "meals"
 
-    public static let decks: [StarterDeck] = [meals, dinners, dates, movies, homeMovies, trips]
+    public static let decks: [StarterDeck] = [meals, dinners, helloFresh, dates, movies, homeMovies, trips]
 
     /// The reminder under a ready-made card: places can change their hours,
     /// and streaming movies can move to another service.
     public static func checkNote(for card: StarterCard) -> String {
         if homeMovies.cards.contains(where: { $0.id == card.id }) {
             return "From Mutual’s ready-made decks. Streaming services checked \(lastChecked), so tap the link to see where it’s on now."
+        }
+        if helloFresh.cards.contains(where: { $0.id == card.id }) {
+            return "From HelloFresh’s kid-friendly recipes, read \(helloFreshRead). Tap the link for the full recipe on HelloFresh."
         }
         return "From Mutual’s ready-made decks. Last checked \(lastChecked), so check hours before you go."
     }

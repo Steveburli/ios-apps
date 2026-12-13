@@ -20,7 +20,7 @@ struct StarterSheet: View {
                         }
                     }
                 } footer: {
-                    Text("Places around Indianapolis checked open, and streaming movies checked, in \(Starter.lastChecked). Photos come from each place’s own website.")
+                    Text("Places around Indianapolis checked open, and streaming movies checked, in \(Starter.lastChecked). HelloFresh dinners read in \(Starter.helloFreshRead). Photos come from each place’s or recipe’s own page.")
                 }
             }
             .scrollContentBackground(.hidden)
