@@ -56,3 +56,7 @@ If an owner asks for a photo to come down, delete its file, set `photo: true` to
 | v-emagine | https://www.emagine-entertainment.com/theatres/emagine-noblesville/ | https://www.emagine-entertainment.com/wp-content/uploads/2018/08/portage026-825x550.jpeg |
 | v-imax | https://www.indianamuseum.org/ | https://www.indianamuseum.org/wp-content/uploads/2025/06/state-museum_camps_boys-outside.webp |
 | v-tibbs | https://tibbsdriveintheatre.com/ | https://tibbsdriveintheatre.com/wp-content/uploads/2021/09/Tibbs-Fireworks-scaled.jpg |
+
+## HelloFresh dinners (December 2026)
+
+The 29 `starter-hf-*.jpg` photos are each recipe's own photo from its public HelloFresh page (the page's `og:image`, fetched at 1200 px wide from img.hellofresh.com), center-cropped to 750×500. They are for the family's own use. The card's link is the page the photo came from, so the table is the deck itself: `Decks/HelloFresh dinners.csv` (Title → Link).

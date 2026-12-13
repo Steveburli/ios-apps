@@ -23,7 +23,7 @@ final class StarterTests: XCTestCase {
         XCTAssertEqual(Set(Starter.decks.map(\.id)).count, Starter.decks.count)
         let photos = Starter.decks.flatMap(\.cards).compactMap(\.photoName)
         XCTAssertEqual(Set(photos).count, photos.count)
-        XCTAssertEqual(photos.count, 50)
+        XCTAssertEqual(photos.count, 79)
     }
 
     /// A round chained from "What should we eat?" into Dinners narrows by the
@@ -91,8 +91,31 @@ final class StarterTests: XCTestCase {
         }
     }
 
+    func testHelloFreshDeckIsGroupedByMainProteinWithPhotosAndLinks() {
+        let deck = Starter.helloFresh
+        XCTAssertTrue(Starter.decks.contains(deck))
+        XCTAssertEqual(deck.kind, .recipes)
+        XCTAssertEqual(deck.cards.count, 29)
+        XCTAssertEqual(deck.sections, ["Chicken", "Pork", "Beef"])
+        // Mutual's Share results lists cards by title, and Burlison's Pantry matches them by title
+        let titles = deck.cards.map { $0.title.lowercased() }
+        XCTAssertEqual(Set(titles).count, titles.count)
+        let links = deck.cards.map(\.website)
+        XCTAssertEqual(Set(links).count, links.count)
+        for card in deck.cards {
+            XCTAssertTrue(card.id.hasPrefix("hf-"), card.id)
+            XCTAssertTrue(card.website.hasPrefix("https://www.hellofresh.com/recipes/"), card.id)
+            XCTAssertTrue(card.hasPhoto, card.id)
+            XCTAssertEqual(card.tags.first, card.section, card.id)
+            XCTAssertTrue(card.about.contains("Ingredients (serves "), card.id)
+            XCTAssertTrue(card.about.contains("\n1. "), card.id)
+            XCTAssertLessThanOrEqual(card.draft.details.count, 1500, card.id)
+        }
+    }
+
     func testCheckNoteFitsTheDeck() {
         XCTAssertTrue(Starter.checkNote(for: Starter.homeMovies.cards[0]).contains("where it’s on now"))
+        XCTAssertTrue(Starter.checkNote(for: Starter.helloFresh.cards[0]).contains("full recipe"))
         XCTAssertTrue(Starter.checkNote(for: Starter.dinners.cards[0]).contains("check hours"))
     }
 }
