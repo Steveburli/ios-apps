@@ -7,21 +7,16 @@ struct PacingCard: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        @Bindable var model = model
         Card {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 let now = Screenshots.isActive ? Self.screenshotNow : context.date
                 content(status: model.pacingStatus(now: now), now: now)
             }
         }
-        .sheet(isPresented: $model.showingPacingSettings) {
-            PacingSettingsView()
-                .environment(model)
-        }
     }
 
     /// 1:00 PM today, so the screenshot always shows an afternoon plan.
-    private static var screenshotNow: Date {
+    static var screenshotNow: Date {
         Calendar.current.date(bySettingHour: 13, minute: 0, second: 0, of: Date()) ?? Date()
     }
 

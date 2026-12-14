@@ -153,4 +153,19 @@ final class WorkdayPacingTests: XCTestCase {
         let round = try JSONDecoder().decode(PacingSettings.self, from: JSONEncoder().encode(changed))
         XCTAssertEqual(round, changed)
     }
+
+    func testCardShowsOnlyWhenThereIsSomethingToAct() {
+        let status = { (now: Date, started: Bool, sets: Int) in
+            WorkdayPacing.status(settings: self.on, sets: sets, startedToday: started, now: now, calendar: self.utc)
+        }
+        XCTAssertTrue(status(at(13), false, 9).showsCard)
+        XCTAssertTrue(status(at(16, 30), false, 9).showsCard)
+        XCTAssertFalse(status(at(7), false, 9).showsCard)
+        XCTAssertFalse(status(at(18), false, 9).showsCard)
+        XCTAssertFalse(status(at(13), true, 9).showsCard)
+        XCTAssertFalse(status(at(13), false, 0).showsCard)
+        XCTAssertFalse(status(at(13, day: 5), false, 9).showsCard)
+        XCTAssertFalse(WorkdayPacing.status(settings: PacingSettings(), sets: 9, startedToday: false,
+                                            now: at(13), calendar: utc).showsCard)
+    }
 }

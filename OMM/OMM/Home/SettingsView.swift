@@ -1,8 +1,8 @@
 import SwiftUI
 import OMMKit
 
-/// Settings (App HQ, 2026-12-08): the switches for Quick Log and Workday pacing.
-/// Both start off, and neither shows on the home screen until it's turned on
+/// Settings (App HQ, 2026-12-08): the switches for Quick Log, Going up
+/// (2026-12-14) and Workday pacing. All start off, and neither shows on the home screen until it's turned on
 /// and filled out. Turning Quick Log off keeps the presets saved.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
@@ -14,6 +14,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 quickLogSection
+                goingUpSection
                 pacingSection
             }
             .navigationTitle("Settings")
@@ -80,6 +81,19 @@ struct SettingsView: View {
             ? " Your \(saved.counted("preset")) stay saved while this is off."
             : " Your presets stay saved if you turn this off."
         return "One tap logs a set for every exercise in a routine you do the same way each time, like a circuit of gym machines." + kept
+    }
+
+    // MARK: Going up
+
+    private var goingUpSection: some View {
+        @Bindable var model = model
+        return Section {
+            Toggle("Going up", isOn: $model.goingUpOn)
+        } header: {
+            Text("Going up")
+        } footer: {
+            Text("Shows this week's wins on the home screen, like a heavier lift or a longer swim, once there is one. Your cardio log and lifting wins keep saving while this is off.")
+        }
     }
 
     // MARK: Workday pacing

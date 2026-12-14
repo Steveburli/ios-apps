@@ -117,6 +117,12 @@ final class AppModel {
     var quickLogOn: Bool {
         didSet { defaults.set(quickLogOn, forKey: Keys.quickLogOn) }
     }
+    /// The home screen's Going up card (this week's wins). Off until it's turned
+    /// on in Settings, and even then it shows only once there's a real win. The
+    /// cardio log and lifting wins keep saving while it's off.
+    var goingUpOn: Bool {
+        didSet { defaults.set(goingUpOn, forKey: Keys.goingUpOn) }
+    }
     var showingSettings = false
     /// The day ("yyyy-MM-dd") a workout was last started, so pacing nudges stop for that day.
     private var pacingStartedDay: String? {
@@ -143,6 +149,7 @@ final class AppModel {
         static let pacingStartedDay = "pacing.startedDay"
         static let liftWins = "liftWins.v1"
         static let quickLogOn = "quickLog.on"
+        static let goingUpOn = "goingUp.on"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -154,6 +161,7 @@ final class AppModel {
             program = Screenshots.sampleProgram()
             presets = Screenshots.samplePresets()
             quickLogOn = true
+            goingUpOn = true
             showingSettings = Screenshots.screen == "settings"
             durationMinutes = WorkoutPlan.defaultDuration
             cardioOn = false
@@ -184,6 +192,7 @@ final class AppModel {
             presets = []
         }
         quickLogOn = defaults.bool(forKey: Keys.quickLogOn)
+        goingUpOn = defaults.bool(forKey: Keys.goingUpOn)
         let storedDuration = defaults.integer(forKey: Keys.duration)
         durationMinutes = WorkoutPlan.durationRange.contains(storedDuration) ? storedDuration : WorkoutPlan.defaultDuration
         cardioOn = defaults.bool(forKey: Keys.cardioOn)

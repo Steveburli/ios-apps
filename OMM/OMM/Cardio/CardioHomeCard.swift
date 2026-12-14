@@ -1,14 +1,13 @@
 import SwiftUI
 import OMMKit
 
-/// On the home screen: the "Going up" line (this week's small wins, lifting
-/// and cardio) and Log cardio, for a swim, run or ride done on its own.
+/// On the home screen: the "Going up" line, this week's small wins (lifting
+/// and cardio). HomeView shows it only when Going up is on in Settings and
+/// there's a real win (App HQ, 2026-12-14). Log cardio lives under Up next.
 struct CardioHomeCard: View {
-    @Environment(AppModel.self) private var model
-    @Environment(CardioStore.self) private var store
+    let line: String
 
     var body: some View {
-        @Bindable var store = store
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
@@ -20,25 +19,30 @@ struct CardioHomeCard: View {
                         .foregroundStyle(Theme.success)
                         .accessibilityHidden(true)
                 }
-                Text(line ?? "Log a swim, run or ride and OMM suggests a little more next time. Lifting wins show here too.")
-                    .font(.footnote.weight(line == nil ? .regular : .semibold))
-                    .foregroundStyle(line == nil ? Theme.muted : Theme.success)
+                Text(line)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.success)
                     .fixedSize(horizontal: false, vertical: true)
-                Button {
-                    store.logRequest = CardioStore.LogRequest(activity: nil, minutes: 30)
-                } label: {
-                    Label("Log cardio", systemImage: "figure.run")
-                }
-                .buttonStyle(SecondaryButtonStyle())
             }
         }
-        .sheet(item: $store.logRequest) { request in
-            CardioLogSheet(request: request)
-                .environment(store)
-        }
     }
+}
 
-    private var line: String? {
-        GoingUp.line(lifts: model.liftWins, cardio: store.wins(), now: Date())
+/// A small button for logging a swim, run or ride done on its own.
+struct LogCardioButton: View {
+    @Environment(CardioStore.self) private var store
+
+    var body: some View {
+        Button {
+            store.logRequest = CardioStore.LogRequest(activity: nil, minutes: 30)
+        } label: {
+            Label("Log cardio", systemImage: "figure.run")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.white.opacity(0.18), in: Capsule())
+        }
+        .accessibilityHint("Log a swim, run or ride done on its own")
     }
 }

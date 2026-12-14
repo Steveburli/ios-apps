@@ -1,12 +1,17 @@
 import SwiftUI
+import Combine
 import OMMKit
 
 struct HomeView: View {
     @Environment(AppModel.self) private var model
+    @Environment(CardioStore.self) private var store
     @State private var confirmingReset = false
+    /// Ticks each minute so the pacing card comes and goes with the clock.
+    @State private var now = Date()
 
     var body: some View {
         @Bindable var model = model
+        @Bindable var store = store
         ScrollView {
             VStack(spacing: 14) {
                 header
@@ -14,13 +19,17 @@ struct HomeView: View {
                 if !model.recommendedGroups.isEmpty {
                     JumpInCard()
                 }
-                if model.pacing.enabled {
+                LogCardioButton()
+                // Home cards show only when they have something real (App HQ, 2026-12-14).
+                if showsPacing {
                     PacingCard()
                 }
                 if model.quickLogOn && !model.presets.isEmpty {
                     QuickLogCard()
                 }
-                CardioHomeCard()
+                if model.goingUpOn, let line = goingUpLine {
+                    CardioHomeCard(line: line)
+                }
                 Card(padding: 6) {
                     MuscleGrid()
                 }
@@ -47,6 +56,27 @@ struct HomeView: View {
             SettingsView()
                 .environment(model)
         }
+        .sheet(isPresented: $model.showingPacingSettings) {
+            PacingSettingsView()
+                .environment(model)
+        }
+        .sheet(item: $store.logRequest) { request in
+            CardioLogSheet(request: request)
+                .environment(store)
+        }
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { now = $0 }
+    }
+
+    /// Workday pacing is on and there's a workout to fit in during work hours right now.
+    private var showsPacing: Bool {
+        guard model.pacing.enabled else { return false }
+        let clock = Screenshots.isActive ? PacingCard.screenshotNow : now
+        return model.pacingStatus(now: clock).showsCard
+    }
+
+    /// This week's wins, or nil when there are none yet.
+    private var goingUpLine: String? {
+        GoingUp.line(lifts: model.liftWins, cardio: store.wins(), now: now)
     }
 
     private var header: some View {

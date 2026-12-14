@@ -146,6 +146,16 @@ public enum WorkdayPacing {
         case tight(restMinutes: Int, end: Date)
         /// Work is over.
         case afterWork
+
+        /// Whether the home card has something to act on: during work hours, with
+        /// a workout still to start (App HQ, 2026-12-14). Days off, a workout
+        /// already started, nothing picked, and before or after work hide it.
+        public var showsCard: Bool {
+            switch self {
+            case .open, .tight: return true
+            case .off, .dayOff, .doneToday, .nothingToDo, .beforeWork, .afterWork: return false
+            }
+        }
     }
 
     public static func status(settings: PacingSettings, sets: Int, cardioMinutes: Int = 0,
