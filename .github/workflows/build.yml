@@ -45,6 +45,8 @@ jobs:
             kit: ArgumentKit
           - app: FishersGuide
             kit: GuideKit
+          - app: Outbox
+            kit: OutboxKit
     steps:
       - uses: actions/checkout@v7
 
