@@ -12,9 +12,25 @@ struct DeckView: View {
     var body: some View {
         if let deck = store.decks[deckID] {
             let me = session.me(in: deck.groupID, store: store)
+            let player = session.isPlayer(groupID: deck.groupID, store: store)
             let vetting = store.state(of: deck.id, me: me)
-            let state = store.liveState(of: deck.id, me: me, vetting: !session.showsRound(deck))
+            let state = store.liveState(of: deck.id, me: me, vetting: player ? deck.activeRound == nil : !session.showsRound(deck))
             VStack(spacing: 0) {
+              if player {
+                // Players skip the tabs and the round bar: straight into swiping.
+                if !deck.formQuestions.isEmpty {
+                    QuestionsBar(deck: deck, me: me)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                }
+                if deck.activeRound != nil {
+                    SwipeTab(deck: deck, state: state, showTab: { _ in }, player: true)
+                        .padding(.top, deck.formQuestions.isEmpty ? 8 : 0)
+                } else {
+                    ContentUnavailableView("This deck isn’t open right now", systemImage: "rectangle.stack",
+                                           description: Text("It shows up on your home screen again when it’s opened to the group."))
+                }
+              } else {
                 Picker("Deck view", selection: $tab) {
                     Text("Swipe").tag(Session.DeckTab.swipe)
                     Text(state.matchCount > 0 ? "Results (\(state.matchCount))" : "Results").tag(Session.DeckTab.results)
@@ -48,6 +64,7 @@ struct DeckView: View {
                 case .cards:
                     CardsTab(deck: deck, state: vetting)
                 }
+              }
             }
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle(deck.title)
@@ -207,7 +224,8 @@ private struct RoundBar: View {
                 .buttonStyle(.mutual())
                 .controlSize(.small)
         } else if store.canWrite(deck.groupID) {
-            Button("Start a round") { session.sheet = .startRound(deck.id) }
+            // Players only see a deck once a round is running, so this opens it to them.
+            Button(store.groups[deck.groupID]?.isShared == true ? "Open to the group" : "Start a round") { session.sheet = .startRound(deck.id) }
                 .buttonStyle(.mutual())
                 .controlSize(.small)
         }

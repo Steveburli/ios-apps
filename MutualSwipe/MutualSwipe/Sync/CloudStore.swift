@@ -214,6 +214,15 @@ final class CloudStore: CKSyncEngineDelegate {
         scheduleSave()
     }
 
+    /// Moves a deck to another home screen tab by changing its kind.
+    func setKind(_ kind: DeckKind, deck id: String) {
+        guard var deck = decks[id], deck.kind != kind, let group = groups[deck.groupID] else { return }
+        deck.kind = kind
+        decks[id] = deck
+        enqueueSave(id, in: group)
+        scheduleSave()
+    }
+
     /// The server deletes the deck's cards and picks along with it.
     func deleteDeck(_ id: String) {
         guard let deck = decks[id], let group = groups[deck.groupID] else { return }

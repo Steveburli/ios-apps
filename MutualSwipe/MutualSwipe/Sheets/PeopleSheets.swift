@@ -282,7 +282,13 @@ struct NewDeckSheet: View {
                     Button("Cancel") { dismiss() }
                 }
             }
-            .onAppear { titleFocused = true }
+            .onAppear {
+                titleFocused = true
+                if let start = session.newDeckKind {
+                    kind = start
+                    session.newDeckKind = nil
+                }
+            }
         }
     }
 

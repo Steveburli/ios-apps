@@ -90,7 +90,9 @@ public enum Overlap {
             return "I’ve been wanting to try \(title). Anyone up for going with me? Let me know if you’re in!"
         case .travel:
             return "I’m dreaming about \(title). Anyone want to plan a trip together? Let me know if you’re interested!"
-        case .dates, .other:
+        case .purchases:
+            return "I’m thinking about getting \(title). Has anyone tried it, or want to go in on it with me? Let me know!"
+        case .dates, .outings, .household, .other:
             return "Anyone up for \(title)? I’m looking for people to do it with. Let me know if you want to join!"
         }
     }

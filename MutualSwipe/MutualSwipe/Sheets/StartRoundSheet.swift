@@ -92,7 +92,7 @@ struct StartRoundSheet: View {
             Text("This clears everyone’s round votes. Vetting votes stay.")
         }
         .onAppear {
-            if let asked = deck.roundQuestion, !asked.isEmpty { question = asked }
+            if let asked = deck.roundQuestion, !asked.isEmpty { question = asked } else { question = deck.kind.roundQuestion }
         }
     }
 

@@ -10,50 +10,11 @@ struct HomeView: View {
         let group = session.group(in: store)
         let canWrite = group.map { store.canWrite($0.id) } ?? true
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                if store.sortedGroups.count > 1, let group {
-                    GroupSwitcher(current: group)
-                        .padding(.top, 8)
-                }
-
-                if store.accountStatus == .noAccount || store.accountStatus == .restricted {
-                    Text("You’re not signed in to iCloud, so decks stay on this phone. You can still pass the phone around. Sign in to iCloud in Settings to swipe together on separate phones.")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.muted)
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.sunk, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-
-                PlanHero(enabled: canWrite)
-                    .padding(.top, 8)
-
-                SectionTitle("Ready-made decks", detail: "Places around Indianapolis. Tap one to look through it.")
-                    .padding(.top, 12)
-                ReadyMadeStrip()
-
-                SectionTitle("Your decks", detail: group.map { "In “\($0.name)”" })
-                    .padding(.top, 12)
-                decks(in: group)
-
-                Button {
-                    session.sheet = .newDeck
-                } label: {
-                    Label("Make your own deck", systemImage: "plus")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                }
-                .disabled(!canWrite)
-
-                HowItWorks()
-                    .padding(.top, 20)
+            if session.isPlayer(in: group), let group {
+                PlayerHome(group: group)
+            } else {
+                adminHome(group: group, canWrite: canWrite)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 32)
-            .frame(maxWidth: 720)
-            .frame(maxWidth: .infinity)
         }
         .background(Theme.bg.ignoresSafeArea())
         .refreshable { await store.refresh() }
@@ -84,9 +45,76 @@ struct HomeView: View {
     }
 
     @ViewBuilder
+    private func adminHome(group: SwipeGroup?, canWrite: Bool) -> some View {
+            VStack(alignment: .leading, spacing: 12) {
+                if store.sortedGroups.count > 1, let group {
+                    GroupSwitcher(current: group)
+                        .padding(.top, 8)
+                }
+
+                if store.accountStatus == .noAccount || store.accountStatus == .restricted {
+                    Text("You’re not signed in to iCloud, so decks stay on this phone. You can still pass the phone around. Sign in to iCloud in Settings to swipe together on separate phones.")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.muted)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.sunk, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+
+                PlanHero(enabled: canWrite)
+                    .padding(.top, 8)
+
+                SectionTitle("Ready-made decks", detail: "Places around Indianapolis. Tap one to look through it.")
+                    .padding(.top, 12)
+                ReadyMadeStrip()
+
+                SectionTitle("Your decks", detail: group.map { "In “\($0.name)”" })
+                    .padding(.top, 12)
+                CategoryTabs()
+                decks(in: group)
+
+                Button {
+                    session.newDeckKind = session.homeCategory.defaultKind
+                    session.sheet = .newDeck
+                } label: {
+                    Label("Make your own deck", systemImage: "plus")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                }
+                .disabled(!canWrite)
+
+                HowItWorks()
+                    .padding(.top, 20)
+
+                if let group, group.isOwned {
+                    Button {
+                        session.previewAsPlayer = true
+                    } label: {
+                        Label("Preview as a player", systemImage: "eye")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.muted)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                    }
+                    .accessibilityHint("Shows the simple view the people you invite see. You can also hand your phone to someone in it.")
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 32)
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
     private func decks(in group: SwipeGroup?) -> some View {
-        let decks = group.map { store.decks(in: $0.id) } ?? []
-        if decks.isEmpty {
+        let all = group.map { store.decks(in: $0.id) } ?? []
+        let category = session.homeCategory
+        let decks = all.filter { category.contains($0.kind) }
+        if decks.isEmpty && !all.isEmpty {
+            EmptyCategory(category: category)
+        } else if decks.isEmpty {
             VStack(spacing: 6) {
                 Text("No decks yet")
                     .font(Theme.display(20, weight: .bold))
@@ -108,13 +136,33 @@ struct HomeView: View {
                         DeckTile(deck: deck)
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        if store.canWrite(deck.groupID) {
+                            Menu {
+                                ForEach(DeckCategory.allCases.filter { $0 != .all }) { tab in
+                                    Button {
+                                        if let kind = tab.defaultKind { store.setKind(kind, deck: deck.id) }
+                                        session.show("“\(deck.title)” moved to \(tab.label)")
+                                    } label: {
+                                        if DeckCategory.of(deck.kind) == tab {
+                                            Label(tab.label, systemImage: "checkmark")
+                                        } else {
+                                            Label(tab.label, systemImage: tab.symbol)
+                                        }
+                                    }
+                                }
+                            } label: {
+                                Label("Move to a tab", systemImage: "folder")
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-private struct GroupSwitcher: View {
+struct GroupSwitcher: View {
     @Environment(CloudStore.self) private var store
     @Environment(Session.self) private var session
     let current: SwipeGroup

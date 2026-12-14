@@ -6,7 +6,7 @@ public func makeID() -> String {
 }
 
 public enum DeckKind: String, Codable, CaseIterable, Identifiable, Sendable {
-    case dates, recipes, movies, restaurants, travel, other
+    case dates, recipes, movies, restaurants, travel, outings, household, purchases, other
 
     public var id: Self { self }
 
@@ -17,6 +17,9 @@ public enum DeckKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .movies: return "Movie"
         case .restaurants: return "Restaurant"
         case .travel: return "Trip"
+        case .outings: return "Day outing"
+        case .household: return "Household"
+        case .purchases: return "Purchase"
         case .other: return "Idea"
         }
     }
@@ -28,6 +31,9 @@ public enum DeckKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .movies: return "Movies"
         case .restaurants: return "Restaurants"
         case .travel: return "Travel"
+        case .outings: return "Day outings"
+        case .household: return "Household"
+        case .purchases: return "Purchases"
         case .other: return "Ideas"
         }
     }
@@ -40,6 +46,9 @@ public enum DeckKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .movies: return "Year · genre · runtime"
         case .restaurants: return "Cuisine · area · price"
         case .travel: return "Region · best season"
+        case .outings: return "Where · how long · cost"
+        case .household: return "Who does it · how long"
+        case .purchases: return "Price · where to buy"
         case .other: return "A few quick facts"
         }
     }
@@ -52,8 +61,85 @@ public enum DeckKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .movies: return "Past Lives"
         case .restaurants: return "Name of the place"
         case .travel: return "Kyoto in the fall"
+        case .outings: return "Zoo morning"
+        case .household: return "Clean out the garage"
+        case .purchases: return "New couch"
         case .other: return "Name it"
         }
+    }
+
+    /// The question a round on this kind of deck starts with.
+    public var roundQuestion: String {
+        switch self {
+        case .recipes, .restaurants: return "Which do you want tonight?"
+        case .movies: return "What are we watching tonight?"
+        case .household: return "What do we tackle first?"
+        case .purchases: return "Which one should we buy?"
+        case .outings: return "Where should we go?"
+        case .travel: return "Where should we go next?"
+        case .dates, .other: return Rounds.defaultQuestion
+        }
+    }
+}
+
+/// The tabs across the top of the home screen. Each one shows the decks of a
+/// few kinds; All shows everything, including decks nobody has sorted yet.
+/// A deck's category comes from its `kind`, so this adds no iCloud fields.
+/// Older app versions read a kind they don't know as "Ideas".
+public enum DeckCategory: String, Codable, CaseIterable, Identifiable, Sendable {
+    case all, meals, movies, household, outings, travel, purchases
+
+    public var id: Self { self }
+
+    public var label: String {
+        switch self {
+        case .all: return "All"
+        case .meals: return "Meals"
+        case .movies: return "Movies"
+        case .household: return "Household"
+        case .outings: return "Day outings"
+        case .travel: return "Travel"
+        case .purchases: return "Purchases"
+        }
+    }
+
+    public var symbol: String {
+        switch self {
+        case .all: return "square.grid.2x2"
+        case .meals: return "fork.knife"
+        case .movies: return "film"
+        case .household: return "house"
+        case .outings: return "sun.max"
+        case .travel: return "airplane"
+        case .purchases: return "bag"
+        }
+    }
+
+    /// The deck kinds that show under this tab.
+    public var kinds: [DeckKind] {
+        switch self {
+        case .all: return DeckKind.allCases
+        case .meals: return [.recipes, .restaurants]
+        case .movies: return [.movies]
+        case .household: return [.household]
+        case .outings: return [.outings, .dates]
+        case .travel: return [.travel]
+        case .purchases: return [.purchases]
+        }
+    }
+
+    /// The kind a new deck made from this tab gets.
+    public var defaultKind: DeckKind? {
+        self == .all ? nil : kinds.first
+    }
+
+    public func contains(_ kind: DeckKind) -> Bool {
+        kinds.contains(kind)
+    }
+
+    /// The tab a deck of this kind sorts under, or nil for unsorted ("Ideas").
+    public static func of(_ kind: DeckKind) -> DeckCategory? {
+        allCases.first { $0 != .all && $0.contains(kind) }
     }
 }
 

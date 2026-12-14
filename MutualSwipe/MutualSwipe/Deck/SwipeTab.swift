@@ -10,6 +10,9 @@ struct SwipeTab: View {
     let deck: Deck
     let state: DeckState
     let showTab: (Session.DeckTab) -> Void
+    /// The simple player view: always the round, and the down swipe only
+    /// counts as this person's own "Not for me".
+    var player = false
 
     @State private var drag: CGSize = .zero
     @State private var flying: (cardID: String, vote: Vote)?
@@ -20,7 +23,7 @@ struct SwipeTab: View {
 
     private var me: String? { session.me(in: deck.groupID, store: store) }
     /// The round on screen, or nil for vetting.
-    private var round: String? { session.showsRound(deck) ? deck.activeRound : nil }
+    private var round: String? { player || session.showsRound(deck) ? deck.activeRound : nil }
     /// Undo is kept per deck and person, and per round.
     private var undoDeck: String { round.map { deck.id + "#" + $0 } ?? deck.id }
 
@@ -55,10 +58,10 @@ struct SwipeTab: View {
             }
 
             HStack {
-                Text(round == nil ? "← nope · → like · ↑ love · ↓ never" : "↓ not tonight")
+                Text(player ? "← nope · → like · ↑ love · ↓ not for me" : round == nil ? "← nope · → like · ↑ love · ↓ never" : "↓ not tonight")
                     .accessibilityHidden(true)
                 Spacer()
-                if round != nil, showingCards, store.canWrite(deck.groupID), let top = state.queue.first {
+                if !player, round != nil, showingCards, store.canWrite(deck.groupID), let top = state.queue.first {
                     Button {
                         retiring = top
                     } label: {
@@ -114,6 +117,13 @@ struct SwipeTab: View {
                 Button("Choose your name") { session.sheet = .player(deck.groupID) }
                     .buttonStyle(.mutual(.quiet))
             }
+        } else if state.cards.isEmpty && player {
+            StackMessage {
+                Text("No cards yet").font(Theme.display(25, weight: .bold))
+                Text("Nothing to swipe in this deck yet. Check back soon.").foregroundStyle(Theme.muted)
+            }
+        } else if state.queue.isEmpty && player {
+            playerDone
         } else if state.cards.isEmpty && round != nil {
             StackMessage {
                 Text("Nothing left in this round").font(Theme.display(25, weight: .bold))
@@ -147,6 +157,38 @@ struct SwipeTab: View {
         }
     }
 
+    /// A player's last card: thanks, and what the group agrees on so far.
+    private var playerDone: some View {
+        let agreed = state.cards(.perfect) + state.cards(.match)
+        return StackMessage {
+            BrandMark().scaleEffect(1.8).padding(.bottom, 8)
+            Text("All done. Thank you!")
+                .font(Theme.display(25, weight: .bold))
+            if agreed.isEmpty {
+                Text("Nothing everyone agrees on yet. \(doneLine)").foregroundStyle(Theme.muted)
+            } else {
+                Text("So far everyone likes:").foregroundStyle(Theme.muted)
+                ForEach(agreed.prefix(3)) { card in
+                    Text(card.title)
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                }
+                if agreed.count > 3 {
+                    Text("and \(agreed.count - 3) more").font(.subheadline).foregroundStyle(Theme.muted)
+                }
+            }
+            Button("Back to your decks") {
+                if !session.path.isEmpty { session.path.removeLast() }
+            }
+            .buttonStyle(.mutual())
+            .padding(.top, 6)
+        }
+    }
+
+    private func label(_ vote: Vote) -> String {
+        player && vote == .never ? "Not for me" : vote.label(round: round != nil)
+    }
+
     private var doneLine: String {
         let others = state.participants.filter { $0 != me }
         if others.isEmpty { return "Nobody else has swiped this deck yet. Invite them from the home screen, or pass the phone." }
@@ -162,7 +204,7 @@ struct SwipeTab: View {
         // While the top card flies off, the next one moves up into its place.
         let position = flying != nil && index > 0 ? index - 1 : index
         let isTop = index == 0
-        CardFace(card: card, kind: deck.kind, photos: store.images(for: card), stamp: isTop ? stamp : nil, round: round != nil)
+        CardFace(card: card, kind: deck.kind, photos: store.images(for: card), stamp: isTop ? stamp : nil, round: round != nil, player: player)
             .frame(width: size.width, height: max(0, size.height - 20))
             .scaleEffect(position == 0 ? 1 : position == 1 ? 0.95 : 0.9)
             .offset(y: position == 0 ? 0 : position == 1 ? 12 : 24)
@@ -175,7 +217,7 @@ struct SwipeTab: View {
             .accessibilityHint("Double-tap for details and photos. Swipe up or down for actions.")
             .accessibilityActions {
                 ForEach(Vote.allCases) { vote in
-                    Button(vote.long(round: round != nil)) { fling(card, vote, size: size) }
+                    Button(player && vote == .never ? "Not for me" : vote.long(round: round != nil)) { fling(card, vote, size: size) }
                 }
             }
             .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8), value: position)
@@ -241,14 +283,14 @@ struct SwipeTab: View {
                     .background(Theme.surface, in: Circle())
                     .overlay(Circle().strokeBorder(Theme.line, lineWidth: 1.5))
                     .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
-                Text(vote.label(round: round != nil))
+                Text(label(vote))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Theme.muted)
             }
         }
         .buttonStyle(.plain)
         .disabled(flying != nil)
-        .accessibilityLabel(vote == .love ? "Love: super like" : vote == .never ? (round == nil ? "Never: super reject" : "Not tonight") : vote == .nope ? "Nope: reject" : "Like")
+        .accessibilityLabel(vote == .love ? "Love: super like" : vote == .never ? (player ? "Not for me" : round == nil ? "Never: super reject" : "Not tonight") : vote == .nope ? "Nope: reject" : "Like")
     }
 
     private func fling(_ card: Card, _ vote: Vote, size: CGSize) {
@@ -271,7 +313,9 @@ struct SwipeTab: View {
         withAnimation(.easeIn(duration: duration)) { drag = target }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(duration))
-            store.setVote(vote, card: card.id, player: me, round: round)
+            // A player's down swipe is only their own no: it never takes the
+            // card out of anyone else's stack.
+            store.setVote(player && vote == .never ? .nope : vote, card: card.id, player: me, round: round)
             session.pushUndo(card: card.id, deck: undoDeck, player: me)
             var instant = Transaction()
             instant.disablesAnimations = true
@@ -317,6 +361,8 @@ struct CardFace: View {
     var stamp: (vote: Vote, opacity: Double)?
     /// In a round, the down swipe reads "Not tonight".
     var round = false
+    /// In the player view, it reads "Not for me".
+    var player = false
     @State private var photoIndex = 0
 
     var body: some View {
@@ -443,7 +489,7 @@ struct CardFace: View {
     private var stampView: some View {
         if let stamp {
             let vote = stamp.vote
-            Text(vote.stamp(round: round))
+            Text(player && vote == .never ? "NOT FOR ME" : vote.stamp(round: round))
                 .font(.system(size: 30, weight: .heavy))
                 .tracking(1.2)
                 .foregroundStyle(vote.stampColor)

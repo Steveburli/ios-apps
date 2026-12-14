@@ -82,6 +82,18 @@ final class Session {
     var formShown: Set<String> = []
     /// A file opened in Mutual from another app, waiting for the import sheet.
     var pendingImport: PendingImport?
+    /// The home screen tab on show.
+    var homeCategory: DeckCategory = .all
+    /// The kind a new deck starts with, when it's made from a tab.
+    var newDeckKind: DeckKind?
+    /// Home screen tabs this phone hid.
+    var hiddenCategories: Set<DeckCategory> = [] {
+        didSet { UserDefaults.standard.set(hiddenCategories.map(\.rawValue), forKey: Keys.hiddenCategories) }
+    }
+    /// The admin is looking at the app the way players see it.
+    var previewAsPlayer = false {
+        didSet { UserDefaults.standard.set(previewAsPlayer, forKey: Keys.previewAsPlayer) }
+    }
     /// Deck ID → when this phone last saw its "just decided" banner.
     private var seenDecided: [String: Double] = [:] {
         didSet { UserDefaults.standard.set(seenDecided, forKey: Keys.seenDecided) }
@@ -97,6 +109,8 @@ final class Session {
         static let group = "mutual.group"
         static let players = "mutual.players"
         static let seenDecided = "mutual.seenDecided"
+        static let hiddenCategories = "mutual.hiddenCategories"
+        static let previewAsPlayer = "mutual.previewAsPlayer"
     }
 
     init() {
@@ -110,6 +124,20 @@ final class Session {
         currentGroupID = UserDefaults.standard.string(forKey: Keys.group)
         players = UserDefaults.standard.dictionary(forKey: Keys.players) as? [String: String] ?? [:]
         seenDecided = UserDefaults.standard.dictionary(forKey: Keys.seenDecided) as? [String: Double] ?? [:]
+        hiddenCategories = Set((UserDefaults.standard.stringArray(forKey: Keys.hiddenCategories) ?? []).compactMap(DeckCategory.init(rawValue:)))
+        previewAsPlayer = UserDefaults.standard.bool(forKey: Keys.previewAsPlayer)
+    }
+
+    /// Players get the simple view: only the decks opened to them, straight
+    /// into swiping. The person who made the group is its admin and keeps
+    /// every tool, unless they turned on "Preview as a player".
+    func isPlayer(in group: SwipeGroup?) -> Bool {
+        guard let group else { return false }
+        return !group.isOwned || previewAsPlayer
+    }
+
+    func isPlayer(groupID: String, store: CloudStore) -> Bool {
+        isPlayer(in: store.groups[groupID])
     }
 
     /// Someone else marked a card decided since this phone last looked.
@@ -154,6 +182,13 @@ final class Session {
         case "startround":
             path = [deck]
             sheet = .startRound(deck)
+        case "playerhome":
+            previewAsPlayer = true
+        case "player":
+            previewAsPlayer = true
+            path = [Screenshots.dinnerDeckID]
+        case "emptytab":
+            homeCategory = .purchases
         case "starter":
             sheet = .starter(nil)
         case "starterpreview":

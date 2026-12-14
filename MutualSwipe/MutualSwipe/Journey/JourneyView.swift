@@ -281,6 +281,9 @@ struct JourneyView: View {
         guard let deck = store.createDeck(in: group.id, title: name.isEmpty ? Journey.deckTitle(for: answers) : name,
                                           kind: answers.plan.kind, blurb: Journey.deckBlurb(for: answers)) else { return }
         let added = store.addCards(keptPlaces.map(\.draft), to: deck.id)
+        // Open it to the group right away, so invited players see it on
+        // their simple home screen and can start swiping.
+        if added >= 2 { _ = store.startRound(deck: deck.id, question: deck.kind.roundQuestion) }
         session.currentGroupID = group.id
         session.openingTab[deck.id] = .swipe
         session.path = [deck.id]
