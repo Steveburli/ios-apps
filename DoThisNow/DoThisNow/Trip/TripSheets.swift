@@ -8,6 +8,7 @@ enum TripSheet: Identifiable {
     case newStop(String, onDay: Bool)
     case editStop(String)
     case catchUp(String, TripPlanner.CatchUp)
+    case rank(String)
 
     var id: String {
         switch self {
@@ -16,6 +17,7 @@ enum TripSheet: Identifiable {
         case .newStop(let id, let onDay): return "new-stop-\(id)-\(onDay)"
         case .editStop(let id): return "stop-" + id
         case .catchUp(let id, let plan): return "catch-up-\(id)-\(plan.now)"
+        case .rank(let id): return "rank-" + id
         }
     }
 }
@@ -35,6 +37,8 @@ struct TripSheetContent: View {
             StopFormView(stopID: id, tripID: TripStore.shared.stop(id)?.tripID ?? "", startOnDay: true)
         case .catchUp(let tripID, let plan):
             CatchUpView(tripID: tripID, plan: plan)
+        case .rank(let tripID):
+            RankPicksView(tripID: tripID)
         }
     }
 }

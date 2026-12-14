@@ -27,6 +27,9 @@ struct TripView: View {
         }
         .onAppear {
             if let id = store.selected?.trip.id { store.fetchLegs(for: id) }
+            if Screenshots.screen == "triprank", let id = store.selected?.trip.id {
+                sheet = .rank(id)
+            }
             if Screenshots.screen == "tripcatchup", let id = store.selected?.trip.id, let planner = store.planner(for: id) {
                 sheet = .catchUp(id, planner.catchUp(now: 660, here: nil))
             }
@@ -76,6 +79,12 @@ struct TripView: View {
                     TripMap(items: schedule.items)
                         .frame(height: 220)
                         .listRowInsets(EdgeInsets())
+                }
+            }
+
+            if canWrite && !TripRanking.allFit(planner) {
+                Section {
+                    rankCard(trip)
                 }
             }
 
@@ -222,6 +231,24 @@ struct TripView: View {
                 }
             }
         }
+    }
+
+    private func rankCard(_ trip: Trip) -> some View {
+        let people = store.peopleCount(trip.id)
+        let ranked = trip.rankings.count
+        return VStack(alignment: .leading, spacing: 8) {
+            Label("Not everything fits", systemImage: "list.number")
+                .font(.headline)
+                .foregroundStyle(Theme.ink)
+            Text(people > 1
+                 ? "Everyone puts the stops in their own order, and the group’s favorites go on the day. \(ranked) of \(people) have ranked."
+                 : "Put the stops in order and your favorites go on the day around the set times.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.ink2)
+            Button("Rank your picks") { sheet = .rank(trip.id) }
+                .buttonStyle(.dtn(.primary, wide: true))
+        }
+        .padding(.vertical, 4)
     }
 
     private func sharedLine(_ entry: TripStore.TripEntry) -> String {
