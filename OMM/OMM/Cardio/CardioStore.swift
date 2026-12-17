@@ -2,9 +2,10 @@ import Foundation
 import Observation
 import OMMKit
 
-/// Cardio history (for the "Try a little more" goals) and saved interval
-/// timers. Both are saved apart from the program, under `cardioLog.v1` and
-/// `intervalPlans.v1`, so Reset Program keeps them.
+/// Cardio history (for the "Try a little more" goals), saved interval timers,
+/// the Cardio tab's weekly goals and the triathlon you're training for. All are
+/// saved apart from the program (`cardioLog.v1`, `intervalPlans.v1`,
+/// `cardioGoals.v1`, `triRace.v1`), so Reset Program keeps them.
 @Observable
 @MainActor
 final class CardioStore {
@@ -21,18 +22,33 @@ final class CardioStore {
     /// Your own interval timers. The Norwegian 4x4 is built in and not in this list.
     private(set) var customPlans: [IntervalPlan]
     var logRequest: LogRequest?
+    /// Weekly targets and the rotation for Today's pick.
+    var goals: CardioGoals {
+        didSet { if goals != oldValue { saveValue(goals, forKey: Self.goalsKey) } }
+    }
+    /// The triathlon you're training for, if any.
+    var race: TriRace? {
+        didSet {
+            guard race != oldValue else { return }
+            if let race { saveValue(race, forKey: Self.raceKey) } else if !Screenshots.isActive { defaults.removeObject(forKey: Self.raceKey) }
+        }
+    }
     /// The interval editor: a new timer, or a saved one to change.
     var editingPlan: IntervalPlan?
 
     @ObservationIgnored private let defaults: UserDefaults
     private nonisolated static let logKey = "cardioLog.v1"
     private nonisolated static let plansKey = "intervalPlans.v1"
+    private nonisolated static let goalsKey = "cardioGoals.v1"
+    private nonisolated static let raceKey = "triRace.v1"
 
     init(defaults: UserDefaults = .standard) {
         if Screenshots.isActive {
             self.defaults = UserDefaults(suiteName: "screenshots") ?? defaults
             log = Screenshots.sampleCardioLog()
             customPlans = [IntervalPlan(name: "Tabata", hard: 20, easy: 10, rounds: 8)]
+            goals = .attia
+            race = TriRace(date: Date().addingTimeInterval(10 * 7 * 86_400), distance: .olympic)
             if Screenshots.screen == "cardiolog" {
                 logRequest = LogRequest(activity: CardioActivity.named("Swimming"), minutes: 30)
             }
@@ -51,6 +67,8 @@ final class CardioStore {
         } else {
             customPlans = []
         }
+        goals = Self.load(CardioGoals.self, key: Self.goalsKey, from: defaults) ?? .attia
+        race = Self.load(TriRace.self, key: Self.raceKey, from: defaults)
     }
 
     /// The built-in timer first, then your own.
@@ -95,6 +113,26 @@ final class CardioStore {
     private func save() {
         guard !Screenshots.isActive, let data = try? JSONEncoder().encode(log) else { return }
         defaults.set(data, forKey: Self.logKey)
+    }
+
+    /// Minutes for each kind of cardio this week (Monday to Sunday).
+    func thisWeek(now: Date = Date()) -> [CardioKind: Int] {
+        CardioWeek.minutes(in: log, weekOf: now)
+    }
+
+    /// Minutes for each kind in one week of the triathlon plan.
+    func minutes(inWeekStarting start: Date) -> [CardioKind: Int] {
+        CardioWeek.minutes(in: log, from: start, to: start.addingTimeInterval(7 * 86_400))
+    }
+
+    private nonisolated static func load<T: Decodable>(_ type: T.Type, key: String, from defaults: UserDefaults) -> T? {
+        guard let data = defaults.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
+    }
+
+    private func saveValue<T: Encodable>(_ value: T, forKey key: String) {
+        guard !Screenshots.isActive, let data = try? JSONEncoder().encode(value) else { return }
+        defaults.set(data, forKey: key)
     }
 
     private func savePlans() {

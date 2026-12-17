@@ -3,7 +3,7 @@ import OMMKit
 
 /// "What did you do?": the activity, minutes and one number that fits it
 /// (miles, laps, level or floors), with a "Try a little more" goal from last
-/// time. Shown after a cardio block and from the home screen's Log cardio.
+/// time. Shown after a cardio session and from the Cardio tab's Log cardio.
 struct CardioLogSheet: View {
     @Environment(CardioStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -23,6 +23,7 @@ struct CardioLogSheet: View {
                         pickerGroup("On your own", CardioActivity.outdoor)
                         pickerGroup("Gym", CardioActivity.gym)
                         pickerGroup("No equipment", CardioActivity.noEquipment)
+                        pickerGroup("More", CardioActivity.more)
                         Text(CardioActivity.intervals.name).tag(Optional(CardioActivity.intervals))
                     }
                     Stepper(value: $minutes, in: 1...300) {

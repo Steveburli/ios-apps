@@ -2,10 +2,11 @@ import SwiftUI
 import UIKit
 import OMMKit
 
-/// The cardio block after the last set. Pick what you're doing (its "Try a
-/// little more" goal shows), then either one steady countdown for the block
-/// or an interval timer like the Norwegian 4x4 with spoken prompts. Afterwards
-/// a short card logs what you did. The sets are already saved by now.
+/// A cardio session, opened from the Cardio tab. Pick what you're doing (its
+/// "Try a little more" goal shows), then either one steady countdown or an
+/// interval timer like the Norwegian 4x4 with spoken prompts. Afterwards a
+/// short card logs what you did. Cardio is its own thing: it never runs
+/// inside a lifting workout (Steve, 2026-12-17).
 struct CardioView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case steady = "Steady"
@@ -15,7 +16,7 @@ struct CardioView: View {
 
     @Environment(AppModel.self) private var model
     @Environment(CardioStore.self) private var store
-    let session: WorkoutSession
+    let run: CardioRun
 
     @State private var mode: Mode = .steady
     @State private var activity: CardioActivity?
@@ -24,14 +25,14 @@ struct CardioView: View {
     @State private var doneMinutes: Int?
     @State private var newPlan: IntervalPlan?
 
-    private var runner: IntervalRunner { session.intervals }
+    private var runner: IntervalRunner { run.intervals }
 
     private var plan: IntervalPlan {
         store.allPlans.first { $0.id == planID } ?? .norwegian4x4
     }
 
     private var isStarted: Bool {
-        session.cardio.state != .idle || runner.startedAt != nil || doneMinutes != nil
+        run.cardio.state != .idle || runner.startedAt != nil || doneMinutes != nil
     }
 
     var body: some View {
@@ -48,6 +49,8 @@ struct CardioView: View {
                     .background(Color.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     if mode == .intervals {
                         intervalList
+                    } else {
+                        minutesCard
                     }
                 }
                 activityCard
@@ -61,10 +64,14 @@ struct CardioView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             bar
         }
-        .sensoryFeedback(.success, trigger: session.cardio.endedCount)
+        .sensoryFeedback(.success, trigger: run.cardio.endedCount)
         .sensoryFeedback(.impact(weight: .heavy), trigger: runner.changeCount)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
+            if activity == nil, let kind = run.suggested {
+                activity = CardioTabView.activity(for: kind)
+                if kind == .hiit { mode = .intervals }
+            }
             if Screenshots.screen == "intervals", runner.startedAt == nil {
                 mode = .intervals
                 activity = CardioActivity.named("Treadmill Walk or Jog")
@@ -75,8 +82,8 @@ struct CardioView: View {
         .onChange(of: runner.isDone) { _, done in
             if done && doneMinutes == nil { stopTimers() }
         }
-        .onChange(of: session.cardio.state) { _, state in
-            if state == .done && doneMinutes == nil { doneMinutes = session.plan.cardioMinutes }
+        .onChange(of: run.cardio.state) { _, state in
+            if state == .done && doneMinutes == nil { doneMinutes = run.minutes }
         }
         .sheet(item: $store.logRequest) { request in
             CardioLogSheet(request: request)
@@ -92,12 +99,13 @@ struct CardioView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("SETS SAVED")
+            Text("CARDIO")
                 .font(.caption.weight(.heavy))
                 .tracking(1)
                 .opacity(0.85)
-            Text("Cardio")
-                .font(.system(size: 32, weight: .heavy))
+            Text(activity?.name ?? "Cardio")
+                .font(.system(size: 28, weight: .heavy))
+                .fixedSize(horizontal: false, vertical: true)
             Text(headerDetail)
                 .font(.headline.weight(.medium))
                 .opacity(0.92)
@@ -114,7 +122,24 @@ struct CardioView: View {
     private var headerDetail: String {
         mode == .intervals
             ? "\(plan.name): \(plan.totalMinutes) minutes with spoken prompts."
-            : "\(session.plan.cardioMinutes) minutes. Pick any one and keep a steady pace."
+            : "\(run.minutes) minutes. Pick any one and keep a steady pace."
+    }
+
+    private var minutesCard: some View {
+        @Bindable var run = run
+        return Card {
+            Stepper(value: $run.minutes, in: Cardio.sessionRange, step: Cardio.minutesStep) {
+                HStack {
+                    Text("How long")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(Theme.text)
+                    Spacer()
+                    Text("\(run.minutes) min")
+                        .font(.headline.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(Theme.primary)
+                }
+            }
+        }
     }
 
     // MARK: Interval timers
@@ -196,6 +221,7 @@ struct CardioView: View {
                 activityGroup("No equipment", CardioActivity.noEquipment)
                 activityGroup("Gym", CardioActivity.gym)
                 activityGroup("Outside or in the pool", CardioActivity.outdoor)
+                activityGroup("More", CardioActivity.more)
                 if let activity, let goal = store.goal(for: activity) {
                     GoalChip(goal: goal, selected: true)
                         .accessibilityLabel("Try a little more: \(goal.text)")
@@ -241,7 +267,7 @@ struct CardioView: View {
     // MARK: Bottom bar
 
     private var bar: some View {
-        let ticking = session.cardio.isRunning || runner.isRunning
+        let ticking = run.cardio.isRunning || runner.isRunning
         return TimelineView(.periodic(from: .now, by: ticking ? 0.25 : 60)) { context in
             BottomPanel {
                 ProgressBar(fraction: fraction(now: context.date))
@@ -277,7 +303,7 @@ struct CardioView: View {
             } else if !isStarted {
                 Button(mode == .intervals ? "Start Intervals" : "Start Cardio") { start() }
                     .buttonStyle(PrimaryButtonStyle())
-                Button("Skip Cardio") { model.finishCardio() }
+                Button("Back") { model.finishCardio() }
                     .buttonStyle(SecondaryButtonStyle())
             } else {
                 Button("Finish Early") { stopTimers() }
@@ -290,7 +316,7 @@ struct CardioView: View {
         if mode == .intervals {
             runner.start(plan)
         } else {
-            session.startCardio()
+            run.startSteady()
         }
     }
 
@@ -301,18 +327,18 @@ struct CardioView: View {
         if runner.startedAt != nil {
             minutes = Int((Double(runner.elapsed(now: now)) / 60).rounded())
             runner.stop()
-        } else if session.cardio.state != .idle {
-            let total = session.plan.cardioMinutes * 60
-            let left = session.cardio.secondsLeft(now: now) ?? 0
+        } else if run.cardio.state != .idle {
+            let total = run.minutes * 60
+            let left = run.cardio.secondsLeft(now: now) ?? 0
             minutes = Int((Double(total - left) / 60).rounded())
-            session.cardio.cancel()
+            run.cardio.cancel()
         }
         doneMinutes = minutes
     }
 
     private func openLog() {
         let fallback: CardioActivity? = mode == .intervals ? CardioActivity.intervals : nil
-        let minutes = max(1, doneMinutes ?? session.plan.cardioMinutes)
+        let minutes = max(1, doneMinutes ?? run.minutes)
         store.logRequest = CardioStore.LogRequest(activity: activity ?? fallback, minutes: minutes) {
             model.finishCardio()
         }
@@ -321,7 +347,7 @@ struct CardioView: View {
     private func fraction(now: Date) -> Double {
         if doneMinutes != nil { return 1 }
         if runner.startedAt != nil { return runner.fraction(now: now) }
-        return session.cardio.fraction(now: now)
+        return run.cardio.fraction(now: now)
     }
 
     private func segmentLabel(now: Date) -> String? {
@@ -341,10 +367,10 @@ struct CardioView: View {
     private func clock(now: Date) -> String {
         if doneMinutes != nil { return "0:00" }
         if runner.startedAt != nil { return Clock.string(runner.secondsLeftInSegment(now: now)) }
-        switch session.cardio.state {
-        case .idle: return Clock.string(mode == .intervals ? plan.totalSeconds : session.plan.cardioMinutes * 60)
+        switch run.cardio.state {
+        case .idle: return Clock.string(mode == .intervals ? plan.totalSeconds : run.minutes * 60)
         case .done: return "0:00"
-        case .running: return Clock.string(session.cardio.secondsLeft(now: now) ?? 0)
+        case .running: return Clock.string(run.cardio.secondsLeft(now: now) ?? 0)
         }
     }
 
@@ -356,7 +382,7 @@ struct CardioView: View {
             let left = max(0, plan.totalSeconds - runner.elapsed(now: now))
             return "\(Clock.string(left)) left in all. The voice keeps going if you lock the phone."
         }
-        switch session.cardio.state {
+        switch run.cardio.state {
         case .idle:
             return mode == .intervals ? "Put your AirPods in, then tap Start Intervals" : "Tap Start Cardio when you're moving"
         case .running: return "Keep going — you can still talk, but only just"

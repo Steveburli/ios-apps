@@ -64,8 +64,7 @@ struct PacingSettingsView: View {
     private var footer: String {
         let sets = model.pacingSets
         guard sets > 1 else { return "Pick groups on the home screen to see your latest start." }
-        let needed = WorkdayPacing.minutesNeeded(sets: sets, restMinutes: model.pacing.minRestMinutes,
-                                                 cardioMinutes: model.cardioMinutesForWorkout)
+        let needed = WorkdayPacing.minutesNeeded(sets: sets, restMinutes: model.pacing.minRestMinutes)
         return "Today's \(sets) sets take about \(WorkdayPacing.durationText(needed)) with the shortest rest, counting about a minute per set. The last nudge comes \(WorkdayPacing.warningLeadMinutes) minutes before the latest start, then a last call."
     }
 

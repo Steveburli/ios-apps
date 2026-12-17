@@ -1,5 +1,5 @@
-/// The optional cardio block at the end of a workout. It never crosses
-/// anything off the grid or changes the estimate.
+/// Cardio lists and lengths. Cardio never crosses anything off the grid or
+/// changes the estimate.
 public enum Cardio {
     public static let noEquipment = [
         "Brisk Walk (outside or marching in place)",
@@ -18,6 +18,8 @@ public enum Cardio {
 
     public static let minutesRange: ClosedRange<Int> = 3...30
     public static let minutesStep = 3
+    /// A steady session started from the Cardio tab.
+    public static let sessionRange: ClosedRange<Int> = 3...120
     public static let defaultMinutes = 9
     /// Sets always keep at least this much of the workout.
     public static let minimumSetMinutes = 6

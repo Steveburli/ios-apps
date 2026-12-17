@@ -3,6 +3,7 @@ import SwiftUI
 /// The bottom tabs. Other OMM tabs add a case here and a `Tab` below.
 enum AppTab: Hashable {
     case workout
+    case cardio
     case stretch
 }
 
@@ -16,6 +17,9 @@ struct MainTabs: View {
         TabView(selection: $model.tab) {
             Tab("Workout", systemImage: "dumbbell.fill", value: AppTab.workout) {
                 onGradient { HomeView() }
+            }
+            Tab("Cardio", systemImage: "figure.run", value: AppTab.cardio) {
+                onGradient { CardioTabView() }
             }
             Tab("Stretch", systemImage: "figure.flexibility", value: AppTab.stretch) {
                 onGradient { StretchTabView() }

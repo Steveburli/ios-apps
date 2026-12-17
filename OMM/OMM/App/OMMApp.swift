@@ -32,11 +32,11 @@ struct RootView: View {
                 MainTabs()
             case .workout:
                 if let session = model.session {
-                    if session.phase == .cardio {
-                        CardioView(session: session)
-                    } else {
-                        WorkoutView(session: session)
-                    }
+                    WorkoutView(session: session)
+                }
+            case .cardio:
+                if let run = model.cardioRun {
+                    CardioView(run: run)
                 }
             case .stretch:
                 if let stretch = model.stretch {

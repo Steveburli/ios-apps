@@ -92,7 +92,12 @@ public struct CardioActivity: Equatable, Hashable, Sendable, Identifiable {
 
     public static let intervals = CardioActivity(name: "Interval Timer", measure: .minutes, shortName: "intervals")
 
-    public static let all: [CardioActivity] = outdoor + gym + noEquipment + [intervals]
+    /// A hard interval workout of your own, and any sport. Both are logged in minutes.
+    public static let hiit = CardioActivity(name: "HIIT Workout", measure: .minutes, shortName: "HIIT")
+    public static let sport = CardioActivity(name: "Sports (pickleball, basketball…)", measure: .minutes, shortName: "sports")
+    public static let more: [CardioActivity] = [hiit, sport]
+
+    public static let all: [CardioActivity] = outdoor + gym + noEquipment + more + [intervals]
 
     public static func named(_ name: String) -> CardioActivity? {
         all.first { $0.name == name }
