@@ -11,7 +11,6 @@ struct HomeView: View {
 
     var body: some View {
         @Bindable var model = model
-        @Bindable var store = store
         ScrollView {
             VStack(spacing: 14) {
                 header
@@ -19,7 +18,6 @@ struct HomeView: View {
                 if !model.recommendedGroups.isEmpty {
                     JumpInCard()
                 }
-                LogCardioButton()
                 // Home cards show only when they have something real (App HQ, 2026-12-14).
                 if showsPacing {
                     PacingCard()
@@ -59,10 +57,6 @@ struct HomeView: View {
         .sheet(isPresented: $model.showingPacingSettings) {
             PacingSettingsView()
                 .environment(model)
-        }
-        .sheet(item: $store.logRequest) { request in
-            CardioLogSheet(request: request)
-                .environment(store)
         }
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { now = $0 }
     }
@@ -119,17 +113,6 @@ struct HomeView: View {
                     .padding(.bottom, 14)
 
                 Divider().overlay(Theme.border)
-                Toggle(isOn: cardioOnBinding) {
-                    optionLabel("Add cardio at the end", detail: cardioDetail)
-                }
-                .tint(Theme.primary)
-                .padding(.vertical, 12)
-                if model.cardioOn {
-                    cardioSlider
-                        .padding(.bottom, 12)
-                }
-
-                Divider().overlay(Theme.border)
                 Toggle(isOn: stretchBinding) {
                     optionLabel("Stretch afterwards", detail: stretchDetail)
                 }
@@ -144,19 +127,6 @@ struct HomeView: View {
                     .buttonStyle(SecondaryButtonStyle())
                     .padding(.top, 10)
             }
-        }
-    }
-
-    @ViewBuilder
-    private var cardioSlider: some View {
-        let maxMinutes = Cardio.maxMinutes(forDuration: model.durationMinutes)
-        if maxMinutes > Cardio.minutesRange.lowerBound {
-            minuteSlider(value: cardioBinding, range: Cardio.minutesRange.lowerBound...maxMinutes,
-                         step: Cardio.minutesStep, label: "Cardio length")
-        } else {
-            Text("\(model.cardioMinutesForWorkout) min of cardio. Longer workouts allow more.")
-                .font(.footnote)
-                .foregroundStyle(Theme.muted)
         }
     }
 
@@ -185,12 +155,6 @@ struct HomeView: View {
         }
     }
 
-    private var cardioDetail: String {
-        guard model.cardioOn else { return "Comes out of your workout time" }
-        let cardio = model.cardioMinutesForWorkout
-        return "\(model.durationMinutes - cardio) min of sets, then \(cardio) min of cardio"
-    }
-
     private var stretchDetail: String {
         // One pick per section, and sections never share a body area, so no repeats.
         let areas = model.selection.orderedKeys.compactMap { Catalog.group($0)?.area }
@@ -204,14 +168,6 @@ struct HomeView: View {
                 set: { model.durationMinutes = Int($0.rounded()) })
     }
 
-    private var cardioBinding: Binding<Double> {
-        Binding(get: { Double(model.cardioMinutesForWorkout) },
-                set: { model.cardioMinutes = Int($0.rounded()) })
-    }
-
-    private var cardioOnBinding: Binding<Bool> {
-        Binding(get: { model.cardioOn }, set: { model.cardioOn = $0 })
-    }
 
     private var stretchBinding: Binding<Bool> {
         Binding(get: { model.stretchAfter }, set: { model.stretchAfter = $0 })

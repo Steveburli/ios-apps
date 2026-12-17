@@ -11,6 +11,7 @@ final class AppModel {
     enum Screen: Equatable {
         case home
         case workout
+        case cardio
         case stretch
         case complete(days: Int)
     }
@@ -79,18 +80,14 @@ final class AppModel {
     private(set) var screen: Screen = .home
     private(set) var session: WorkoutSession?
     private(set) var stretch: StretchSession?
-    /// True while the weight sheet is up after the sets (and any cardio).
+    /// A cardio session started from the Cardio tab.
+    private(set) var cardioRun: CardioRun?
+    /// True while the weight sheet is up after the sets.
     var isEnteringWeights = false
     var durationMinutes: Int {
         didSet { defaults.set(durationMinutes, forKey: Keys.duration) }
     }
-    var cardioOn: Bool {
-        didSet {
-            defaults.set(cardioOn, forKey: Keys.cardioOn)
-            reschedulePacing()
-        }
-    }
-    /// The cardio slider's value. `cardioMinutesForWorkout` fits it to the duration.
+    /// The last steady cardio length picked on the cardio screen.
     var cardioMinutes: Int {
         didSet { defaults.set(cardioMinutes, forKey: Keys.cardioMinutes) }
     }
@@ -138,7 +135,6 @@ final class AppModel {
     private enum Keys {
         static let program = "program.v1"
         static let duration = "durationMinutes"
-        static let cardioOn = "cardioOn"
         static let cardioMinutes = "cardioMinutes"
         static let stretchAfter = "stretchAfter"
         static let presets = "presets.v1"
@@ -164,7 +160,6 @@ final class AppModel {
             goingUpOn = true
             showingSettings = Screenshots.screen == "settings"
             durationMinutes = WorkoutPlan.defaultDuration
-            cardioOn = false
             cardioMinutes = Cardio.defaultMinutes
             stretchAfter = true
             stretchRoutines = Screenshots.sampleRoutines()
@@ -195,9 +190,10 @@ final class AppModel {
         goingUpOn = defaults.bool(forKey: Keys.goingUpOn)
         let storedDuration = defaults.integer(forKey: Keys.duration)
         durationMinutes = WorkoutPlan.durationRange.contains(storedDuration) ? storedDuration : WorkoutPlan.defaultDuration
-        cardioOn = defaults.bool(forKey: Keys.cardioOn)
+        // "Add cardio at the end" is gone (2026-12-17): cardio lives in its own tab.
+        defaults.removeObject(forKey: "cardioOn")
         let storedCardio = defaults.integer(forKey: Keys.cardioMinutes)
-        cardioMinutes = Cardio.minutesRange.contains(storedCardio) ? storedCardio : Cardio.defaultMinutes
+        cardioMinutes = Cardio.sessionRange.contains(storedCardio) ? storedCardio : Cardio.defaultMinutes
         // Stretching is on until it's turned off.
         stretchAfter = defaults.object(forKey: Keys.stretchAfter) as? Bool ?? true
         if let data = defaults.data(forKey: Keys.stretchRoutines),
@@ -276,21 +272,14 @@ final class AppModel {
             }
             skipToNext()
         case "cardio":
-            cardioOn = true
-            startWorkout()
-            while let current = session, !current.isLastStep {
-                current.advance(startingRest: false)
-            }
-            skipToNext()
-            session?.startCardio()
+            startCardio()
+            cardioRun?.startSteady()
         case "intervals":
             // The cardio screen starts the Norwegian 4x4 itself when it appears.
-            cardioOn = true
-            startWorkout()
-            while let current = session, !current.isLastStep {
-                current.advance(startingRest: false)
-            }
-            skipToNext()
+            startCardio()
+        case "cardiotab", "cardiolog":
+            selection.clear()
+            tab = .cardio
         case "stretch":
             startStretch(areas: ["Shoulders", "Thighs", "Core"], afterWorkout: true)
             stretch?.startHold()
@@ -316,12 +305,6 @@ final class AppModel {
 
     var canStart: Bool {
         !selection.isEmpty
-    }
-
-    /// Cardio minutes for the next workout: 0 when off, else the slider value
-    /// fitted so the sets keep enough time.
-    var cardioMinutesForWorkout: Int {
-        cardioOn ? Cardio.clamp(cardioMinutes, forDuration: durationMinutes) : 0
     }
 
     func toggle(_ group: MuscleGroup) {
@@ -363,8 +346,7 @@ final class AppModel {
         quickLog = nil
         program.markStarted(at: now)
         save()
-        let plan = WorkoutPlan(groupKeys: keys, durationMinutes: durationMinutes,
-                               cardioMinutes: cardioMinutesForWorkout)
+        let plan = WorkoutPlan(groupKeys: keys, durationMinutes: durationMinutes)
         let target = pacingEnd.map { WorkoutSession.PacingTarget(end: $0, minRestMinutes: pacing.minRestMinutes) }
             ?? pacingTarget(now: now)
         session = WorkoutSession(plan: plan, pacing: target)
@@ -389,7 +371,7 @@ final class AppModel {
     }
 
     func pacingStatus(now: Date = Date()) -> WorkdayPacing.Status {
-        WorkdayPacing.status(settings: pacing, sets: pacingSets, cardioMinutes: cardioMinutesForWorkout,
+        WorkdayPacing.status(settings: pacing, sets: pacingSets,
                              startedToday: startedToday(now: now), now: now)
     }
 
@@ -404,7 +386,7 @@ final class AppModel {
     /// a workout starts, and when the app comes forward.
     func reschedulePacing(now: Date = Date()) {
         guard !Screenshots.isActive else { return }
-        let reminders = WorkdayPacing.plan(settings: pacing, sets: pacingSets, cardioMinutes: cardioMinutesForWorkout,
+        let reminders = WorkdayPacing.plan(settings: pacing, sets: pacingSets,
                                            skipToday: startedToday(now: now) || program.isComplete, now: now)
         PacingNotifier.replace(with: program.isComplete ? [] : reminders)
     }
@@ -499,7 +481,7 @@ final class AppModel {
         screen = .home
     }
 
-    /// The last set is done: record it, then cardio if it's on, else the weight sheet.
+    /// The last set is done: record it, then the weight sheet.
     private func finishSets() {
         guard let session, !session.isFinished else { return }
         session.finish()
@@ -508,17 +490,27 @@ final class AppModel {
                               dayKey: DayKey.string(for: now))
         program.markTrained(groupKeys: session.plan.groupKeys, at: now)
         save()
-        if session.plan.cardioMinutes > 0 {
-            session.showCardio()
-        } else {
-            isEnteringWeights = true
-        }
+        isEnteringWeights = true
     }
 
-    /// "Finish Cardio" or "Skip Cardio".
+    // MARK: Cardio
+
+    /// Opens the cardio screen from the Cardio tab, with today's pick chosen.
+    func startCardio(suggested: CardioKind? = nil) {
+        guard screen == .home else { return }
+        cardioRun = CardioRun(minutes: min(max(cardioMinutes, Cardio.sessionRange.lowerBound), Cardio.sessionRange.upperBound),
+                              suggested: suggested)
+        screen = .cardio
+        RestNotifier.requestPermission()
+    }
+
+    /// "Back", "Skip Log", or after the log card: back to the Cardio tab.
     func finishCardio() {
-        session?.stop()
-        isEnteringWeights = true
+        if let run = cardioRun { cardioMinutes = run.minutes }
+        cardioRun?.stop()
+        cardioRun = nil
+        tab = .cardio
+        screen = .home
     }
 
     /// "Save & Continue" on the weight sheet: weights, reps and "too heavy"
@@ -619,6 +611,7 @@ final class AppModel {
     func refreshTimers() {
         session?.refresh()
         stretch?.refresh()
+        cardioRun?.refresh()
         reschedulePacing()
     }
 

@@ -2,16 +2,11 @@ import Foundation
 import Observation
 import OMMKit
 
-/// One workout in progress: which set is on screen, the rest timer, and the
-/// cardio block at the end.
+/// One workout in progress: which set is on screen and the rest timer.
+/// Cardio lives in its own tab (`CardioRun`), never inside a workout.
 @Observable
 @MainActor
 final class WorkoutSession {
-    enum Phase: Equatable {
-        case sets
-        case cardio
-    }
-
     /// The rest timer's plus and minus buttons move it this many seconds.
     static let restStep = 15
     /// The step while rests are paced to the end of work, where 15 seconds is too fine.
@@ -31,11 +26,7 @@ final class WorkoutSession {
     /// Paced rest is the default when there is a pacing target; one tap switches to the normal rest.
     private(set) var usePacedRest = true
     let rest = Countdown()
-    let cardio = Countdown()
-    /// The interval timer, when the cardio block runs one instead of a steady countdown.
-    let intervals = IntervalRunner()
     private(set) var index = 0
-    private(set) var phase: Phase = .sets
     private(set) var isFinished = false
     /// Seconds added to or taken off the suggested rest, for this workout only.
     private(set) var restAdjustment = 0
@@ -142,14 +133,11 @@ final class WorkoutSession {
         adjustRest(by: -restAdjustment)
     }
 
-    /// Roughly when everything ends, cardio included, at the current rest.
+    /// Roughly when the sets end, at the current rest.
     func estimatedFinish(now: Date) -> Date {
-        var seconds = rest.secondsLeft(now: now) ?? 0
-        if phase == .sets {
-            seconds += WorkoutPlan.secondsPerSet
-                + plan.setsAfter(index) * (restSeconds + WorkoutPlan.secondsPerSet)
-                + plan.cardioMinutes * 60
-        }
+        let seconds = (rest.secondsLeft(now: now) ?? 0)
+            + WorkoutPlan.secondsPerSet
+            + plan.setsAfter(index) * (restSeconds + WorkoutPlan.secondsPerSet)
         return now.addingTimeInterval(TimeInterval(seconds))
     }
 
@@ -193,26 +181,13 @@ final class WorkoutSession {
         isFinished = true
     }
 
-    func showCardio() {
-        phase = .cardio
-    }
-
-    func startCardio() {
-        cardio.start(seconds: plan.cardioMinutes * 60, title: "Cardio is done",
-                     body: "Nice work. Log your weights next.")
-    }
-
     func stop() {
         rest.cancel()
-        cardio.cancel()
-        intervals.stop()
     }
 
     /// Catches up after the app comes back from the background.
     func refresh(now: Date = Date()) {
         rest.refresh(now: now)
-        cardio.refresh(now: now)
-        intervals.refresh(now: now)
     }
 
     private func beginRest() {
