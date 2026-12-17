@@ -360,6 +360,8 @@ private struct AnswerField: View {
                 chips(["Yes", "No"], stored: ["yes", "no"])
             case .date:
                 dateField
+            case .busy:
+                BusyField(prompt: question.prompt, value: $value, forMe: forMe)
             }
         }
         .accessibilityElement(children: .contain)
