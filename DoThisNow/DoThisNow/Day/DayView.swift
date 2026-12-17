@@ -181,7 +181,7 @@ struct DayView: View {
             Button {
                 withAnimation(.snappy(duration: 0.3)) { model.setDayFullScreen(true) }
             } label: {
-                Image(systemName: "arrow.up.left.and.arrow.down.right").frame(width: 40, height: 40)
+                Image(systemName: "arrow.up.left.and.arrow.down.right").frame(width: 32, height: 40)
             }
             .accessibilityLabel("Full screen")
             .accessibilityHint("Shows only the timeline, using the whole screen")
@@ -189,11 +189,14 @@ struct DayView: View {
             Button {
                 model.sheet = .stages(day)
             } label: {
-                Image(systemName: "square.stack.3d.down.right").frame(width: 40, height: 40)
+                Image(systemName: "square.stack.3d.down.right").frame(width: 32, height: 40)
             }
             .accessibilityLabel("Stages and routines")
-            Button("+ Event") { model.sheet = .newEvent(day) }
-                .buttonStyle(.dtn())
+            Button { model.sheet = .newEvent(day) } label: {
+                Label("Event", systemImage: "plus").labelStyle(.iconOnly).frame(width: 20)
+            }
+            .buttonStyle(.dtn())
+            .accessibilityLabel("Add an event")
         }
         .foregroundStyle(Theme.ink2)
     }

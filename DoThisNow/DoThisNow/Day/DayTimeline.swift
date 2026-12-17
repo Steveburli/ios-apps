@@ -324,7 +324,7 @@ struct DayTimeline: View {
             detail.append("done")
         } else if block.ref.source == .inbox && Engine.somedayID(from: block.ref.id) != nil {
             detail.append("Someday")
-        } else if block.ref.source != .app && !AppModel.isRest(block.ref) {
+        } else if block.ref.source != .app && !AppModel.isRest(block.ref) && block.chainID == nil {
             detail.append(block.ref.source.label)
         }
         if let label = model.state.listLabel(for: block.ref) { detail.append(label) }
