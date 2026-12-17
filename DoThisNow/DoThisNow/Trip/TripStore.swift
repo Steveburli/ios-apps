@@ -150,6 +150,42 @@ final class TripStore: CKSyncEngineDelegate {
         scheduleSave()
     }
 
+    // MARK: Rank your picks
+
+    /// This phone's id on rankings, made once.
+    var rankerID: String {
+        if let id = UserDefaults.standard.string(forKey: "tripRankerID") { return id }
+        let id = UUID().uuidString
+        UserDefaults.standard.set(id, forKey: "tripRankerID")
+        return id
+    }
+
+    var rankerName: String {
+        get { UserDefaults.standard.string(forKey: "tripRankerName") ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: "tripRankerName") }
+    }
+
+    /// How many people are on the trip: you, plus everyone who joined.
+    func peopleCount(_ tripID: String) -> Int {
+        guard let entry = trips[tripID], entry.isShared else { return 1 }
+        return entry.participants.count + 1
+    }
+
+    /// Saves this phone's order of the flexible stops.
+    func submitRanking(tripID: String, order: [String], name: String) {
+        guard var trip = trips[tripID]?.trip else { return }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        rankerName = trimmed
+        trip.rankings[rankerID] = PersonRanking(name: trimmed.isEmpty ? "Me" : trimmed, order: order)
+        update(trip)
+    }
+
+    /// Puts the group's winners on the day and the rest on the wish list.
+    func use(_ result: RankResult) {
+        save(result.changes)
+        if let tripID = result.changes.first?.tripID { tidyFixed(tripID) }
+    }
+
     /// Deletes a trip you made (and stops sharing it), or leaves one shared with you.
     func removeTrip(_ id: String) {
         guard let entry = trips[id] else { return }
@@ -490,6 +526,8 @@ final class TripStore: CKSyncEngineDelegate {
             trip.id = tripID
             var entry = trips[tripID] ?? TripEntry(trip: trip, ownerName: zone.ownerName,
                                                    isOwned: zone.ownerName == CKCurrentUserDefaultName)
+            // Rankings from two phones can cross in the air: keep the newer list for each person.
+            trip.rankings = TripRanking.merged(entry.trip.rankings, trip.rankings)
             entry.trip = trip
             entry.systemFields = record.archivedSystemFields
             trips[tripID] = entry
@@ -551,7 +589,15 @@ final class TripStore: CKSyncEngineDelegate {
         switch error.code {
         case .serverRecordChanged:
             // Someone else saved first. Take their change tag and save ours over it.
-            if let server = error.serverRecord { storeSystemFields(of: server) }
+            if let server = error.serverRecord {
+                storeSystemFields(of: server)
+                // Keep everyone's ranking from their save, plus ours, when ours goes back up.
+                if server.recordType == TripRecords.Kind.trip, let theirs = TripRecords.trip(from: server),
+                   var entry = trips[id.zoneID.zoneName] {
+                    entry.trip.rankings = TripRanking.merged(entry.trip.rankings, theirs.rankings)
+                    trips[id.zoneID.zoneName] = entry
+                }
+            }
             engine.state.add(pendingRecordZoneChanges: [.saveRecord(id)])
         case .zoneNotFound:
             if engine === privateEngine {

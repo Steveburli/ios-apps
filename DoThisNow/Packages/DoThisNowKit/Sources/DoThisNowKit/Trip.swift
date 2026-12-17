@@ -95,6 +95,8 @@ public struct Trip: Codable, Identifiable, Equatable, Sendable {
     public var walkLimit: Int
     public var createdAt: Date
     public var isExample = false
+    /// "Rank your picks": each person's order of the flexible stops, by person id.
+    public var rankings: [String: PersonRanking] = [:]
 
     public init(id: String = newID(), name: String, day: CalendarDay, startMinute: Int = 600, endMinute: Int = 1320,
                 walkLimit: Int = 30, createdAt: Date = Date()) {
@@ -114,6 +116,7 @@ public struct Trip: Codable, Identifiable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, day, startMinute, endMinute, arrivedMinute, resumeMinute, resumeStopID, walkLimit, createdAt, isExample
+        case rankings
     }
 
     public init(from decoder: Decoder) throws {
@@ -129,6 +132,7 @@ public struct Trip: Codable, Identifiable, Equatable, Sendable {
         walkLimit = try c.decodeIfPresent(Int.self, forKey: .walkLimit) ?? 30
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         isExample = try c.decodeIfPresent(Bool.self, forKey: .isExample) ?? false
+        rankings = (try? c.decodeIfPresent([String: PersonRanking].self, forKey: .rankings)) ?? [:]
     }
 }
 

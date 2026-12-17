@@ -247,7 +247,7 @@ final class AppModel {
     }
 
     /// Goes to the screen named by `-screenshots`: now, pick, doing, tasks, day,
-    /// dayfull, week, inbox, inboxpage, replan, trip, tripcatchup, track, places or wake.
+    /// dayfull, week, inbox, inboxpage, replan, trip, tripcatchup, triprank, track, places or wake.
     private func openScreenshotScreen() {
         switch Screenshots.screen {
         case "pick":
@@ -301,7 +301,7 @@ final class AppModel {
             state.blocks.append(TimeBlock(ref: SourceRef(.inbox, "replan-example"), title: "Call the plumber", day: today,
                                           start: max(0, minute - 120), minutes: 30))
             sheet = .replan
-        case "trip", "tripcatchup":
+        case "trip", "tripcatchup", "triprank":
             tab = .day
             openDayTab()
             dayPage = .trip
