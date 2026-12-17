@@ -15,6 +15,14 @@ struct SettingsView: View {
         (1, "Mon"), (2, "Tue"), (3, "Wed"), (4, "Thu"), (5, "Fri"), (6, "Sat"), (0, "Sun"),
     ]
 
+    /// The Home picker's first choice: the place called Home, or a hint to add one.
+    private var homeFallbackName: String {
+        if model.state.placeTimers.places.contains(where: { $0.name.trimmingCharacters(in: .whitespaces).lowercased() == "home" }) {
+            return "The place called Home"
+        }
+        return "None yet (add Home under Track)"
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -164,11 +172,29 @@ struct SettingsView: View {
                         if draft.sunRemind {
                             MinuteOfDayPicker(title: "Remind me at", minutes: $draft.sunRemindAt)
                         }
+                        Stepper("Daily goal: \(TimeText.duration(draft.sunGoal))", value: $draft.sunGoal, in: 10...180, step: 5)
+                        Toggle("Morning sun alert", isOn: $draft.sunMorning)
+                        if draft.sunMorning {
+                            MinuteOfDayPicker(title: "If no daylight by", minutes: $draft.sunMorningBy)
+                        }
+                        Toggle("Alert me if I’m behind before dark", isOn: $draft.sunPace)
+                        Toggle("Use my Apple Watch’s daylight", isOn: $draft.sunWatch)
+                        if draft.sunWatch, let problem = SunHealth.shared.problem {
+                            Text(problem)
+                                .font(.footnote)
+                                .foregroundStyle(Theme.ink3)
+                        }
+                        Picker("Home, for away guesses", selection: $draft.sunHomeID) {
+                            Text(homeFallbackName).tag(String?.none)
+                            ForEach(model.state.placeTimers.places) { place in
+                                Text(place.name).tag(String?.some(place.id))
+                            }
+                        }
                     }
                 } header: {
                     Text("Sunlight")
                 } footer: {
-                    Text("A card on Now lights up once you log any time outside, with the Outside timer (also on Track and the Home Screen start buttons) or “I was outside”. One reminder on days you haven’t been out yet. General reading, not medical advice: morning daylight matters most for your body clock, and light through a window counts for much less than open sky.")
+                    Text("A card on Now lights up once you log any time outside: your Apple Watch’s Time in Daylight, the Outside timer (also on Track and the Home Screen start buttons) or “I was outside”. When the Watch is off and you leave home, the time away is offered as a guess and only counts after you say yes. Sunrise and sunset are worked out on the phone for home (or where you are). The morning alert fires once if you’ve had no daylight by the cut-off; the evening one tells you how many minutes you still need and how long until dark, counting only confirmed minutes. Home is one of your places under Track > Start and stop by place. General reading, not medical advice.")
                 }
 
                 Section {

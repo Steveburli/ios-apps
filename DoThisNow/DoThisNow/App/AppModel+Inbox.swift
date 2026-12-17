@@ -24,6 +24,7 @@ extension AppModel {
     func refreshSources() async {
         guard !Screenshots.isActive else { return }
         refreshMeetings()
+        await refreshSunlight()
         let reminders = RemindersSource.shared
         guard reminders.isAuthorized else {
             reminderLists = []

@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreLocation
 import DoThisNowKit
 
 // The December 2026 additions (all app only): the daily sunlight check-in,
@@ -28,6 +29,65 @@ extension AppModel {
     func undoManualOutside() {
         state.clearManualOutside(on: today)
         commit()
+    }
+
+    /// Brings the sunlight card up to date: where you are (for sunrise and
+    /// sunset), the Watch's daylight today, and drops away-from-home guesses
+    /// the Watch already covered. Called with the other sources.
+    func refreshSunlight() async {
+        guard !Screenshots.isActive, state.settings.sunCheckIn else { return }
+        var changed = false
+        if state.sunHome == nil, PlaceWatcher.shared.status == .authorizedWhenInUse || PlaceWatcher.shared.isAlways {
+            let finder = HereFinder()
+            if let here = await finder.locate() {
+                let spot = Coordinate(latitude: here.latitude, longitude: here.longitude)
+                // Only a move of a few kilometers changes sunrise by a second or two.
+                if state.sunlight.spot.map({ abs($0.latitude - spot.latitude) + abs($0.longitude - spot.longitude) > 0.05 }) ?? true {
+                    state.sunlight.spot = spot
+                    changed = true
+                }
+            }
+        }
+        if state.settings.sunWatch {
+            let day = today
+            let start = day.startDate(calendar: calendar)
+            if let minutes = await SunHealth.shared.minutes(from: start, to: Date()), state.sunlight.watch[day.key] != minutes {
+                state.sunlight.watch[day.key] = minutes
+                changed = true
+            }
+            if await dropCoveredGuesses() { changed = true }
+        }
+        if changed { commit() }
+    }
+
+    /// A guess is only for time the Watch didn't count: drop any where it saw 5+ minutes of daylight.
+    private func dropCoveredGuesses() async -> Bool {
+        var dropped = false
+        for guess in state.openSunGuesses(now: Date()) {
+            if let seen = await SunHealth.shared.minutes(from: guess.start, to: guess.end), seen >= 5 {
+                state.dropSunGuess(guess.id)
+                dropped = true
+            }
+        }
+        return dropped
+    }
+
+    /// "Were you outside?" on an away-from-home guess.
+    func answerSunGuess(_ id: String, minutes: Int) {
+        state.answerSunGuess(id, minutes: minutes)
+        commit()
+        show(minutes > 0 ? "Counted \(minutes) min outside" : "Not counted")
+    }
+
+    /// The phone left or reached home (from `placeCrossed`).
+    func sunCrossed(_ placeID: String, _ crossing: PlaceCrossing, at time: Date) -> Bool {
+        let changed = state.sunCrossed(placeID: placeID, crossing, at: time, calendar: calendar)
+        if changed, crossing == .arrive, state.settings.sunWatch {
+            Task {
+                if await dropCoveredGuesses() { commit() }
+            }
+        }
+        return changed
     }
 }
 
