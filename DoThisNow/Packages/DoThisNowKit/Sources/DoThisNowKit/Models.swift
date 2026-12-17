@@ -165,6 +165,8 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
     public var reminderPriority: Int?
     /// Work or Personal, set by hand. nil follows the Reminders list (see `PlannerState.area(of:)`).
     public var area: TaskArea?
+    /// A tag like "From my wife", for tasks imported from a note.
+    public var label: String?
 
     public init(id: String = newID(), title: String, created: Date) {
         self.id = id
@@ -180,7 +182,7 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
         case id, title, kind, tier, places, estimate, weekly, minBlock, place, deadline, stakes, binge,
              maxSession, focus, posture, outside, tv, notes, isExample, created, spent, lastDone, done,
              doneAt, archived, snoozeUntil, snoozes, remindSeen, nudgeUntil, reminderID, reminderClosed, reminderListID,
-             reminderPriority, area
+             reminderPriority, area, label
     }
 
     public init(from decoder: Decoder) throws {
@@ -219,6 +221,7 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
         reminderListID = try c.decodeIfPresent(String.self, forKey: .reminderListID)
         reminderPriority = try c.decodeIfPresent(Int.self, forKey: .reminderPriority)
         area = try c.decodeIfPresent(TaskArea.self, forKey: .area)
+        label = try c.decodeIfPresent(String.self, forKey: .label)
     }
 }
 
@@ -326,10 +329,21 @@ public struct PlannerSettings: Codable, Equatable, Sendable {
     public var taskHeat = true
     /// Minutes of focused work that earn one minute of break.
     public var workPerBreak = 5
+    /// The daily sunlight check-in card on Now (app only).
+    public var sunCheckIn = true
+    /// One "Been outside yet?" reminder on days you haven't checked in.
+    public var sunRemind = true
+    /// Minutes after midnight for that reminder; noon to start.
+    public var sunRemindAt = 12 * 60
+    /// A "Plan tomorrow?" nudge half an hour before bedtime (app only).
+    public var planTomorrowNudge = false
 
     public init() {}
 
-    private enum CodingKeys: String, CodingKey { case wake, bed, dinnerAt, dinner, work, cafeMinutes, sound, autoFill, taskHeat, workPerBreak }
+    private enum CodingKeys: String, CodingKey {
+        case wake, bed, dinnerAt, dinner, work, cafeMinutes, sound, autoFill, taskHeat, workPerBreak,
+             sunCheckIn, sunRemind, sunRemindAt, planTomorrowNudge
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -343,6 +357,10 @@ public struct PlannerSettings: Codable, Equatable, Sendable {
         autoFill = try c.decodeIfPresent(Bool.self, forKey: .autoFill) ?? autoFill
         taskHeat = try c.decodeIfPresent(Bool.self, forKey: .taskHeat) ?? taskHeat
         workPerBreak = try max(1, c.decodeIfPresent(Int.self, forKey: .workPerBreak) ?? workPerBreak)
+        sunCheckIn = try c.decodeIfPresent(Bool.self, forKey: .sunCheckIn) ?? sunCheckIn
+        sunRemind = try c.decodeIfPresent(Bool.self, forKey: .sunRemind) ?? sunRemind
+        sunRemindAt = try c.decodeIfPresent(Int.self, forKey: .sunRemindAt) ?? sunRemindAt
+        planTomorrowNudge = try c.decodeIfPresent(Bool.self, forKey: .planTomorrowNudge) ?? planTomorrowNudge
     }
 }
 
@@ -474,13 +492,26 @@ public struct PlannerState: Codable, Equatable, Sendable {
     public var workLife = WorkLifeSettings()
     /// Things you'd like to do someday, by your own categories.
     public var someday = SomedayList()
+    /// The daily sunlight check-in: the Outside activity and hand-ticked minutes.
+    public var sunlight = SunlightLog()
+    /// Quick captures waiting for details ("Needs details").
+    public var rawTasks: [RawTask] = []
+    /// Notes pasted in with "Import from a note", so a re-paste updates them.
+    public var noteSources: [NoteSource] = []
+    /// Background stages you add on the Day (sleeping, working, traveling).
+    public var stages: [Stage] = []
+    /// Stage warnings you said were fine (`block id|stage id`).
+    public var stageOK: [String] = []
+    /// Saved routines: steps in order that go on a day as one joined block.
+    public var routines: [Routine] = []
     public var updatedAt = Date(timeIntervalSince1970: 0)
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case tasks, events, log, days, settings, context, cafeDismissed, active, blocks, inboxItems, inbox,
-             activities, timings, running, wake, suggestions, breaks, meetings, meetingSettings, placeTimers, workLife, someday, updatedAt
+             activities, timings, running, wake, suggestions, breaks, meetings, meetingSettings, placeTimers, workLife, someday,
+             sunlight, rawTasks, noteSources, stages, stageOK, routines, updatedAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -507,6 +538,12 @@ public struct PlannerState: Codable, Equatable, Sendable {
         placeTimers = try c.decodeIfPresent(PlaceTimers.self, forKey: .placeTimers) ?? PlaceTimers()
         workLife = try c.decodeIfPresent(WorkLifeSettings.self, forKey: .workLife) ?? WorkLifeSettings()
         someday = try c.decodeIfPresent(SomedayList.self, forKey: .someday) ?? SomedayList()
+        sunlight = try c.decodeIfPresent(SunlightLog.self, forKey: .sunlight) ?? SunlightLog()
+        rawTasks = try c.decodeIfPresent([RawTask].self, forKey: .rawTasks) ?? []
+        noteSources = try c.decodeIfPresent([NoteSource].self, forKey: .noteSources) ?? []
+        stages = try c.decodeIfPresent([Stage].self, forKey: .stages) ?? []
+        stageOK = try c.decodeIfPresent([String].self, forKey: .stageOK) ?? []
+        routines = try c.decodeIfPresent([Routine].self, forKey: .routines) ?? []
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date(timeIntervalSince1970: 0)
     }
 
@@ -566,5 +603,7 @@ public struct PlannerState: Codable, Equatable, Sendable {
         blocks.removeAll { $0.day < eventCutoff }
         meetings.removeAll { $0.day < eventCutoff }
         pruneSomeday(today: today, calendar: calendar)
+        pruneSunlight(today: today, calendar: calendar)
+        stages.removeAll { stage in stage.day.map { $0 < eventCutoff } ?? false }
     }
 }

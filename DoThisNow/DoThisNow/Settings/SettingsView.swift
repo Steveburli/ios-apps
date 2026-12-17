@@ -22,6 +22,10 @@ struct SettingsView: View {
                     Button(model.state.inbox.reminders.on ? "Apple Reminders: connected" : "Connect Apple Reminders") {
                         model.sheet = .inboxSettings
                     }
+                    Button("Import from a note") {
+                        model.pendingNoteText = nil
+                        model.sheet = .importNote(nil)
+                    }
                 } header: {
                     Text("Where tasks come from")
                 }
@@ -151,6 +155,26 @@ struct SettingsView: View {
                     Text("Widgets and Lock Screen")
                 } footer: {
                     Text("Pick what the Home Screen and Lock Screen widgets can start. Running timers also show on the Lock Screen and in the Dynamic Island, with a Stop button.")
+                }
+
+                Section {
+                    Toggle("Daily sunlight check-in", isOn: $draft.sunCheckIn)
+                    if draft.sunCheckIn {
+                        Toggle("Remind me if I haven’t been out", isOn: $draft.sunRemind)
+                        if draft.sunRemind {
+                            MinuteOfDayPicker(title: "Remind me at", minutes: $draft.sunRemindAt)
+                        }
+                    }
+                } header: {
+                    Text("Sunlight")
+                } footer: {
+                    Text("A card on Now lights up once you log any time outside, with the Outside timer (also on Track and the Home Screen start buttons) or “I was outside”. One reminder on days you haven’t been out yet. General reading, not medical advice: morning daylight matters most for your body clock, and light through a window counts for much less than open sky.")
+                }
+
+                Section {
+                    Toggle("Plan tomorrow at bedtime", isOn: $draft.planTomorrowNudge)
+                } footer: {
+                    Text("A nudge half an hour before your bedtime that opens Plan tomorrow: swipe tasks, pick winners in a few matchups, and fit tomorrow’s puzzle.")
                 }
 
                 Section {

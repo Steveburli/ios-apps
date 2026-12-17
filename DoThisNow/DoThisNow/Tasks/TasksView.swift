@@ -45,6 +45,18 @@ struct TasksView: View {
                             .foregroundStyle(Theme.ink)
                             .accessibilityAddTraits(.isHeader)
                         Spacer()
+                        Menu {
+                            Button("Quick add", systemImage: "bolt.badge.clock") { model.sheet = .quickCapture }
+                            Button("Import from a note", systemImage: "note.text") {
+                                model.pendingNoteText = nil
+                                model.sheet = .importNote(nil)
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                                .font(.title3)
+                                .frame(width: 40, height: 40)
+                        }
+                        .accessibilityLabel("More ways to add")
                         Button("+ Add") { model.sheet = .newTask }
                             .buttonStyle(.dtn(.primary))
                     }
@@ -69,6 +81,15 @@ struct TasksView: View {
 
                 AreaFilterBar()
                     .plainRow()
+
+                if !model.state.rawTasks.isEmpty && !Screenshots.isActive {
+                    NeedsDetailsCard()
+                        .plainRow()
+                }
+                if let note = model.state.noteDue(now: model.now), !Screenshots.isActive {
+                    NoteNudgeCard(source: note)
+                        .plainRow()
+                }
 
                 let suggestions = model.visible.pendingSuggestions
                 if !suggestions.isEmpty && !Screenshots.isActive {

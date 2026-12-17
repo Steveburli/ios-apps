@@ -81,6 +81,7 @@ struct DayView: View {
                     header(day: day, offset: offset)
                     if offset == 0 { replanCard }
                     DayQueueRow(day: day)
+                    StageClashBanner(day: day)
                     stats(plan)
                     fixes(plan)
                     DayTimeline(plan: plan, engine: engine)
@@ -185,6 +186,12 @@ struct DayView: View {
             .accessibilityLabel("Full screen")
             .accessibilityHint("Shows only the timeline, using the whole screen")
             LegendButton()
+            Button {
+                model.sheet = .stages(day)
+            } label: {
+                Image(systemName: "square.stack.3d.down.right").frame(width: 40, height: 40)
+            }
+            .accessibilityLabel("Stages and routines")
             Button("+ Event") { model.sheet = .newEvent(day) }
                 .buttonStyle(.dtn())
         }

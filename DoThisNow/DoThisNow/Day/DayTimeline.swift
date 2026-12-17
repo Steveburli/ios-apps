@@ -91,6 +91,16 @@ struct DayTimeline: View {
                     .accessibilityHidden(true)
             }
 
+            ForEach(model.state.stageSpans(on: day, calendar: model.calendar).filter { !$0.builtIn }) { span in
+                if let s = slot(Double(span.start), Double(span.end), r0) {
+                    StageBand(span: span, range: f.range(day, Double(span.start), Double(span.end)))
+                        .frame(width: max(40, width - gutter + 2), height: s.height + 2)
+                        .offset(x: gutter - 6, y: s.top)
+                        .allowsHitTesting(false)
+                        .zIndex(1)
+                }
+            }
+
             ForEach(Array(plan.rocks.enumerated()), id: \.offset) { _, rock in
                 if let s = slot(rock.start, rock.end, r0) {
                     BlockLabel(title: "Work", detail: "\(f.range(day, rock.start, rock.end)) · can’t move")
@@ -318,6 +328,12 @@ struct DayTimeline: View {
             detail.append(block.ref.source.label)
         }
         if let label = model.state.listLabel(for: block.ref) { detail.append(label) }
+        let chain = block.chainID.map { model.state.chain($0) } ?? []
+        if let step = chain.firstIndex(where: { $0.id == block.id }) {
+            let total = chain.reduce(0) { $0 + $1.minutes }
+            detail.insert(step == 0 ? "\(block.chainName ?? "Routine") · \(chain.count) steps, \(TimeText.duration(total))"
+                                    : "Step \(step + 1) of \(chain.count)", at: 0)
+        }
 
         return BlockLabel(title: block.title, detail: detail.joined(separator: " · "), trailingPadding: 34)
             .foregroundStyle(Theme.blockInk)
@@ -340,6 +356,16 @@ struct DayTimeline: View {
                 .padding(.trailing, 11)
             }
             .overlay { if dragging { shape.strokeBorder(Theme.ink, lineWidth: 2) } }
+            .overlay(alignment: .leading) {
+                if !chain.isEmpty {
+                    Capsule()
+                        .fill(Theme.core)
+                        .frame(width: 4)
+                        .padding(.vertical, -2)
+                        .offset(x: -7)
+                        .accessibilityHidden(true)
+                }
+            }
             .scaleEffect(dragging ? 1.02 : 1)
             .shadow(color: .black.opacity(dragging ? 0.25 : 0), radius: 10, y: 6)
             .contentShape(shape)

@@ -11,6 +11,10 @@ enum Notifier {
     private static let stillWorkingID = "still-working"
     /// iOS keeps 64 pending notifications per app.
     private static let reminderLimit = 40
+    private static let sunIDs = ["sun-today", "sun-tomorrow"]
+    private static let planTomorrowIDs = ["plan-tomorrow-today", "plan-tomorrow-tomorrow"]
+    static let sunCategory = "sun-check-in"
+    static let planTomorrowCategory = "plan-tomorrow"
 
     static func requestPermission() {
         // No permission prompt over the screenshots.
@@ -60,6 +64,35 @@ enum Notifier {
             content.body = "You asked me to bring back “\(task.title)”."
             content.sound = .default
             add(center, id: reminderPrefix + task.id, content: content, at: date, now: now)
+        }
+
+        center.removePendingNotificationRequests(withIdentifiers: sunIDs + planTomorrowIDs)
+        if !Screenshots.isActive {
+            let calendar = Calendar.current
+            let today = CalendarDay(now, calendar: calendar)
+            let tomorrow = today.adding(days: 1, calendar: calendar)
+            for (id, day) in zip(sunIDs, [today, tomorrow]) {
+                guard let at = state.sunReminder(on: day, now: now, calendar: calendar) else { continue }
+                let content = UNMutableNotificationContent()
+                content.title = "Been outside yet?"
+                content.body = "A few minutes of daylight counts. Tap Outside on the sunlight card when you head out."
+                content.sound = .default
+                content.categoryIdentifier = sunCategory
+                add(center, id: id, content: content, at: at, now: now)
+            }
+            if state.settings.planTomorrowNudge {
+                let minute = max(0, state.settings.bed - 30)
+                for (id, day) in zip(planTomorrowIDs, [today, tomorrow]) {
+                    let at = day.date(atMinute: Double(minute), calendar: calendar)
+                    guard at > now else { continue }
+                    let content = UNMutableNotificationContent()
+                    content.title = "Plan tomorrow?"
+                    content.body = "A few swipes and a quick puzzle, and tomorrow is ready before you sleep."
+                    content.sound = .default
+                    content.categoryIdentifier = planTomorrowCategory
+                    add(center, id: id, content: content, at: at, now: now)
+                }
+            }
         }
 
         PlaceNotices.sync(state, now: now)

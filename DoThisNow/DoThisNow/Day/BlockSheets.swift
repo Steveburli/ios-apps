@@ -236,6 +236,21 @@ struct BlockSheet: View {
                     option("Edit task", detail: nil) { model.sheet = .editTask(task.id) }
                 }
             }
+            if !block.done {
+                Section {
+                    if let chainID = block.chainID {
+                        option("Take this step out of \(block.chainName ?? "the routine")", detail: "The steps after it slide up") {
+                            model.removeFromRoutine(blockID)
+                        }
+                        option("Unlink the routine", detail: "Keeps every step as its own block") { model.unlinkRoutine(chainID) }
+                    }
+                    if model.nextBlock(after: blockID) != nil {
+                        option("Link to the next block", detail: "They move together as one routine") { model.linkToNext(blockID) }
+                    }
+                } footer: {
+                    Text("Linked blocks are a routine: drag any step and the whole routine moves.")
+                }
+            }
         }
     }
 

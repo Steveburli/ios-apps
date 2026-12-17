@@ -51,6 +51,18 @@ final class AppModel {
         case editSomeday(String)
         case somedayCategories
         case somedayCheckIn
+        /// One text box: save a raw task in a few seconds.
+        case quickCapture
+        /// Going through "Needs details" one at a time.
+        case finishRaw
+        /// Pasting a note; the id of an earlier paste to update, or nil.
+        case importNote(String?)
+        /// The bedtime planning game.
+        case planTomorrow
+        /// Background stages and routines for a day.
+        case stages(CalendarDay)
+        case editStage(String?, CalendarDay)
+        case editRoutine(String?)
 
         var id: String {
             switch self {
@@ -79,6 +91,13 @@ final class AppModel {
             case .editSomeday(let id): return "someday-" + id
             case .somedayCategories: return "someday-categories"
             case .somedayCheckIn: return "someday-check-in"
+            case .quickCapture: return "quick-capture"
+            case .finishRaw: return "finish-raw"
+            case .importNote(let id): return "import-note-" + (id ?? "new")
+            case .planTomorrow: return "plan-tomorrow"
+            case .stages(let day): return "stages-" + day.key
+            case .editStage(let id, let day): return "stage-" + (id ?? "new") + day.key
+            case .editRoutine(let id): return "routine-edit-" + (id ?? "new")
             }
         }
     }
@@ -181,6 +200,8 @@ final class AppModel {
     var replanUndo: ReplanUndo?
     /// The left column on iPad shows every source, or only Do This Now's tasks.
     var sideList: SideListMode = .inbox
+    /// A note sent by the "Import a note" shortcut, for the import preview.
+    var pendingNoteText: String?
 
     let formats: Formats
     @ObservationIgnored private var skip: Set<String> = []
@@ -216,6 +237,9 @@ final class AppModel {
             state = saved
         } else {
             state = PlannerState()
+        }
+        if state.settings.sunCheckIn && !Screenshots.isActive {
+            state.ensureOutsideActivity()
         }
         takeDroppedTasks()
         takeTimerCommands()

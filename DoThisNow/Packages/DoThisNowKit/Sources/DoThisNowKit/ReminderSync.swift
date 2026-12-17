@@ -99,6 +99,7 @@ extension PlannerState {
 extension PlannerState {
     /// The label of the Reminders list a task came from, such as "From my wife".
     public func listLabel(for task: TaskItem) -> String? {
+        if let own = task.label?.trimmingCharacters(in: .whitespacesAndNewlines), !own.isEmpty { return own }
         guard let list = task.reminderListID,
               let label = inbox.listLabels[list]?.trimmingCharacters(in: .whitespacesAndNewlines),
               !label.isEmpty else { return nil }

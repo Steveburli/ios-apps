@@ -253,6 +253,20 @@ private struct SheetContent: View {
             SomedayCategoriesView()
         case .somedayCheckIn:
             SomedayCheckInView()
+        case .quickCapture:
+            QuickCaptureSheet()
+        case .finishRaw:
+            FinishRawSheet()
+        case .importNote(let id):
+            NoteImportView(sourceID: id, initialText: model.pendingNoteText ?? "")
+        case .planTomorrow:
+            PlanTomorrowView()
+        case .stages(let day):
+            StagesSheet(day: day)
+        case .editStage(let id, let day):
+            StageFormView(stage: id.flatMap { id in model.state.stages.first { $0.id == id } }, day: day)
+        case .editRoutine(let id):
+            RoutineFormView(routine: id.flatMap { model.state.routine($0) })
         }
     }
 }

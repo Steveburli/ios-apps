@@ -111,8 +111,27 @@ extension AppModel {
 
     /// Tasks sent by Shortcuts or the Share button while the app was closed.
     func takeDroppedTasks() {
-        let drops = InboxDropbox.take()
-        guard !drops.isEmpty else { return }
+        let all = InboxDropbox.take()
+        guard !all.isEmpty else { return }
+        let raws = all.filter { $0.raw == true }
+        let notes = all.filter { $0.note == true }
+        let drops = all.filter { $0.raw != true && $0.note != true }
+        for raw in raws {
+            state.captureRaw(raw.title, at: raw.at, via: "siri")
+        }
+        if let note = notes.last {
+            pendingNoteText = note.notes
+            sheet = .importNote(nil)
+        }
+        if !raws.isEmpty && drops.isEmpty {
+            commit()
+            show(raws.count == 1 ? "“\(raws[0].title)” saved. Finish it from Needs details." : "\(raws.count) quick adds waiting in Needs details")
+            return
+        }
+        guard !drops.isEmpty else {
+            if !raws.isEmpty { commit() }
+            return
+        }
         for drop in drops {
             state.inboxItems.append(InboxItem(title: drop.title, notes: drop.notes, minutes: drop.minutes, created: drop.at))
         }
@@ -284,6 +303,7 @@ extension AppModel {
             unschedule(drag.id)
             return
         }
+        followChain(drag.id)
         commit()
         if let day = state.block(drag.id)?.day {
             let push = engine.planDay(day).push
@@ -300,6 +320,7 @@ extension AppModel {
     func moveBlock(_ id: String, to minute: Int) {
         guard let block = state.block(id) else { return }
         state.blocks = reflowed(state.blocks, moving: id, to: max(0, minute), day: block.day)
+        followChain(id)
         commit()
     }
 
@@ -307,6 +328,7 @@ extension AppModel {
         guard let block = state.block(id) else { return }
         state.updateBlock(id) { $0.minutes = max(1, minutes) }
         state.blocks = reflowed(state.blocks, moving: id, to: block.start, day: block.day)
+        if let chainID = block.chainID { state.closeChain(chainID) }
         commit()
     }
 

@@ -10,6 +10,10 @@ enum InboxDropbox {
         var notes: String
         var minutes: Int?
         var at: Date
+        /// A quick capture: goes to "Needs details", not the Inbox.
+        var raw: Bool?
+        /// A whole note to import: opens the import preview.
+        var note: Bool?
     }
 
     /// Posted when a task arrives while the app is running.
@@ -87,11 +91,72 @@ struct AddToInboxIntent: AppIntent {
     }
 }
 
+/// "Add to Do This Now": a raw task in a few seconds. No list, no
+/// priority, no questions. It waits in "Needs details" until you confirm it.
+struct QuickCaptureIntent: AppIntent {
+    static var title: LocalizedStringResource = "Quick add to Do This Now"
+    static var description = IntentDescription("Saves what you say as a raw task. Do This Now guesses the time and priority later, when you finish it from the Needs details card.")
+
+    @Parameter(title: "Task", requestValueDialog: "What do you need to do?")
+    var task: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Quick add \(\.$task)")
+    }
+
+    init() {}
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let words = task.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !words.isEmpty else {
+            throw $task.needsValueError("What do you need to do?")
+        }
+        InboxDropbox.add(InboxDropbox.Drop(title: String(words.prefix(300)), notes: "", minutes: nil, at: Date(), raw: true))
+        await MainActor.run {
+            NotificationCenter.default.post(name: InboxDropbox.arrived, object: nil)
+        }
+        return .result(dialog: "Got it.")
+    }
+}
+
+/// "Import a note into Do This Now", for a Share-button shortcut from Apple
+/// Notes: opens the app on the import preview with the note's text.
+struct ImportNoteIntent: AppIntent {
+    static var title: LocalizedStringResource = "Import a note into Do This Now"
+    static var description = IntentDescription("Opens Do This Now with the note's text, split into one task per line, so you can check it before saving. Pasting the same note again later updates it.")
+    static var openAppWhenRun = true
+
+    @Parameter(title: "Note text")
+    var text: String
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !body.isEmpty else {
+            throw $text.needsValueError("What’s in the note?")
+        }
+        InboxDropbox.add(InboxDropbox.Drop(title: "Note", notes: body, minutes: nil, at: Date(), note: true))
+        await MainActor.run {
+            NotificationCenter.default.post(name: InboxDropbox.arrived, object: nil)
+        }
+        return .result()
+    }
+}
+
 struct DoThisNowShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: QuickCaptureIntent(),
+                    phrases: ["Add to \(.applicationName)", "Quick add to \(.applicationName)"],
+                    shortTitle: "Quick add",
+                    systemImageName: "bolt.badge.clock")
         AppShortcut(intent: AddToInboxIntent(),
                     phrases: ["Add a task to \(.applicationName)", "Add to my \(.applicationName) Inbox"],
                     shortTitle: "Add to Inbox",
                     systemImageName: "tray.and.arrow.down")
+        AppShortcut(intent: ImportNoteIntent(),
+                    phrases: ["Import a note into \(.applicationName)"],
+                    shortTitle: "Import a note",
+                    systemImageName: "note.text")
     }
 }

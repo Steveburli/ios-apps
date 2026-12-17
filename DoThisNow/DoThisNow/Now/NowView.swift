@@ -43,6 +43,9 @@ private struct EmptyNowView: View {
             if model.offersReminders {
                 RemindersOfferCard()
             }
+            if !model.state.rawTasks.isEmpty {
+                NeedsDetailsCard()
+            }
             VStack(alignment: .leading, spacing: 14) {
                 Text("Tell me what’s on your plate. Each time you open this, I’ll ask a few quick questions and pick the one thing to do right now.")
                     .foregroundStyle(Theme.ink)
@@ -52,6 +55,7 @@ private struct EmptyNowView: View {
                     Button("Try it with example tasks") { model.loadExamples() }
                         .buttonStyle(.dtn())
                     SomedayQuickAddButton()
+                    QuickCaptureButton(compact: false)
                 }
             }
             .card()
@@ -135,9 +139,20 @@ struct AskView: View {
                 Spacer(minLength: 8)
                 SomedayQuickAddButton(compact: true)
             }
+            QuickCaptureButton()
 
             BreakBalanceBar()
             AreaFilterBar()
+
+            if !model.state.rawTasks.isEmpty {
+                NeedsDetailsCard()
+            }
+            if model.state.settings.sunCheckIn {
+                SunlightCard()
+            }
+            if model.showsPlanTomorrow {
+                PlanTomorrowCard()
+            }
 
             if model.offersReminders {
                 RemindersOfferCard()

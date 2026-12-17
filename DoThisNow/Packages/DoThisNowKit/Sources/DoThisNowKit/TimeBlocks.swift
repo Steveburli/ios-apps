@@ -48,6 +48,10 @@ public struct TimeBlock: Codable, Identifiable, Equatable, Sendable {
     public var minutes: Int
     public var done = false
     public var isExample = false
+    /// Set on the steps of a routine placed on the day: they move as one block.
+    public var chainID: String?
+    /// The routine's name, shown over the joined block.
+    public var chainName: String?
 
     public init(id: String = newID(), ref: SourceRef, title: String, day: CalendarDay, start: Int, minutes: Int) {
         self.id = id
@@ -62,7 +66,7 @@ public struct TimeBlock: Codable, Identifiable, Equatable, Sendable {
         start + minutes
     }
 
-    private enum CodingKeys: String, CodingKey { case id, ref, title, day, start, minutes, done, isExample }
+    private enum CodingKeys: String, CodingKey { case id, ref, title, day, start, minutes, done, isExample, chainID, chainName }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -73,6 +77,8 @@ public struct TimeBlock: Codable, Identifiable, Equatable, Sendable {
                   start: try c.decodeIfPresent(Int.self, forKey: .start) ?? 9 * 60,
                   minutes: try c.decodeIfPresent(Int.self, forKey: .minutes) ?? 30)
         done = try c.decodeIfPresent(Bool.self, forKey: .done) ?? false
+        chainID = try c.decodeIfPresent(String.self, forKey: .chainID)
+        chainName = try c.decodeIfPresent(String.self, forKey: .chainName)
         isExample = try c.decodeIfPresent(Bool.self, forKey: .isExample) ?? false
     }
 }
