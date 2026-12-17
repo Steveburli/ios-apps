@@ -319,6 +319,31 @@ final class AppModel {
             tab = .now
             loadGapExample()
             if let gap = state.meetingGaps(on: today).first { sheet = .useGap(gap) }
+        case "plantomorrow":
+            tab = .now
+            sheet = .planTomorrow
+        case "capture":
+            tab = .now
+            state.captureRaw("do the dishes", at: now)
+            state.captureRaw("call about the car", at: now)
+            sheet = .finishRaw
+        case "noteimport":
+            tab = .tasks
+            pendingNoteText = "Groceries:\n- Milk\n- Eggs\n☐ Call the dentist\n1. Pay the water bill"
+            sheet = .importNote(nil)
+        case "stages":
+            tab = .day
+            openDayTab()
+            let next = today.adding(days: 1, calendar: calendar)
+            dayShown = next
+            state.saveStage(Stage(kind: .travel, name: "Pick up the kids", day: next, start: 15 * 60, end: 15 * 60 + 45))
+            let routine = Routine(name: "Morning routine", steps: [ChainStep(title: "Get ready", minutes: 20),
+                                                                   ChainStep(title: "Breakfast", minutes: 15),
+                                                                   ChainStep(title: "Walk", minutes: 25)])
+            state.saveRoutine(routine)
+            state.placeRoutine(routine.id, on: next, at: state.settings.wake)
+            state.blocks.append(TimeBlock(ref: SourceRef(.inbox, "stage-example"), title: "Movie night", day: next,
+                                          start: state.settings.bed - 60, minutes: 120))
         case "wake":
             tab = .wake
             state.wake.alarm.on = true
