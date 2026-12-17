@@ -12,6 +12,8 @@ enum Notifier {
     /// iOS keeps 64 pending notifications per app.
     private static let reminderLimit = 40
     private static let sunIDs = ["sun-today", "sun-tomorrow"]
+    private static let sunMorningIDs = ["sun-morning-today", "sun-morning-tomorrow"]
+    private static let sunPaceID = "sun-pace-today"
     private static let planTomorrowIDs = ["plan-tomorrow-today", "plan-tomorrow-tomorrow"]
     static let sunCategory = "sun-check-in"
     static let planTomorrowCategory = "plan-tomorrow"
@@ -66,7 +68,7 @@ enum Notifier {
             add(center, id: reminderPrefix + task.id, content: content, at: date, now: now)
         }
 
-        center.removePendingNotificationRequests(withIdentifiers: sunIDs + planTomorrowIDs)
+        center.removePendingNotificationRequests(withIdentifiers: sunIDs + sunMorningIDs + [sunPaceID] + planTomorrowIDs)
         if !Screenshots.isActive {
             let calendar = Calendar.current
             let today = CalendarDay(now, calendar: calendar)
@@ -79,6 +81,23 @@ enum Notifier {
                 content.sound = .default
                 content.categoryIdentifier = sunCategory
                 add(center, id: id, content: content, at: at, now: now)
+            }
+            for (id, day) in zip(sunMorningIDs, [today, tomorrow]) {
+                guard let at = state.morningSunAlert(on: day, now: now, calendar: calendar) else { continue }
+                let content = UNMutableNotificationContent()
+                content.title = "No daylight yet this morning"
+                content.body = "A few minutes outside now does the most for your body clock. Tap Outside on the sunlight card when you head out."
+                content.sound = .default
+                content.categoryIdentifier = sunCategory
+                add(center, id: id, content: content, at: at, now: now)
+            }
+            if let pace = state.sunPaceAlert(on: today, now: now, calendar: calendar) {
+                let content = UNMutableNotificationContent()
+                content.title = "\(TimeText.duration(pace.need)) more outside today?"
+                content.body = "You’re short of your daylight goal, and it gets dark in about \(TimeText.duration(pace.untilDark))."
+                content.sound = .default
+                content.categoryIdentifier = sunCategory
+                add(center, id: sunPaceID, content: content, at: pace.at, now: now)
             }
             if state.settings.planTomorrowNudge {
                 let minute = max(0, state.settings.bed - 30)

@@ -14,6 +14,8 @@ struct SunlightCard: View {
         let running = model.state.outsideRunning
         let week = model.state.sunWeek(today: model.today, now: model.now, calendar: model.calendar)
         let streak = model.state.sunStreak(today: model.today, now: model.now, calendar: model.calendar)
+        let goal = model.state.settings.sunGoal
+        let watch = model.state.watchMinutes(on: model.today)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: lit ? "sun.max.fill" : "sun.max")
@@ -25,7 +27,7 @@ struct SunlightCard: View {
                     Text(lit ? "You got outside today" : "Been outside yet?")
                         .font(.headline)
                         .foregroundStyle(Theme.ink)
-                    Text(lit ? "\(TimeText.duration(minutes)) so far" + (streak > 1 ? " · \(streak) days in a row" : "")
+                    Text(lit ? "\(TimeText.duration(minutes)) of your \(TimeText.duration(goal)) goal" + (streak > 1 ? " · \(streak) days in a row" : "")
                              : "Any time outside counts. Morning light helps most.")
                         .font(.subheadline)
                         .foregroundStyle(Theme.ink2)
@@ -51,6 +53,17 @@ struct SunlightCard: View {
                 }
                 .buttonStyle(.dtn(size: .small))
             }
+            if let times = model.state.sunTimes(on: model.today) {
+                SunTimesLine(times: times, left: model.state.daylightLeft(on: model.today, now: model.now))
+            }
+            if watch > 0 {
+                Label("Includes \(TimeText.duration(watch)) of daylight from your Apple Watch", systemImage: "applewatch")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.ink2)
+            }
+            ForEach(model.state.openSunGuesses(now: model.now)) { guess in
+                SunGuessRow(guess: guess)
+            }
             HStack(spacing: 6) {
                 ForEach(week, id: \.day) { sunDay in
                     VStack(spacing: 3) {
@@ -67,8 +80,92 @@ struct SunlightCard: View {
                     .accessibilityLabel(model.formats.weekdayName(sunDay.day) + (sunDay.counts ? ", outside \(sunDay.minutes) minutes" : ", not outside"))
                 }
             }
+            SunResearchNote()
         }
         .card(padding: 16)
+    }
+}
+
+/// "Sunrise 7:58 AM · Sunset 5:22 PM · 2 h 10 min of daylight left".
+private struct SunTimesLine: View {
+    @Environment(AppModel.self) private var model
+    let times: SunTimes
+    let left: Int?
+
+    private var text: String {
+        var parts = ["Sunrise \(model.formats.time(times.sunrise))", "Sunset \(model.formats.time(times.sunset))"]
+        if let left, left > 0 { parts.append("\(TimeText.duration(left)) of daylight left") }
+        return parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        Label(text, systemImage: "sunset")
+            .font(.footnote)
+            .foregroundStyle(Theme.ink2)
+    }
+}
+
+/// "You were away 11:05–11:50. Were you outside?" Only counts after a yes.
+private struct SunGuessRow: View {
+    @Environment(AppModel.self) private var model
+    let guess: SunGuess
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Away from home \(model.formats.time(guess.start))–\(model.formats.time(guess.end)), and your Watch didn’t count daylight. Were you outside?")
+                .font(.subheadline)
+                .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            FlowLayout {
+                Button("Count \(TimeText.duration(guess.minutes))") {
+                    model.answerSunGuess(guess.id, minutes: guess.minutes)
+                }
+                .buttonStyle(.dtn(.primary, size: .small))
+                let parts = [10, 20, 30, 45, 60].filter { $0 < guess.minutes }
+                if !parts.isEmpty {
+                    Menu {
+                        ForEach(parts, id: \.self) { minutes in
+                            Button("\(minutes) minutes") { model.answerSunGuess(guess.id, minutes: minutes) }
+                        }
+                    } label: {
+                        Text("Only part of it")
+                    }
+                    .buttonStyle(.dtn(size: .small))
+                }
+                Button("Not outside") {
+                    model.answerSunGuess(guess.id, minutes: 0)
+                }
+                .buttonStyle(.dtn(size: .small))
+            }
+        }
+        .padding(12)
+        .background(Theme.surface2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// A short, plain summary of the research, behind a tap.
+private struct SunResearchNote: View {
+    @State private var open = false
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $open) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("**Morning light matters most.** Bright light early in the day sets your body clock earlier, which helps you feel sleepy at bedtime and alert in the morning.")
+                Text("**More daylight through the day helps too.** A 2022 expert consensus (Brown and others, PLOS Biology) recommends bright light all through the day, at a level indoor lighting rarely reaches but even a cloudy sky usually beats. There’s no good evidence you need to go out every couple of hours; a morning stretch plus time outside in the afternoon is a sensible goal.")
+                Text("**Glass counts for less.** A window lets much of the visible light through, but it drops off quickly as you move away from it, and glass blocks the UVB that makes vitamin D.")
+                Text("**Dim the evening.** The same experts suggest keeping light low in the last hours before bed.")
+                Text("General reading, not medical advice.")
+                    .foregroundStyle(Theme.ink3)
+            }
+            .font(.footnote)
+            .foregroundStyle(Theme.ink2)
+            .padding(.top, 6)
+            .fixedSize(horizontal: false, vertical: true)
+        } label: {
+            Text("What the research says")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.ink2)
+        }
     }
 }
 

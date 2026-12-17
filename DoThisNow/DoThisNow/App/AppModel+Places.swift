@@ -9,8 +9,12 @@ extension AppModel {
 
     /// The phone crossed a watched place's edge: run its rules, save, and say what happened.
     func placeCrossed(_ placeID: String, _ crossing: PlaceCrossing, at time: Date) {
+        let sunChanged = sunCrossed(placeID, crossing, at: time)
         let fired = state.crossed(placeID: placeID, crossing, at: time)
-        guard !fired.isEmpty else { return }
+        guard !fired.isEmpty else {
+            if sunChanged { commit() }
+            return
+        }
         commit()
         for firing in fired {
             PlaceNotices.fired(firing, formats: formats)

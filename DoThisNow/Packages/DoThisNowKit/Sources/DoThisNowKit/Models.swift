@@ -335,6 +335,19 @@ public struct PlannerSettings: Codable, Equatable, Sendable {
     public var sunRemind = true
     /// Minutes after midnight for that reminder; noon to start.
     public var sunRemindAt = 12 * 60
+    /// Minutes outside a day counts as "enough", for the pace alert (app only).
+    public var sunGoal = 30
+    /// One nudge at `sunMorningBy` on days with no daylight yet.
+    public var sunMorning = true
+    /// The morning cut-off, minutes after midnight; 10 AM to start.
+    public var sunMorningBy = 10 * 60
+    /// An afternoon alert when you're short of `sunGoal` and sunset is getting close.
+    public var sunPace = true
+    /// Read the Apple Watch's Time in Daylight from Apple Health.
+    public var sunWatch = true
+    /// The watched place that counts as home for "you were away" guesses;
+    /// nil means a place called Home, if there is one.
+    public var sunHomeID: String?
     /// A "Plan tomorrow?" nudge half an hour before bedtime (app only).
     public var planTomorrowNudge = false
 
@@ -342,7 +355,8 @@ public struct PlannerSettings: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case wake, bed, dinnerAt, dinner, work, cafeMinutes, sound, autoFill, taskHeat, workPerBreak,
-             sunCheckIn, sunRemind, sunRemindAt, planTomorrowNudge
+             sunCheckIn, sunRemind, sunRemindAt, planTomorrowNudge,
+             sunGoal, sunMorning, sunMorningBy, sunPace, sunWatch, sunHomeID
     }
 
     public init(from decoder: Decoder) throws {
@@ -361,6 +375,12 @@ public struct PlannerSettings: Codable, Equatable, Sendable {
         sunRemind = try c.decodeIfPresent(Bool.self, forKey: .sunRemind) ?? sunRemind
         sunRemindAt = try c.decodeIfPresent(Int.self, forKey: .sunRemindAt) ?? sunRemindAt
         planTomorrowNudge = try c.decodeIfPresent(Bool.self, forKey: .planTomorrowNudge) ?? planTomorrowNudge
+        sunGoal = try max(5, c.decodeIfPresent(Int.self, forKey: .sunGoal) ?? sunGoal)
+        sunMorning = try c.decodeIfPresent(Bool.self, forKey: .sunMorning) ?? sunMorning
+        sunMorningBy = try c.decodeIfPresent(Int.self, forKey: .sunMorningBy) ?? sunMorningBy
+        sunPace = try c.decodeIfPresent(Bool.self, forKey: .sunPace) ?? sunPace
+        sunWatch = try c.decodeIfPresent(Bool.self, forKey: .sunWatch) ?? sunWatch
+        sunHomeID = try c.decodeIfPresent(String.self, forKey: .sunHomeID)
     }
 }
 

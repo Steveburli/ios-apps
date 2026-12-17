@@ -197,3 +197,86 @@ final class PlanTomorrowTests: XCTestCase {
         XCTAssertEqual(result.leftOver, ["d"])
     }
 }
+
+final class SunPlanTests: XCTestCase {
+    let indianapolis = Coordinate(latitude: 39.7684, longitude: -86.1581)
+    let today = day(10, 14)
+
+    func at(_ hour: Int, _ minute: Int = 0, month: Int = 10, day: Int = 14) -> Date {
+        utc.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    func homeState() -> PlannerState {
+        var state = PlannerState()
+        state.placeTimers.places.append(WatchedPlace(id: "home", name: "Home", coordinate: indianapolis))
+        return state
+    }
+
+    func testSunriseAndSunsetMatchPublishedTimes() {
+        // Indianapolis, June 21 2026: 6:16 AM and 9:16 PM EDT.
+        let june = SunTimes.on(day(6, 21), at: indianapolis)!
+        XCTAssertEqual(june.sunrise.timeIntervalSince1970, at(10, 16, month: 6, day: 21).timeIntervalSince1970, accuracy: 180)
+        XCTAssertEqual(june.sunset.timeIntervalSince1970, at(1, 16, month: 6, day: 22).timeIntervalSince1970, accuracy: 180)
+        // December 21: about 9 hours 21 minutes of daylight.
+        let december = SunTimes.on(day(12, 21), at: indianapolis)!
+        XCTAssertEqual(december.sunset.timeIntervalSince(december.sunrise) / 60, 561, accuracy: 5)
+        // Far north in winter the Sun doesn't rise.
+        XCTAssertNil(SunTimes.on(day(12, 21), at: Coordinate(latitude: 78.2, longitude: 15.6)))
+    }
+
+    func testWatchAndTimerDontDoubleCountAndGuessesNeedAYes() {
+        var state = homeState()
+        state.logOutside(minutes: 20, on: today)
+        state.sunlight.watch[today.key] = 25
+        XCTAssertEqual(state.outsideMinutes(on: today, now: at(12), calendar: utc), 25)
+        state.sunlight.watch[today.key] = 10
+        XCTAssertEqual(state.outsideMinutes(on: today, now: at(12), calendar: utc), 20, "your own minutes count when the Watch saw less")
+
+        state.sunCrossed(placeID: "home", .leave, at: at(14), calendar: utc)
+        state.sunCrossed(placeID: "home", .arrive, at: at(15), calendar: utc)
+        let guess = state.openSunGuesses(now: at(15)).first!
+        XCTAssertEqual(guess.minutes, 60)
+        XCTAssertEqual(state.outsideMinutes(on: today, now: at(15), calendar: utc), 20, "an unanswered guess doesn't count")
+        state.answerSunGuess(guess.id, minutes: 40)
+        XCTAssertEqual(state.outsideMinutes(on: today, now: at(15), calendar: utc), 60)
+        XCTAssertTrue(state.openSunGuesses(now: at(15)).isEmpty)
+    }
+
+    func testAwayGuessesSkipShortTripsAndTheDark() {
+        var state = homeState()
+        state.sunCrossed(placeID: "home", .leave, at: at(14), calendar: utc)
+        state.sunCrossed(placeID: "home", .arrive, at: at(14, 5), calendar: utc)
+        XCTAssertTrue(state.sunlight.guesses.isEmpty, "a 5-minute trip isn't offered")
+        // Sunset in Indianapolis on Oct 14 is about 22:56 UTC.
+        state.sunCrossed(placeID: "home", .leave, at: at(23, 30), calendar: utc)
+        state.sunCrossed(placeID: "home", .arrive, at: at(23, 59), calendar: utc)
+        XCTAssertTrue(state.sunlight.guesses.isEmpty, "time away after dark isn't offered")
+        state.sunCrossed(placeID: "elsewhere", .leave, at: at(15), calendar: utc)
+        XCTAssertNil(state.sunlight.awaySince, "only home starts an away stretch")
+    }
+
+    func testMorningAlertOnlyBeforeAnyDaylight() {
+        var state = PlannerState()
+        XCTAssertEqual(state.morningSunAlert(on: today, now: at(7), calendar: utc), at(10))
+        XCTAssertNil(state.morningSunAlert(on: today, now: at(11), calendar: utc), "past the cut-off")
+        state.sunlight.watch[today.key] = 5
+        XCTAssertNil(state.morningSunAlert(on: today, now: at(7), calendar: utc))
+        state.settings.sunMorning = false
+        XCTAssertNil(state.morningSunAlert(on: day(10, 15), now: at(7), calendar: utc))
+    }
+
+    func testPaceAlertLeavesTimeBeforeDark() {
+        var state = homeState()
+        XCTAssertNil(PlannerState().sunPaceAlert(on: today, now: at(10), calendar: utc), "no spot, no sunset")
+        let pace = state.sunPaceAlert(on: today, now: at(10), calendar: utc)!
+        XCTAssertEqual(pace.need, 30)
+        XCTAssertEqual(pace.untilDark, 60)
+        state.logOutside(minutes: 20, on: today)
+        XCTAssertEqual(state.sunPaceAlert(on: today, now: at(10), calendar: utc)?.need, 10)
+        // An unanswered guess doesn't make the alert go away.
+        state.sunlight.guesses.append(SunGuess(start: at(8), end: at(9)))
+        XCTAssertEqual(state.sunPaceAlert(on: today, now: at(10), calendar: utc)?.need, 10)
+        state.logOutside(minutes: 10, on: today)
+        XCTAssertNil(state.sunPaceAlert(on: today, now: at(10), calendar: utc))
+    }
+}

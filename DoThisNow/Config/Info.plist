@@ -12,6 +12,8 @@
 	<string>The camera scans the barcode or QR code that turns your wake-up alarm off. Nothing is recorded or saved.</string>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Do This Now rings your wake-up alarm at the time that fits your morning, even in silent mode.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Do This Now reads your Apple Watch’s Time in Daylight so the sunlight card can count your time outside on its own. It only reads, and nothing leaves your phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Do This Now uses where you are to work out travel times when you tap “We’re off schedule” on a trip, and to start and stop Track timers at places you choose. It isn’t saved or sent anywhere.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
