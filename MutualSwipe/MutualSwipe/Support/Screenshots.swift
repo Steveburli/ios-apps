@@ -43,7 +43,9 @@ enum Screenshots {
     static func tripAnswers(now: Date) -> (alex: [String: String], forSam: [String: String]) {
         let day = { (offset: Double) in Forms.dayString(now.addingTimeInterval(offset * 86_400)) }
         let alex = ["q0": day(14), "q1": "Delta 1432, lands 4:10 pm", "q2": day(18), "q3": "Delta 877, 11:05 am",
-                    "q4": "The Alexander downtown", "q5": "yes", "q6": "Thu 9–3 from the hotel, free for lunch",
+                    "q4": "The Alexander downtown", "q5": "yes",
+                    "q6": Forms.busyText([BusyTime(id: "busy-1", day: day(15), start: 9 * 60, end: 15 * 60, level: .home,
+                                                   note: "Working from the hotel, free for lunch")]),
                     "q7": "A good mix", "q8": "Food and drinks", "q10": "Rooftop dinner\nCanal kayaks"]
         let forSam = ["q0": day(15), "q1": "Southwest, gets in around 6", "q4": "The Alexander downtown", "q5": "no",
                       "q7": "Lots of chill time"]

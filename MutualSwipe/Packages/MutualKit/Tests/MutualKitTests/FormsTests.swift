@@ -97,4 +97,42 @@ final class FormsTests: XCTestCase {
             XCTAssertTrue(template.questions.filter { $0.kind == .choice }.allSatisfy { $0.options.count >= 2 }, template.title)
         }
     }
+
+    func testBusyTimesRoundTripSortedAndShown() {
+        let late = BusyTime(id: "b2", day: "2026-12-31", start: 13 * 60, end: 15 * 60, level: .light, note: " Calls ")
+        let early = BusyTime(id: "b1", day: "2026-12-31", start: 9 * 60, end: 12 * 60 + 30, level: .home, note: "Working from home")
+        let text = Forms.busyText([late, early])
+        XCTAssertEqual(Forms.busyTimes(in: text).map(\.id), ["b1", "b2"])
+        let question = FormQuestion(id: "q", kind: .busy, prompt: "When are you busy?")
+        let shown = Forms.display(text, for: question).components(separatedBy: "\n")
+        XCTAssertEqual(shown.count, 2)
+        XCTAssertTrue(shown[0].hasSuffix("9:00 AM–12:30 PM · Can’t leave · Working from home"), shown[0])
+        XCTAssertTrue(shown[1].hasSuffix("1:00 PM–3:00 PM · Free here and there · Calls"), shown[1])
+    }
+
+    func testBusyTimesHandleEmptyAndOldText() {
+        XCTAssertEqual(Forms.busyText([]), "")
+        XCTAssertEqual(Forms.busyTimes(in: "Tue 9–5"), [])
+        let question = FormQuestion(id: "q", kind: .busy, prompt: "When are you busy?")
+        XCTAssertEqual(Forms.display("Tue 9–5", for: question), "Tue 9–5")
+        let allDay = BusyTime(day: "2026-12-31", start: 0, end: 24 * 60)
+        XCTAssertTrue(allDay.allDay)
+        XCTAssertTrue(Forms.busyLine(allDay).contains("All day · Not free at all"))
+    }
+
+    func testBusyTimeCleanedKeepsEndAfterStart() {
+        let time = BusyTime(day: "2026-12-31", start: 600, end: 540, note: "  Dentist  ").cleaned()
+        XCTAssertEqual(time.start, 600)
+        XCTAssertEqual(time.end, 601)
+        XCTAssertEqual(time.note, "Dentist")
+        XCTAssertEqual(Forms.timeLabel(0), "12:00 AM")
+        XCTAssertEqual(Forms.timeLabel(12 * 60 + 5), "12:05 PM")
+    }
+
+    func testBusyTimeDecodesMissingFields() throws {
+        let list = try JSONDecoder().decode([BusyTime].self, from: Data(#"[{"day":"2026-12-31","level":"later"}]"#.utf8))
+        XCTAssertEqual(list.first?.start, 0)
+        XCTAssertEqual(list.first?.end, 24 * 60)
+        XCTAssertEqual(list.first?.level, .full)
+    }
 }

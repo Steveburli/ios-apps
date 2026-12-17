@@ -15,6 +15,8 @@ public enum QuestionKind: String, Codable, CaseIterable, Identifiable, Sendable 
     case date
     /// One idea per line. Each becomes a card in the deck.
     case ideas
+    /// Days and times someone is busy, each with how busy and a note.
+    case busy
 
     public var id: Self { self }
 
@@ -25,6 +27,7 @@ public enum QuestionKind: String, Codable, CaseIterable, Identifiable, Sendable 
         case .yesNo: return "Yes or no"
         case .date: return "Date"
         case .ideas: return "Your ideas"
+        case .busy: return "When you’re busy"
         }
     }
 
@@ -35,6 +38,7 @@ public enum QuestionKind: String, Codable, CaseIterable, Identifiable, Sendable 
         case .yesNo: return "checkmark.circle"
         case .date: return "calendar"
         case .ideas: return "lightbulb"
+        case .busy: return "calendar.badge.clock"
         }
     }
 }
@@ -90,7 +94,7 @@ public struct FormAnswers: Identifiable, Codable, Equatable, Sendable {
     /// Whose answers these are.
     public var playerID: String
     /// Question ID → answer. Yes/no is "yes" or "no", a date is "yyyy-MM-dd",
-    /// and ideas are one per line.
+    /// ideas are one per line, and busy times are a small JSON list (`BusyTime`).
     public var values: [String: String]
     /// Who saved them last: the person themself, or someone filling in for them.
     public var filledBy: String
@@ -156,6 +160,9 @@ public enum Forms {
             return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year())
         case .ideas:
             return ideas(in: trimmed).joined(separator: "\n")
+        case .busy:
+            let times = busyTimes(in: trimmed)
+            return times.isEmpty ? trimmed : times.map(busyLine).joined(separator: "\n")
         case .text, .choice:
             return trimmed
         }
@@ -179,6 +186,48 @@ public enum Forms {
 
     public static func day(from text: String) -> Date? {
         dayFormatter().date(from: text)
+    }
+
+    // MARK: Busy times
+
+    /// The busy times in an answer, by day and start time. Empty when the
+    /// answer isn't a busy-times list (for example text typed before the
+    /// question's kind changed).
+    public static func busyTimes(in text: String) -> [BusyTime] {
+        guard let list = try? JSONDecoder().decode([BusyTime].self, from: Data(text.utf8)) else { return [] }
+        return list.sorted { ($0.day, $0.start, $0.end) < ($1.day, $1.start, $1.end) }
+    }
+
+    /// Busy times as saved in an answer. No times saves as an empty answer.
+    public static func busyText(_ times: [BusyTime]) -> String {
+        guard !times.isEmpty else { return "" }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return (try? encoder.encode(times)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+    }
+
+    /// Minutes after midnight as a time, like "9:00 AM".
+    public static func timeLabel(_ minutes: Int) -> String {
+        let clamped = min(max(minutes, 0), 24 * 60)
+        let hour = (clamped / 60) % 24, minute = clamped % 60
+        let shown = hour % 12 == 0 ? 12 : hour % 12
+        return String(format: "%d:%02d %@", shown, minute, hour < 12 ? "AM" : "PM")
+    }
+
+    /// One busy time as people read it, like
+    /// "Thu, Dec 31 · 9:00 AM–3:00 PM · Can’t leave · Working from the hotel".
+    public static func busyLine(_ time: BusyTime) -> String {
+        var parts: [String] = []
+        if let date = day(from: time.day) {
+            parts.append(date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+        } else if !time.day.isEmpty {
+            parts.append(time.day)
+        }
+        parts.append(time.allDay ? "All day" : "\(timeLabel(time.start))–\(timeLabel(time.end))")
+        parts.append(time.level.label)
+        let note = time.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !note.isEmpty { parts.append(note) }
+        return parts.joined(separator: " · ")
     }
 
     // MARK: Ideas
@@ -242,6 +291,71 @@ public enum Forms {
     }
 }
 
+/// How busy someone is during a busy time.
+public enum BusyLevel: String, Codable, CaseIterable, Identifiable, Sendable {
+    /// Around, and can hang out here and there.
+    case light
+    /// Can't go anywhere, like working from home with meetings.
+    case home
+    /// Not free at all.
+    case full
+
+    public var id: Self { self }
+
+    public var label: String {
+        switch self {
+        case .light: return "Free here and there"
+        case .home: return "Can’t leave"
+        case .full: return "Not free at all"
+        }
+    }
+}
+
+/// One stretch of time someone is busy, on one day.
+public struct BusyTime: Identifiable, Codable, Equatable, Sendable {
+    public var id: String
+    /// The day, "yyyy-MM-dd".
+    public var day: String
+    /// Minutes after midnight.
+    public var start: Int
+    public var end: Int
+    public var level: BusyLevel
+    public var note: String
+
+    public init(id: String = makeID(), day: String, start: Int, end: Int, level: BusyLevel = .full, note: String = "") {
+        self.id = id
+        self.day = day
+        self.start = start
+        self.end = end
+        self.level = level
+        self.note = note
+    }
+
+    /// Midnight to midnight.
+    public var allDay: Bool { start <= 0 && end >= 24 * 60 }
+
+    /// End moved after the start, times kept inside the day, note trimmed.
+    public func cleaned() -> BusyTime {
+        var copy = self
+        copy.start = min(max(start, 0), 24 * 60 - 1)
+        copy.end = min(max(end, copy.start + 1), 24 * 60)
+        copy.note = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        return copy
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, day, start, end, level, note }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id) ?? makeID()
+        day = try c.decodeIfPresent(String.self, forKey: .day) ?? ""
+        start = try c.decodeIfPresent(Int.self, forKey: .start) ?? 0
+        end = try c.decodeIfPresent(Int.self, forKey: .end) ?? 24 * 60
+        level = (try? c.decodeIfPresent(BusyLevel.self, forKey: .level)) ?? .full
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+    }
+}
+
 /// Ready-made question sets to start from and edit.
 public struct FormTemplate: Identifiable, Equatable, Sendable {
     public let id: String
@@ -270,8 +384,7 @@ public struct FormTemplate: Identifiable, Equatable, Sendable {
             FormQuestion(kind: .text, prompt: "Your flight out", hint: "Airline, flight number, takeoff time"),
             FormQuestion(kind: .text, prompt: "Where are you staying?", hint: "Hotel, with friends, not sure yet"),
             FormQuestion(kind: .yesNo, prompt: "Are you working during the trip?"),
-            FormQuestion(kind: .text, prompt: "If so, which days and when are you busy?",
-                         hint: "Tue and Wed 9–5, from home, can step out for lunch"),
+            FormQuestion(kind: .busy, prompt: "If so, when are you busy?"),
             FormQuestion(kind: .choice, prompt: "What pace do you want?",
                          options: ["Lots of chill time", "A good mix", "Packed with things to do"]),
             FormQuestion(kind: .choice, prompt: "What are you most excited for?",
