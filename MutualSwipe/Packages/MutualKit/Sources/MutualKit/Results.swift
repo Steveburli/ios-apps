@@ -71,7 +71,9 @@ public struct DeckState: Sendable {
     public let picks: [String: [String: Vote]]
     public let groups: [Verdict: [Card]]
     /// Your remaining cards, skipping any someone else super rejected.
-    public let queue: [Card]
+    public private(set) var queue: [Card]
+    /// Whose stack this is (nil when nobody is picked).
+    public let me: String?
     /// Player ID → cards voted.
     public let progress: [String: Int]
 
@@ -115,6 +117,7 @@ public struct DeckState: Sendable {
         self.picks = byPlayer
         self.groups = groups
         self.queue = queue
+        self.me = me
         self.progress = progress
     }
 
@@ -139,6 +142,20 @@ public struct DeckState: Sendable {
 
     public var matchCount: Int {
         cards(.perfect).count + cards(.match).count
+    }
+
+    /// Cards left in your stack that someone else rejected (a nope). Super
+    /// rejects never get this far: they're already out of your stack.
+    public var rejectedByOthers: [Card] {
+        queue.filter { card in participants.contains { $0 != me && picks[$0]?[card.id] == .nope } }
+    }
+
+    /// The same deck with every card someone else rejected taken out of your stack.
+    public func skippingRejects() -> DeckState {
+        var copy = self
+        let out = Set(rejectedByOthers.map(\.id))
+        copy.queue = queue.filter { !out.contains($0.id) }
+        return copy
     }
 
     /// Cards a person still has to swipe.

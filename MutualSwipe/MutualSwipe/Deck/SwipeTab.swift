@@ -20,6 +20,11 @@ struct SwipeTab: View {
     @State private var stackSize = CGSize(width: 400, height: 600)
 
     @State private var retiring: Card?
+    /// Also skip cards someone else rejected, not just their super rejects.
+    @AppStorage("skipOthersRejects") private var skipRejects = false
+
+    /// The deck as this person swipes it, with the skip choice applied.
+    private var shown: DeckState { skipRejects ? state.skippingRejects() : state }
 
     private var me: String? { session.me(in: deck.groupID, store: store) }
     /// The round on screen, or nil for vetting.
@@ -28,20 +33,23 @@ struct SwipeTab: View {
     private var undoDeck: String { round.map { deck.id + "#" + $0 } ?? deck.id }
 
     var body: some View {
-        let total = state.cards.count
-        let done = total - state.queue.count
+        let total = shown.cards.count
+        let done = total - shown.queue.count
         VStack(spacing: 12) {
             if me != nil && total > 0 {
                 HStack(spacing: 10) {
                     (Text("\(done)").bold().foregroundStyle(Theme.ink) + Text(" / \(total)"))
                     ProgressView(value: Double(done), total: Double(max(1, total)))
                         .tint(Theme.accent)
-                    Text("\(state.queue.count) left")
+                    Text("\(shown.queue.count) left")
+                    if skipRejects || !state.rejectedByOthers.isEmpty {
+                        skipMenu
+                    }
                 }
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(Theme.muted)
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(done) of \(total) swiped, \(state.queue.count) left")
+                .accessibilityLabel("\(done) of \(total) swiped, \(shown.queue.count) left")
             }
 
             GeometryReader { proxy in
@@ -61,7 +69,7 @@ struct SwipeTab: View {
                 Text(player ? "← nope · → like · ↑ love · ↓ not for me" : round == nil ? "← nope · → like · ↑ love · ↓ never" : "↓ not tonight")
                     .accessibilityHidden(true)
                 Spacer()
-                if !player, round != nil, showingCards, store.canWrite(deck.groupID), let top = state.queue.first {
+                if !player, round != nil, showingCards, store.canWrite(deck.groupID), let top = shown.queue.first {
                     Button {
                         retiring = top
                     } label: {
@@ -97,8 +105,33 @@ struct SwipeTab: View {
         }
     }
 
+    /// "Cards others turned down": skip only their super rejects (always), or every reject.
+    private var skipMenu: some View {
+        let count = state.rejectedByOthers.count
+        return Menu {
+            Section {
+                Picker("Cards others turned down", selection: $skipRejects) {
+                    Text("Only skip super rejects").tag(false)
+                    Text(count > 0 ? "Skip every reject (\(count))" : "Skip every reject").tag(true)
+                }
+            } footer: {
+                Text("Cards someone super rejected are always out of your stack. Skipped cards stay in the deck and in Results.")
+            }
+        } label: {
+            Image(systemName: skipRejects ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                .font(.body)
+                .foregroundStyle(skipRejects ? Theme.accent : Theme.muted)
+        }
+        .accessibilityLabel(skipRejects ? "Skipping cards others rejected" : "Skip cards others rejected")
+        .onChange(of: skipRejects) { _, on in
+            if on, count > 0 {
+                session.show("Skipping \(count) card\(count == 1 ? "" : "s") someone else rejected")
+            }
+        }
+    }
+
     private var showingCards: Bool {
-        me != nil && !state.queue.isEmpty
+        me != nil && !shown.queue.isEmpty
     }
 
     private var canUndo: Bool {
@@ -117,19 +150,19 @@ struct SwipeTab: View {
                 Button("Choose your name") { session.sheet = .player(deck.groupID) }
                     .buttonStyle(.mutual(.quiet))
             }
-        } else if state.cards.isEmpty && player {
+        } else if shown.cards.isEmpty && player {
             StackMessage {
                 Text("No cards yet").font(Theme.display(25, weight: .bold))
                 Text("Nothing to swipe in this deck yet. Check back soon.").foregroundStyle(Theme.muted)
             }
-        } else if state.queue.isEmpty && player {
+        } else if shown.queue.isEmpty && player {
             playerDone
-        } else if state.cards.isEmpty && round != nil {
+        } else if shown.cards.isEmpty && round != nil {
             StackMessage {
                 Text("Nothing left in this round").font(Theme.display(25, weight: .bold))
                 Text("Every card in it is out for good. Start a new round from the bar above.").foregroundStyle(Theme.muted)
             }
-        } else if state.cards.isEmpty {
+        } else if shown.cards.isEmpty {
             StackMessage {
                 Text("No cards yet").font(Theme.display(25, weight: .bold))
                 Text("Paste a list, ask an AI app or snap a photo of a menu.").foregroundStyle(Theme.muted)
@@ -138,17 +171,17 @@ struct SwipeTab: View {
                 Button("Add one at a time") { showTab(.cards) }
                     .buttonStyle(.mutual(.quiet))
             }
-        } else if state.queue.isEmpty {
+        } else if shown.queue.isEmpty {
             StackMessage {
                 BrandMark().scaleEffect(1.8).padding(.bottom, 8)
-                Text(round == nil ? "You’ve swiped all \(state.cards.count)" : "You’re done with this round")
+                Text(round == nil ? "You’ve swiped all \(shown.cards.count)" : "You’re done with this round")
                     .font(Theme.display(25, weight: .bold))
                 Text(doneLine).foregroundStyle(Theme.muted)
                 Button("See results") { showTab(.results) }
                     .buttonStyle(.mutual(.quiet))
             }
         } else {
-            let top = Array(state.queue.prefix(3))
+            let top = Array(shown.queue.prefix(3))
             ZStack {
                 ForEach(Array(top.enumerated()).reversed(), id: \.element.id) { index, card in
                     cardLayer(card, index: index, size: size)
@@ -159,7 +192,7 @@ struct SwipeTab: View {
 
     /// A player's last card: thanks, and what the group agrees on so far.
     private var playerDone: some View {
-        let agreed = state.cards(.perfect) + state.cards(.match)
+        let agreed = shown.cards(.perfect) + shown.cards(.match)
         return StackMessage {
             BrandMark().scaleEffect(1.8).padding(.bottom, 8)
             Text("All done. Thank you!")
@@ -190,10 +223,10 @@ struct SwipeTab: View {
     }
 
     private var doneLine: String {
-        let others = state.participants.filter { $0 != me }
+        let others = shown.participants.filter { $0 != me }
         if others.isEmpty { return "Nobody else has swiped this deck yet. Invite them from the home screen, or pass the phone." }
         let waiting = others.compactMap { id -> String? in
-            let left = state.remaining(for: id)
+            let left = shown.remaining(for: id)
             return left > 0 ? "\(store.players[id]?.name ?? "Someone") (\(left) left)" : nil
         }
         return waiting.isEmpty ? "Everyone is done, so the results are final." : "Still swiping: \(waiting.joined(separator: ", "))."
@@ -273,7 +306,7 @@ struct SwipeTab: View {
 
     private func control(_ vote: Vote, big: Bool) -> some View {
         Button {
-            if let card = state.queue.first { fling(card, vote, size: stackSize) }
+            if let card = shown.queue.first { fling(card, vote, size: stackSize) }
         } label: {
             VStack(spacing: 5) {
                 Image(systemName: vote.symbol)
