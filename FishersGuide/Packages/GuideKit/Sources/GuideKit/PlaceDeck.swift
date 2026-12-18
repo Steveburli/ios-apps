@@ -14,7 +14,7 @@ import Foundation
 /// place may carry a nested `location` {lat, lon}. A place with no coordinates is kept with
 /// `location == nil` so the app can look it up from its address.
 public struct PlaceDeck: Codable, Equatable, Sendable {
-    public struct Place: Codable, Equatable, Identifiable, Sendable {
+    public struct Place: Codable, Hashable, Identifiable, Sendable {
         public var id: String
         public var name: String
         public var note: String
