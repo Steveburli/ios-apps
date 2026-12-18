@@ -103,3 +103,7 @@ The one-time iCloud setup above is done. The container exists, the App ID has iC
 - Bring back "Ask Claude for ideas" through a small server that holds the Anthropic API key.
 - Live Activities or widgets for "3 new matches".
 - iCloud identity names for players, so you don't type your name on each phone.
+
+## Skipping cards others rejected (2026-12-17)
+
+The swipe screen shows a filter button next to "N left" once someone else has rejected a card still in your stack. Its two choices: only skip super rejects (always on, as before) or skip every reject (`@AppStorage("skipOthersRejects")`, one setting for the phone). `DeckState.rejectedByOthers` and `skippingRejects()` in MutualKit; skipped cards stay in the deck and in Results.

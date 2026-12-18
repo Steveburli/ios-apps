@@ -16,6 +16,19 @@ final class ResultsTests: XCTestCase {
         Pick(groupID: "g", deckID: "d", cardID: cardID, playerID: playerID, vote: vote, updatedAt: start)
     }
 
+    func testSkippingCardsOthersRejected() {
+        let cards = (1...4).map { card("c\($0)", order: Double($0)) }
+        let players = [player("al", joined: 0), player("bo", joined: 1), player("cy", joined: 2)]
+        let picks = [pick("c1", "bo", .nope), pick("c2", "cy", .never), pick("c3", "bo", .like), pick("c4", "al", .nope)]
+        let state = DeckState(cards: cards, players: players, picks: picks, me: "al")
+        XCTAssertEqual(state.queue.map(\.id), ["c1", "c3"], "super rejects are already out; your own vote is done")
+        XCTAssertEqual(state.rejectedByOthers.map(\.id), ["c1"])
+        let skipping = state.skippingRejects()
+        XCTAssertEqual(skipping.queue.map(\.id), ["c3"])
+        XCTAssertEqual(skipping.cards.count, 4, "skipped cards stay in the deck")
+        XCTAssertEqual(skipping.verdict(for: cards[0]), state.verdict(for: cards[0]))
+    }
+
     func testClassify() {
         let both = ["a", "b"]
         func verdict(_ a: Vote?, _ b: Vote?) -> Verdict {
