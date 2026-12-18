@@ -27,6 +27,9 @@ enum Screenshots {
         switch screen {
         case "map":
             model.stageForScreenshots(at: fix, heard: ["fishers-welcome", "fishers-municipal"], nowPlaying: nil)
+        case "mylist":
+            model.stageForScreenshots(at: fix, heard: ["fishers-welcome", "fishers-municipal"], nowPlaying: nil)
+            model.stageSampleDeck()
         case "stop":
             model.stageForScreenshots(at: fix, heard: ["fishers-welcome", "fishers-municipal"], nowPlaying: nil)
             model.selectedStopID = "conner-prairie"

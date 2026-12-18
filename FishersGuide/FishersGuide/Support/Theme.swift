@@ -11,6 +11,7 @@ extension StopCategory {
         case .entertainment: Color(red: 0.85, green: 0.25, blue: 0.40)
         case .landmark: Color(red: 0.12, green: 0.45, blue: 0.75)
         case .area: Color(red: 0.40, green: 0.45, blue: 0.50)
+        case .mylist: Color(red: 0.93, green: 0.62, blue: 0.05)
         }
     }
 
@@ -22,6 +23,7 @@ extension StopCategory {
         case .entertainment: "music.note"
         case .landmark: "mappin.and.ellipse"
         case .area: "signpost.right.fill"
+        case .mylist: "star.fill"
         }
     }
 }

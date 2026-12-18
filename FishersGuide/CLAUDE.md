@@ -50,6 +50,20 @@ Edit `Packages/GuideKit/Sources/GuideKit/Resources/FishersTour.json`. `TourTests
 
 Facts in the stories were checked against Wikipedia, the City of Fishers history pages, Indiana historical markers and similar sources (2026-11). Coordinates come from Wikipedia and mapping listings, and Ritchey Woods comes from a single listing. **Drive each stop before release** to confirm the radius and timing feel right on the real roads.
 
+## My List deck file (added 2026-12-18)
+
+The My List screen (gold star button, `Stops/MyListView.swift`) imports a deck file picked from Files or shared from Mutual. `GuideKit/PlaceDeck` reads it; `GuideModel.decks` keeps it in UserDefaults (`guide.mylist.v1`) so it works offline. Each place with a location becomes a `Stop` (category `mylist`, id `list:<deck>:<place>`, radius = the "Alert when within" setting, `settings.listRadius`, default 400 m), joins the trigger engine through `GuideModel.allStops`, and speaks like a tour story: "Coming up on your left: <name>. <note>. From your list: <deck>." Muting list alerts is the `mylist` entry in `mutedCategories`. Places without coordinates are looked up with `MKLocalSearch` (address, else name, near Fishers) at import; ones not found stay listed but off the map.
+
+The format, which Mutual's share should write:
+
+```json
+{"format": "mutual-deck", "version": 1, "title": "Weekend ideas",
+ "places": [{"id": "holland", "name": "Holland Park", "note": "Try the splash pad",
+             "lat": 39.9581, "lon": -86.0156, "address": "11830 Lantern Rd, Fishers, IN"}]}
+```
+
+Only `places[].name` is required. Reading is forgiving (`title`/`name`, `note`/`notes`/`description`, `lat`/`latitude`, `lon`/`lng`/`longitude`, a nested `location`, `cards` or `items` instead of `places`, or a bare array). `PlaceDeckTests` covers it. Mutual can't share a deck like this yet (only results as CSV).
+
 ## Rules
 
 - Swift 5 language mode is deliberate (same as the other apps).
@@ -60,16 +74,19 @@ Facts in the stories were checked against Wikipedia, the City of Fishers history
 
 ## How this repo is worked on
 
-Same as the other apps (see the repo README): code is edited without a local compiler, and every push to `main` runs `.github/workflows/build.yml` (GuideKit tests, unsigned Simulator build, screenshots `map playing stops stop settings welcome` plus a dark `map`). Read `report-FishersGuide` → `errors.txt`. TestFlight uses the `testflight-FishersGuide-<n>` tag. The App ID `com.steveburlison.fishersguide` must exist in the developer account first; the workflow creates the profile.
+Same as the other apps (see the repo README): code is edited without a local compiler, and every push to `main` runs `.github/workflows/build.yml` (GuideKit tests, unsigned Simulator build, screenshots `map playing stops stop settings mylist welcome` plus a dark `map`). Read `report-FishersGuide` → `errors.txt`. TestFlight uses the `testflight-FishersGuide-<n>` tag. The App ID `com.steveburlison.fishersguide` must exist in the developer account first; the workflow creates the profile.
 
 ## Status (2026-11-25)
 
 The cloud build is green (run 68): all 29 GuideKit tests pass, the app builds for the Simulator, and the screenshots run without a crash. The screenshots haven't been looked at yet. It hasn't run on a real iPhone.
 
+2026-12-07: the screenshots were reviewed. Two fixes: the compass moved from the status bar to under the top buttons (shared `mapScope` in `RootView`), and `Script.arrival` drops a story's opening "This is <title>." so the name isn't said twice. Build run 47928800795 green (30 tests). TestFlight run 47975133278 (Run workflow on branch `claude/fishersguide-next-ab713b`) created the App ID and App Store profile, and the archive signed, but the upload stopped at "Error Downloading App Information": the App Store Connect app record doesn't exist yet. After Steve creates it (Apps > + > New App, bundle ID `com.steveburlison.fishersguide`), run the workflow again.
+
+Shipped: TestFlight run 47976434684 (2026-12-08, 03:17 UTC) signed and uploaded the first build after Steve created the app record. Not yet tried on his iPhone.
+
 ## Next tasks, in order
 
-1. Look at the screenshots in `report-FishersGuide` and fix anything that looks off.
-2. Register the App ID `com.steveburlison.fishersguide` and ship a TestFlight build (ask first).
-3. Drive the demo route for real: City Hall, then Allisonville Rd north past Conner Prairie, the Noblesville square, Potter's Bridge, Ruoff and Geist. Tune `radius`, `leadSeconds` and the stories.
-4. More stops (Fishers AgriPark, Saxony, Morse Reservoir, Cool Creek Park, the Carmel Arts & Design District, Westfield's Grand Park). Record real voice clips for the best ones.
-5. App Store screenshots (6.9-inch, 1320 × 2868) and the listing.
+1. Steve drives the route with `TestDrive.md` (City Hall, Allisonville Rd north past Conner Prairie, the Noblesville square, Potter's Bridge, Ruoff, Geist). Use his notes to tune `radius`, `leadSeconds` and the stories.
+2. Merge branch `claude/fishersguide-next-ab713b` into main (ask first).
+3. More stops (Fishers AgriPark, Saxony, Morse Reservoir, Cool Creek Park, the Carmel Arts & Design District, Westfield's Grand Park). Record real voice clips for the best ones.
+4. App Store screenshots (6.9-inch, 1320 × 2868) and the listing.
