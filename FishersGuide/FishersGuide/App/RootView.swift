@@ -8,6 +8,7 @@ struct RootView: View {
     @Namespace private var mapScope
     @State private var showStops = Screenshots.screen == "stops"
     @State private var showSettings = Screenshots.screen == "settings"
+    @State private var showList = Screenshots.screen == "mylist"
 
     var body: some View {
         ZStack {
@@ -29,6 +30,9 @@ struct RootView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
+        .sheet(isPresented: $showList) {
+            MyListView()
+        }
         .sheet(item: selectedStop) { stop in
             StopDetailView(stop: stop)
         }
@@ -39,7 +43,7 @@ struct RootView: View {
 
     private var selectedStop: Binding<Stop?> {
         Binding(
-            get: { model.selectedStopID.flatMap { model.tour.stop(id: $0) } },
+            get: { model.selectedStopID.flatMap { model.stop(id: $0) } },
             set: { model.selectedStopID = $0?.id }
         )
     }
@@ -57,6 +61,7 @@ struct RootView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 10) {
                 HStack(spacing: 10) {
+                    CircleButton(symbol: "star.fill", label: "My List") { showList = true }
                     CircleButton(symbol: "list.bullet", label: "All stops") { showStops = true }
                     CircleButton(symbol: "gearshape.fill", label: "Settings") { showSettings = true }
                 }

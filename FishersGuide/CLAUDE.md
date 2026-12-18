@@ -50,6 +50,20 @@ Edit `Packages/GuideKit/Sources/GuideKit/Resources/FishersTour.json`. `TourTests
 
 Facts in the stories were checked against Wikipedia, the City of Fishers history pages, Indiana historical markers and similar sources (2026-11). Coordinates come from Wikipedia and mapping listings, and Ritchey Woods comes from a single listing. **Drive each stop before release** to confirm the radius and timing feel right on the real roads.
 
+## My List deck file (added 2026-12-18)
+
+The My List screen (gold star button, `Stops/MyListView.swift`) imports a deck file picked from Files or shared from Mutual. `GuideKit/PlaceDeck` reads it; `GuideModel.decks` keeps it in UserDefaults (`guide.mylist.v1`) so it works offline. Each place with a location becomes a `Stop` (category `mylist`, id `list:<deck>:<place>`, radius = the "Alert when within" setting, `settings.listRadius`, default 400 m), joins the trigger engine through `GuideModel.allStops`, and speaks like a tour story: "Coming up on your left: <name>. <note>. From your list: <deck>." Muting list alerts is the `mylist` entry in `mutedCategories`. Places without coordinates are looked up with `MKLocalSearch` (address, else name, near Fishers) at import; ones not found stay listed but off the map.
+
+The format, which Mutual's share should write:
+
+```json
+{"format": "mutual-deck", "version": 1, "title": "Weekend ideas",
+ "places": [{"id": "holland", "name": "Holland Park", "note": "Try the splash pad",
+             "lat": 39.9581, "lon": -86.0156, "address": "11830 Lantern Rd, Fishers, IN"}]}
+```
+
+Only `places[].name` is required. Reading is forgiving (`title`/`name`, `note`/`notes`/`description`, `lat`/`latitude`, `lon`/`lng`/`longitude`, a nested `location`, `cards` or `items` instead of `places`, or a bare array). `PlaceDeckTests` covers it. Mutual can't share a deck like this yet (only results as CSV).
+
 ## Rules
 
 - Swift 5 language mode is deliberate (same as the other apps).
@@ -60,7 +74,7 @@ Facts in the stories were checked against Wikipedia, the City of Fishers history
 
 ## How this repo is worked on
 
-Same as the other apps (see the repo README): code is edited without a local compiler, and every push to `main` runs `.github/workflows/build.yml` (GuideKit tests, unsigned Simulator build, screenshots `map playing stops stop settings welcome` plus a dark `map`). Read `report-FishersGuide` → `errors.txt`. TestFlight uses the `testflight-FishersGuide-<n>` tag. The App ID `com.steveburlison.fishersguide` must exist in the developer account first; the workflow creates the profile.
+Same as the other apps (see the repo README): code is edited without a local compiler, and every push to `main` runs `.github/workflows/build.yml` (GuideKit tests, unsigned Simulator build, screenshots `map playing stops stop settings mylist welcome` plus a dark `map`). Read `report-FishersGuide` → `errors.txt`. TestFlight uses the `testflight-FishersGuide-<n>` tag. The App ID `com.steveburlison.fishersguide` must exist in the developer account first; the workflow creates the profile.
 
 ## Status (2026-11-25)
 

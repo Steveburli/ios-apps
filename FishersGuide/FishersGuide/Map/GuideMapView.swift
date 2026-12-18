@@ -20,7 +20,7 @@ struct GuideMapView: View {
                 UserAnnotation()
             }
 
-            ForEach(model.pointsOfInterest) { stop in
+            ForEach(model.mapStops) { stop in
                 MapCircle(center: stop.coordinate, radius: stop.radius)
                     .foregroundStyle(stop.category.color.opacity(0.10))
                     .stroke(stop.category.color.opacity(0.35), lineWidth: 1)

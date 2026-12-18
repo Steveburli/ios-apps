@@ -68,7 +68,7 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(model.history.prefix(30)) { entry in
-                            if let stop = model.tour.stop(id: entry.stopID) {
+                            if let stop = model.stop(id: entry.stopID) {
                                 HStack {
                                     Text(stop.title)
                                     Spacer()

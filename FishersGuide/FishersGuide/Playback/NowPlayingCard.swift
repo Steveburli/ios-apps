@@ -8,7 +8,7 @@ struct NowPlayingCard: View {
 
     var body: some View {
         if let current = model.narrator.current {
-            let stop = model.tour.stop(id: current.stopID)
+            let stop = model.stop(id: current.stopID)
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     if let stop {

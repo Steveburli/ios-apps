@@ -3,6 +3,8 @@ import Foundation
 /// What kind of place a stop is. Drives the map pin color and the category filters.
 public enum StopCategory: String, Codable, CaseIterable, Sendable {
     case history, nature, arts, entertainment, landmark, area
+    /// Places you imported from a deck file (the My List screen). Never used in the bundled tour.
+    case mylist
 
     public var title: String {
         switch self {
@@ -12,6 +14,7 @@ public enum StopCategory: String, Codable, CaseIterable, Sendable {
         case .entertainment: "Entertainment"
         case .landmark: "Landmarks"
         case .area: "Town Welcomes"
+        case .mylist: "My List"
         }
     }
 }

@@ -37,7 +37,7 @@ struct StopsListView: View {
     }
 
     private var sortedStops: [Stop] {
-        let stops = model.tour.stops
+        let stops = model.tour.stops + model.listStops
         guard model.lastFix != nil else {
             return stops.sorted { ($0.kind == .area ? 1 : 0, $0.title) < ($1.kind == .area ? 1 : 0, $1.title) }
         }

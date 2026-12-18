@@ -23,6 +23,32 @@ final class GuideModel {
         var voiceID: String?
         /// Demo drive speed, meters per second (22 ≈ 50 mph).
         var demoSpeed: Double = 22
+        /// How close (meters) you must be to a place on My List before its alert plays.
+        var listRadius: Double = 400
+
+        init() {}
+
+        private enum CodingKeys: String, CodingKey { case trigger, rate, voiceID, demoSpeed, listRadius }
+
+        /// Settings saved by an older version may lack newer fields; those keep their defaults.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            trigger = try c.decodeIfPresent(TriggerSettings.self, forKey: .trigger) ?? TriggerSettings()
+            rate = try c.decodeIfPresent(Float.self, forKey: .rate) ?? 0.5
+            voiceID = try c.decodeIfPresent(String.self, forKey: .voiceID)
+            demoSpeed = try c.decodeIfPresent(Double.self, forKey: .demoSpeed) ?? 22
+            listRadius = try c.decodeIfPresent(Double.self, forKey: .listRadius) ?? 400
+        }
+    }
+
+    /// A deck imported on the My List screen, kept on the phone so it works offline.
+    struct SavedDeck: Codable, Identifiable, Hashable {
+        var id: String
+        var title: String
+        var importedAt: Date
+        var places: [PlaceDeck.Place]
+        /// Ids of places switched off.
+        var off: Set<String> = []
     }
 
     let tour: Tour
@@ -36,6 +62,10 @@ final class GuideModel {
     /// An arrival picked while something else was playing. It plays next if still near.
     private(set) var upNext: Trigger?
     private(set) var history: [Heard]
+    /// Decks imported on the My List screen.
+    private(set) var decks: [SavedDeck] {
+        didSet { GuideModel.store(decks, key: Keys.decks, in: defaults) }
+    }
     var settings: Settings {
         didSet { applySettings() }
     }
@@ -55,6 +85,7 @@ final class GuideModel {
         static let history = "guide.history.v1"
         static let settings = "guide.settings.v1"
         static let onboarded = "guide.onboarded.v1"
+        static let decks = "guide.mylist.v1"
     }
 
     init(tour: Tour? = nil, defaults: UserDefaults = .standard) {
@@ -68,6 +99,7 @@ final class GuideModel {
         self.settings = settings
         self.engine = TriggerEngine(settings: settings.trigger, played: played)
         self.history = GuideModel.load([Heard].self, key: Keys.history, from: defaults) ?? []
+        self.decks = GuideModel.load([SavedDeck].self, key: Keys.decks, from: defaults) ?? []
         self.hasOnboarded = defaults.bool(forKey: Keys.onboarded)
 
         narrator.rate = settings.rate
@@ -114,7 +146,7 @@ final class GuideModel {
         if narrator.isBusy {
             // Hold on to the next arrival so it isn't lost while a story is playing.
             guard upNext == nil,
-                  let next = engine.candidates(stops: tour.stops, fix: fix).first(where: { $0.kind == .arrival })
+                  let next = engine.candidates(stops: allStops, fix: fix).first(where: { $0.kind == .arrival })
             else { return }
             engine.markPlayed(next.stop.id, at: fix.time)
             upNext = next
@@ -132,7 +164,7 @@ final class GuideModel {
             save()
         }
 
-        if let trigger = engine.next(stops: tour.stops, fix: fix) {
+        if let trigger = engine.next(stops: allStops, fix: fix) {
             speak(trigger, at: fix.time)
         }
     }
@@ -198,6 +230,62 @@ final class GuideModel {
 
     var pointsOfInterest: [Stop] {
         tour.stops.filter { $0.kind == .poi }
+    }
+
+    // MARK: - My List
+
+    /// Places from your imported decks that are switched on and have a location, as stops.
+    var listStops: [Stop] {
+        decks.flatMap { deck in
+            deck.places.filter { !deck.off.contains($0.id) }.compactMap {
+                PlaceDeck.stop(for: $0, deckID: deck.id, deckTitle: deck.title, radius: settings.listRadius)
+            }
+        }
+    }
+
+    /// The tour's stops plus your list's. This is what the GPS listens for.
+    var allStops: [Stop] { tour.stops + listStops }
+
+    /// Points of interest and your list's places, for the map and the stops list.
+    var mapStops: [Stop] { pointsOfInterest + listStops }
+
+    /// A tour stop or a place on your list.
+    func stop(id: String) -> Stop? {
+        tour.stop(id: id) ?? listStops.first { $0.id == id }
+    }
+
+    var listAlertsMuted: Bool {
+        get { settings.trigger.mutedCategories.contains(.mylist) }
+        set {
+            if newValue { settings.trigger.mutedCategories.insert(.mylist) } else { settings.trigger.mutedCategories.remove(.mylist) }
+        }
+    }
+
+    /// Adds a deck read from a file. Places without coordinates are looked up from their
+    /// address (or name) first, which needs a connection; ones that can't be found are kept
+    /// but stay off the map. Returns how many places have no location.
+    @discardableResult
+    func addDeck(_ deck: PlaceDeck, locate: (PlaceDeck.Place) async -> GeoPoint? = { _ in nil }) async -> Int {
+        var places = deck.places
+        for i in places.indices where places[i].location == nil {
+            places[i].location = await locate(places[i])
+        }
+        let saved = SavedDeck(id: UUID().uuidString, title: deck.title, importedAt: Date(), places: places)
+        decks.insert(saved, at: 0)
+        return places.filter { $0.location == nil }.count
+    }
+
+    func deleteDeck(_ id: String) {
+        decks.removeAll { $0.id == id }
+    }
+
+    func isOn(_ place: PlaceDeck.Place, in deckID: String) -> Bool {
+        decks.first { $0.id == deckID }.map { !$0.off.contains(place.id) } ?? false
+    }
+
+    func setPlace(_ placeID: String, in deckID: String, on: Bool) {
+        guard let i = decks.firstIndex(where: { $0.id == deckID }) else { return }
+        if on { decks[i].off.remove(placeID) } else { decks[i].off.insert(placeID) }
     }
 
     func distance(to stop: Stop) -> Double? {
@@ -276,6 +364,17 @@ final class GuideModel {
 
     // MARK: - Screenshots
 
+    /// A sample deck for the "mylist" screenshot.
+    func stageSampleDeck() {
+        decks = [SavedDeck(id: "sample", title: "Weekend ideas", importedAt: Date(), places: [
+            PlaceDeck.Place(id: "holland", name: "Holland Park", note: "Try the splash pad",
+                            location: GeoPoint(lat: 39.9581, lon: -86.0156)),
+            PlaceDeck.Place(id: "district", name: "Fishers District", note: "Ice cream after dinner",
+                            location: GeoPoint(lat: 39.9580, lon: -85.9670)),
+            PlaceDeck.Place(id: "unknown", name: "Grandma's favorite diner", note: "Couldn't find this one"),
+        ])]
+    }
+
     /// Puts the model in a picture-ready state without playing sound or using the GPS.
     func stageForScreenshots(at fix: Fix, heard: [String], nowPlaying stopID: String?) {
         lastFix = fix
@@ -285,7 +384,7 @@ final class GuideModel {
             history.append(Heard(stopID: id, date: fix.time.addingTimeInterval(Double(-600 * (i + 1)))))
             engine.markPlayed(id, at: fix.time)
         }
-        if let stopID, let stop = tour.stop(id: stopID) {
+        if let stopID, let stop = self.stop(id: stopID) {
             let bearing = Geo.bearing(from: fix.point, to: stop.location)
             let side = fix.course.map { RelativeSide(course: $0, bearingToTarget: bearing) }
             narrator.showForScreenshot(Narrator.Narration(
