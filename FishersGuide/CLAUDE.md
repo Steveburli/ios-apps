@@ -62,7 +62,7 @@ The format, which Mutual's share should write:
              "lat": 39.9581, "lon": -86.0156, "address": "11830 Lantern Rd, Fishers, IN"}]}
 ```
 
-Only `places[].name` is required. Reading is forgiving (`title`/`name`, `note`/`notes`/`description`, `lat`/`latitude`, `lon`/`lng`/`longitude`, a nested `location`, `cards` or `items` instead of `places`, or a bare array). `PlaceDeckTests` covers it. Mutual can't share a deck like this yet (only results as CSV).
+Only `places[].name` is required. Reading is forgiving (`title`/`name`, `note`/`notes`/`description`, `lat`/`latitude`, `lon`/`lng`/`longitude`, a nested `location`, `cards` or `items` instead of `places`, or a bare array). `PlaceDeckTests` covers it. Mutual writes it with Share deck on a deck's Results screen.
 
 ## Rules
 
