@@ -18,6 +18,27 @@ final class PlaceDeckTests: XCTestCase {
         XCTAssertNil(deck.places[1].location, "a place without coordinates is kept so the app can look it up")
     }
 
+    /// What Mutual's Share deck writes (MutualKit's DeckFileTests).
+    func testReadsAFileSharedByMutual() throws {
+        let json = """
+        {
+          "format" : "mutual-deck",
+          "places" : [
+            { "address" : "1 Park Rd", "id" : "a1", "lat" : 39.9581, "lon" : -86.0156, "name" : "Holland Park", "note" : "Try the splash pad" },
+            { "id" : "a2", "name" : "Mystery Spot", "note" : "Fishers · free" }
+          ],
+          "title" : "Weekend ideas",
+          "version" : 1
+        }
+        """
+        let deck = try PlaceDeck.read(Data(json.utf8))
+        XCTAssertEqual(deck.title, "Weekend ideas")
+        XCTAssertEqual(deck.places.map(\.name), ["Holland Park", "Mystery Spot"])
+        XCTAssertEqual(deck.places[0].location, GeoPoint(lat: 39.9581, lon: -86.0156))
+        XCTAssertEqual(deck.places[0].note, "Try the splash pad")
+        XCTAssertNil(deck.places[1].location)
+    }
+
     func testForgivingFieldNames() throws {
         let json = """
         {"name":"Date night","cards":[

@@ -107,3 +107,7 @@ The one-time iCloud setup above is done. The container exists, the App ID has iC
 ## Skipping cards others rejected (2026-12-17)
 
 The swipe screen shows a filter button next to "N left" once someone else has rejected a card still in your stack. Its two choices: only skip super rejects (always on, as before) or skip every reject (`@AppStorage("skipOthersRejects")`, one setting for the phone). `DeckState.rejectedByOthers` and `skippingRejects()` in MutualKit; skipped cards stay in the deck and in Results.
+
+## Share deck (2026-12-23)
+
+Results has **Share deck** once two people have matches. It writes the Super matches and Matches as a `mutual-deck` JSON file (`MutualKit/DeckFile`, read by Fishers Guide's `PlaceDeck`; change both together). `Support/DeckShare` looks up places without a location in Apple Maps when sharing, except for movie, recipe, household and purchase decks.

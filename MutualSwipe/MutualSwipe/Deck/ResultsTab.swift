@@ -62,6 +62,7 @@ struct ResultsTab: View {
                 }
 
                 shareResults
+                shareDeck
 
                 history
             }
@@ -166,6 +167,27 @@ struct ResultsTab: View {
             .foregroundStyle(Theme.ink)
             .padding(.top, 18)
             .accessibilityHint("Shares each card and its result as a list you can paste into another app.")
+        }
+    }
+
+    /// Sends the cards everyone said yes to as a deck file, for Fishers
+    /// Guide's Import My List.
+    @ViewBuilder
+    private var shareDeck: some View {
+        let matches = CalendarPlan.matches(in: state)
+        if !matches.isEmpty {
+            let file = DeckFile(title: deck.title, cards: matches)
+            ShareLink(item: DeckShare(file: file, looksUpPlaces: DeckFile.isAboutPlaces(deck.kind)),
+                      preview: SharePreview(file.fileName)) {
+                Label("Share deck", systemImage: "map")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.line))
+            }
+            .foregroundStyle(Theme.ink)
+            .accessibilityHint("Shares your matches as a file Fishers Guide can import.")
         }
     }
 
