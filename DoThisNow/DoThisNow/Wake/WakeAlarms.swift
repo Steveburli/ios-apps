@@ -165,7 +165,8 @@ enum AlarmKitAlarms {
     /// Cancels every alarm this app set (except a running test) and sets `fires`.
     static func replace(_ fires: [AlarmFire], scan: Bool) async -> Bool {
         let manager = AlarmManager.shared
-        for alarm in (try? manager.alarms) ?? [] where alarm.id != testID {
+        let timerAlarms = TimerAlertCenter.alarmIDs
+        for alarm in (try? manager.alarms) ?? [] where alarm.id != testID && !timerAlarms.contains(alarm.id) {
             try? manager.cancel(id: alarm.id)
         }
         var ok = true

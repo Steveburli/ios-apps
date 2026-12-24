@@ -204,6 +204,20 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Timer alerts", isOn: $draft.timerAlerts)
+                    Picker("Heads-up chime", selection: $draft.headsUpChime) {
+                        Text("Quiet").tag("quiet")
+                        Text("Gentle").tag("gentle")
+                        Text("Bright").tag("bright")
+                    }
+                    Button("Hear the chime") { Sounds.playBundled(TimerAlertCenter.chimeFile(draft.headsUpChime)) }
+                } header: {
+                    Text("Timers and heads-ups")
+                } footer: {
+                    Text("Timer alerts chime gently at 80% of the time, louder at 90% and 95%, and ring until you stop them at the end. A Track timer only alerts once you’ve timed it before. Add a heads-up from a task or an event.")
+                }
+
+                Section {
                     Toggle("Sounds", isOn: $draft.sound)
                 } footer: {
                     Text("A chime when your timer runs out, and Sleep grumbling when you push bedtime. Sounds follow the silent switch.")

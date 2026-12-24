@@ -43,7 +43,8 @@ struct TimerLiveActivity: Widget {
                         .buttonStyle(.borderedProminent)
                         .tint(WidgetTheme.accent)
                     } else {
-                        Text(state.pausedRemaining != nil ? "Paused" : "Now · open Do This Now to finish")
+                        Text(state.pausedRemaining != nil ? "Paused"
+                             : kind == .headsUp ? "Heads-up · time until you must start" : "Now · open Do This Now to finish")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -122,6 +123,7 @@ private struct LockScreenTimer: View {
         switch kind {
         case .track: return "TIMING"
         case .session: return state.pausedRemaining != nil ? "PAUSED" : "TIME LEFT"
+        case .headsUp: return "HEADS-UP · START IN"
         }
     }
 }

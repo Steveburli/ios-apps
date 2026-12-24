@@ -13,6 +13,8 @@ struct TaskFormView: View {
     @State private var confirmingDelete = false
     @FocusState private var titleFocused: Bool
 
+    @State private var headsUp = HeadsUpDraft()
+
     init(task: TaskItem?) {
         original = task
         let start = task ?? TaskItem(title: "", created: Date())
@@ -129,6 +131,8 @@ struct TaskFormView: View {
                     Toggle("I can do it in the same room as the TV", isOn: $draft.tv)
                 }
 
+                HeadsUpSection(draft: $headsUp, pickTime: true)
+
                 Section("Notes") {
                     TextField("Optional", text: $draft.notes, axis: .vertical)
                         .lineLimit(3...8)
@@ -149,6 +153,11 @@ struct TaskFormView: View {
                 }
             }
             .tint(Theme.accent)
+            .onAppear {
+                if let id = original?.id, let saved = model.state.headsUp(for: .task, id) {
+                    headsUp = HeadsUpDraft(saved, calendar: model.calendar)
+                }
+            }
             .navigationTitle(original == nil ? "New task" : "Edit task")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -202,5 +211,6 @@ struct TaskFormView: View {
         task.deadline = hasDeadline ? CalendarDay(deadline, calendar: model.calendar) : nil
         task.isExample = false
         model.save(task)
+        model.saveHeadsUp(headsUp, ref: .task, refID: task.id, title: task.title)
     }
 }
