@@ -130,6 +130,30 @@ If you ever add texting or web-page replies, Alexa, sign-in, analytics or crash 
 https://steveburlison.com/do-this-now/privacy/
 ```
 
+**The page needs this new text before you submit.** The live page still describes Google Tasks, which was removed on October 30, 2026, and says nothing leaves the phone. The page's file is in the hub site's folder (`apps/do-this-now/privacy/index.html`), not in this repo. Replace everything between the date and "Questions":
+
+```text
+Do This Now has no accounts, ads, analytics or tracking, and there is no Do This Now server. Your tasks, timings and settings are saved on your device, and none of it goes to the person who made this app. If you back up your device, that backup includes the app's data. Deleting the app erases what's saved on the device, but not your reminders or trips in iCloud.
+
+Trips
+If you plan a trip, it syncs through your own iCloud. People you invite can see it and, if you let them, change it, along with the name you type when you rank your picks. The person who made this app can't see your trips.
+
+Apple Maps
+When you search for a place, or the app works out travel times between a trip's stops, the search or the stops' locations go to Apple Maps.
+
+Where you are
+If you allow location, the app uses it to see what still fits on a trip, to work out sunrise and sunset, to save a place you choose, and to start and stop timers when you arrive at or leave places you choose, even when the app is closed. Where you are stays on your device.
+
+Reminders and Calendar
+If you connect Reminders, the app reads your unfinished reminders and marks them done when you finish them. Those changes sync through whichever account your reminders use. If you lock your work meetings, the app reads the calendars you pick and never changes them.
+
+Apple Health
+If you allow it, the app reads your Apple Watch's Time in Daylight for the sunlight card. It only reads, and it stays on your device.
+
+Camera
+The camera is used only to scan the barcode or QR code that turns off your wake-up alarm. The app keeps the code's text so it can recognize it later. It doesn't take or save photos or video.
+```
+
 ## 10. Support URL
 
 *Where: 1.0 Prepare for Submission → Support URL*
