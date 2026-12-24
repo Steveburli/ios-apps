@@ -30,46 +30,47 @@ Supersets for 28 muscle groups
 *Where: 1.0 Prepare for Submission → Promotional Text. You can change this any time without sending a new version for review.*
 
 ```text
-Pick an upper-body, lower-body and core group, set your time, and go. OMM times your rests, remembers your weights and crosses off groups until all 28 are done.
+OMM picks what to train next and fits it to the time you have. Three supersets, a rest timer that does the math, and 28 muscle groups to cross off.
 ```
 
-**160 / 170 characters**
+**147 / 170 characters**
 
 ## 4. Description
 
 *Where: 1.0 Prepare for Submission → Description*
 
 ```text
-OMM (Old Man Maintenance) is a long-term workout program built on supersets. It works through 28 muscle groups across your upper body, lower body and core, and crosses each one off as you train it, until the whole grid is done.
+OMM picks what to train next and fits it to the time you have.
+
+It's a strength program for anyone who wants to keep every muscle group in shape without planning workouts. OMM stands for Old Man Maintenance, but you don't have to be old, or a man.
 
 HOW A WORKOUT WORKS
-Pick up to three groups on the home grid: one upper-body, one lower-body and one core. Choose how long you have, from 9 to 90 minutes. OMM runs your groups as a superset, three rounds of upper, lower and core, and sets the rest between sets so the workout fits your time.
+Open the app and the next workout is already picked: one upper-body, one lower-body and one core group, starting with what you trained least recently. Change any of them with a tap. Set how long you have, from 9 to 90 minutes, and start.
 
-Each group comes with ten exercises: five you can do with no equipment and five for the gym. Do whichever one suits you that day.
+Do the three exercises back to back, then rest. That's one superset. Three of them and you're done. OMM sets the rests so the workout fits your time.
 
-After each set, tap Start Timer. A big countdown shows your rest, and a chime and a buzz tell you when it's over. If your phone is locked, a notification tells you instead. The screen stays on while you work out.
+Each group has ten exercises: five with no equipment and five for the gym. Tap the one you're doing and log the weight and reps right there.
 
-KEEP TRACK
-When the workout ends, write down the weight you used for each exercise. Next time, each exercise shows your last weight, and the form is already filled in.
+KNOW WHAT TO LIFT
+Before each lift you see your last weight and reps, with a simple suggestion: go up 5 pounds, stay, or go down. The reason is right under it.
 
-Upper-body groups are crossed off after one workout, lower-body groups after two, and core groups after four. The home screen shows when you started and how many days are left at your current pace. Finish all 28 and OMM tells you how many days it took.
+CROSS OFF ALL 28
+Upper-body groups cross off after one workout, lower-body groups after two, and core groups after four. The home screen shows about how many days are left at your pace.
 
-FEATURES
-• 28 muscle groups in 7 body areas: core, thighs, calves, chest, back, shoulders and arms
-• 280 exercises, half of them with no equipment
-• Workouts from 9 to 90 minutes
-• Rest timer with a chime, a buzz and a lock-screen notification
-• Remembers the weight you used for every exercise, in pounds
-• Start date and estimated finish on the home screen
-• Reset the program any time to start over
+ALSO INSIDE
+• Cardio tab: weekly goals, a steady timer, spoken interval timers and a triathlon planner
+• Stretch tab: a routine made for what you just trained, or build your own
+• Lock-screen alerts when your rest is over
+• Pick up a workout where you left off if the app closes
+• Optional extras in Settings: one-tap logging for a circuit you do often, and reminders that spread a workout across your workday
 
 YOUR DATA STAYS ON YOUR PHONE
-There's no account to create and there are no ads. Your progress and weights are saved only on your iPhone, and nothing is sent anywhere.
+No account and no ads. Your progress and weights are saved only on your iPhone, and nothing is sent anywhere.
 
-Check with your doctor before starting a new exercise program.
+Weights are in pounds. Check with your doctor before starting a new exercise program.
 ```
 
-**1,924 / 4,000 characters**
+**1,786 / 4,000 characters**
 
 ## 5. Keywords
 
@@ -111,7 +112,7 @@ workout,exercise,strength,gym,fitness,training,timer,weights,dumbbell,abs,routin
 
 **Answer:** "No, we do not collect data from this app." Click **Save**, then **Publish** if the button appears.
 
-**Why:** Apple says data is "collected" only when it leaves the phone in a way that lets you or a partner access it, and that "data that is processed only on device is not 'collected'." OMM keeps everything (progress, weights, start date and the workout length) in the app's own storage on the iPhone. It has no account, no analytics, no ads and no other company's code, and it never connects to the internet. The rest-timer notification is scheduled on the phone itself. The app's privacy manifest already declares that no data is collected, so the two agree.
+**Why:** Apple says data is "collected" only when it leaves the phone in a way that lets you or a partner access it, and that "data that is processed only on device is not 'collected'." OMM keeps everything (progress, weights, reps, cardio log, routines and settings) in the app's own storage on the iPhone. It has no account, no analytics, no ads and no other company's code, and it never connects to the internet. The rest-timer notification is scheduled on the phone itself. The app's privacy manifest already declares that no data is collected, so the two agree.
 
 If you ever add sign-in, syncing, analytics or crash reporting from another company, this answer has to change.
 
@@ -140,39 +141,53 @@ One shared help page for all the apps, with a section for each app and a way to 
 ```text
 Thanks for testing OMM! The best test is one full, short workout. It takes about 10 minutes.
 
-1. On the home screen, tap one box in an upper-body row (Chest, Back, Shoulders or Arms), one in a lower-body row (Thighs or Calves) and one in Core.
-2. Slide Workout Duration all the way down to 9 min. Rest is then 30 seconds, so you don't wait long.
-3. Tap Start Workout, and allow notifications when asked.
-4. After the first set, tap Start Timer. Watch the countdown, and check that a chime and a buzz come when it reaches zero.
-5. During the next rest, lock your phone and wait. A notification should arrive when rest is over.
-6. During another rest, tap Next Workout while the timer is still running. It should move straight to the next set.
-7. After the last set, the weight form opens. Type in a few weights and tap Save & Continue.
-8. Back on the home screen, check the Started date and the Estimated completion. Your upper-body group should now be crossed out.
-9. Start a second workout using the same core group. Its exercises should show "Last: ... lbs", and the weight form should already have your earlier numbers.
-10. Also try Back to Home in the middle of a workout. It should ask before ending.
-11. Last, tap Reset Program and confirm. Everything should clear.
+1. On the home screen, slide Workout Duration all the way down to 9 min, then tap Start Workout. Allow notifications if asked.
+2. Tap the exercise you're doing and enter a weight and reps.
+3. Tap Next Set. It should go straight to the next exercise with no rest.
+4. After the third exercise, tap Start Rest. The rest should be 2:15.
+5. Lock your phone and wait. A notification should arrive when the rest is over.
+6. Now close OMM completely (swipe it away) and open it again. The home screen should offer Resume Workout, and it should go back to the same set with your numbers still there.
+7. Start the next rest and tap Skip Rest. The same set should stay on screen.
+8. After the last set, tap Finish. The weight form should show what you did, already filled in. Tap Save & Continue.
+9. Tap the gear. Reset Program is now at the bottom of Settings.
 
 Please let me know about:
 - anything that crashes or freezes
-- a timer that's wrong after you switch apps or lock the phone
-- a notification that doesn't arrive, or arrives at the wrong time
-- text that's cut off or hard to read
-- anything that's confusing
+- a rest that starts between exercises instead of after all three
+- a workout that doesn't come back after closing the app
+- a timer or notification at the wrong time
+- anything that's cut off, hard to read or confusing
 ```
 
-**1,529 / 4,000 characters**
+**1,226 / 4,000 characters**
 
 ## 12. Screenshots (6.9-inch, 1320 × 2868)
 
 *Where: 1.0 Prepare for Submission → Previews and Screenshots → iPhone 6.9" Display. Drag them in this order. Apple resizes them for smaller iPhones.*
 
-The cloud build saves them in the `report-OMM` artifact under `screens/` (open the latest **Build** run on GitHub's Actions tab and scroll down to **Artifacts**). They're kept for 14 days, and **Run workflow** on the Build workflow makes a fresh set. I couldn't download them from here, so this order comes from `OMM/OMM/Support/Screenshots.swift` and `scripts/ci-screenshots.sh`.
+They're on Steve's PC in `Projects\iOS Apps\Screenshots\OMM`, taken by the cloud build.
 
-| Order | File | What it shows | Caption idea |
-|---|---|---|---|
-| 1 | `01-home.png` | The home grid, 12 days in, with some groups crossed out | Work all 28 muscle groups |
-| 2 | `02-workout.png` | A set in progress, with the exercise lists and the rest timer running | No gym? Every group has five exercises without equipment |
-| 3 | `03-weights.png` | The weight form after a workout, with saved weights filled in | Your last weights, filled in for you |
-| 4 | `04-complete.png` | "Program Complete!" | Cross off all 28 and see how long it took |
+| Order | File | What it shows |
+|---|---|---|
+| 1 | `01-home.png` | The next workout already picked, and the grid with some groups crossed out |
+| 2 | `02-workout.png` | A set with the exercise lists, and a normal rest running |
+| 3 | `03-weights.png` | The weight form, filled in with what you did |
+| 4 | `04-cardio.png` | The Cardio tab with this week's goals |
+| 5 | `05-stretch.png` | The Stretch tab with a routine for today |
+| 6 | `06-howto.png` | A how-to drawing with form tips |
 
-App Store Connect has no caption box. A caption only shows if it's added onto the picture itself. The plain screenshots are fine to upload as they are, and the captions are there in case you make framed versions later.
+## 13. App Review notes
+
+*Where: 1.0 Prepare for Submission → App Review Information → Notes. Turn off "Sign-in required". Add your own name, phone and email in the contact boxes.*
+
+```text
+No account or login is needed. All data stays on the device.
+
+Background audio: OMM uses the audio background mode for its interval timer (Cardio tab > Start > Intervals). While an interval timer runs, a voice announces each part, the halfway point and a countdown, so people can follow it with the phone locked. The audio session starts with the timer and ends when the timer ends.
+
+To hear it: open the Cardio tab, tap Start, choose Intervals, pick Norwegian 4x4, tap Start Intervals and lock the phone.
+
+Notifications are local only: when a rest is over, and optional workday reminders that are off by default.
+```
+
+**613 / 4,000 characters**
