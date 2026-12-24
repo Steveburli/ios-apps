@@ -82,8 +82,8 @@ struct RootView: View {
         if model.isTouring {
             HStack(spacing: 6) {
                 Circle().fill(model.source == .demo ? Color.orange : Color.green).frame(width: 8, height: 8)
-                Text(model.source == .demo ? "Demo drive" : "Listening for stops")
-                    + Text(model.lastFix.flatMap { Areas.name(at: $0.point) }.map { " · \($0)" } ?? "")
+                (Text(model.source == .demo ? "Demo drive" : "Listening for stops")
+                    + Text(model.lastFix.flatMap { Areas.name(at: $0.point) }.map { " · \($0)" } ?? ""))
                     .font(.subheadline.weight(.semibold))
             }
             .padding(.horizontal, 12)
