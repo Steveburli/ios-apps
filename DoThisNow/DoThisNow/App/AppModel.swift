@@ -51,6 +51,8 @@ final class AppModel {
         case editSomeday(String)
         case somedayCategories
         case somedayCheckIn
+        /// The places and things to do list.
+        case outings
         /// One text box: save a raw task in a few seconds.
         case quickCapture
         /// Going through "Needs details" one at a time.
@@ -91,6 +93,7 @@ final class AppModel {
             case .editSomeday(let id): return "someday-" + id
             case .somedayCategories: return "someday-categories"
             case .somedayCheckIn: return "someday-check-in"
+            case .outings: return "outings"
             case .quickCapture: return "quick-capture"
             case .finishRaw: return "finish-raw"
             case .importNote(let id): return "import-note-" + (id ?? "new")
@@ -268,6 +271,19 @@ final class AppModel {
         case "somedayadd":
             tab = .now
             sheet = .newSomeday(nil)
+        case "outings":
+            tab = .now
+            loadOutingExample()
+            sheet = .outings
+        case "headsup":
+            tab = .now
+            loadOutingExample()
+            state.context.company = .boys
+            let minute = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
+            if let task = state.activeTasks.first {
+                state.setHeadsUp(HeadsUp(ref: .task, refID: task.id, title: task.title, day: today,
+                                         start: min(1439, minute + 14)), for: .task, task.id)
+            }
         case "somedaycheckin":
             tab = .tasks
             sheet = .somedayCheckIn
@@ -416,6 +432,8 @@ final class AppModel {
             now = date
             if dayShown < today { dayShown = today }
             dropHiddenPicks()
+            // Starts or ends a heads-up countdown on the Lock Screen.
+            syncTimers()
         }
         if var session = state.active, !session.chimed, session.pausedAt == nil, session.isOver(at: date) {
             session.chimed = true
@@ -454,7 +472,7 @@ final class AppModel {
     }
 
     func refreshPicks() {
-        picks = engine.recommendWithSomeday(state.context, available: available, skip: skip)
+        picks = engine.recommendWithExtras(state.context, available: available, skip: skip)
         pickIndex = 0
         panel = nil
     }
@@ -484,6 +502,10 @@ final class AppModel {
             startSomedayPick(pick)
             return
         }
+        if outingID(of: pick) != nil {
+            startOutingPick(pick)
+            return
+        }
         startSession(tasks: pick.tasks, title: pick.title, minutes: pick.minutes)
     }
 
@@ -494,6 +516,7 @@ final class AppModel {
         panel = nil
         sheet = nil
         Notifier.requestPermission()
+        if state.settings.timerAlerts { TimerAlertCenter.authorize() }
         commit()
     }
 
@@ -501,6 +524,10 @@ final class AppModel {
         guard let pick = currentPick else { return }
         if let id = somedayID(of: pick) {
             markSomedayDone(pick, id: id)
+            return
+        }
+        if let id = outingID(of: pick) {
+            markOutingDone(pick, id: id)
             return
         }
         state.markAlreadyDone(pick, when: when, now: Date())
@@ -514,6 +541,10 @@ final class AppModel {
         let date = choice.date(from: Date(), wake: state.settings.wake, calendar: calendar)
         if let id = somedayID(of: pick) {
             snoozeSomeday(id, until: date)
+            return
+        }
+        if let id = outingID(of: pick) {
+            snoozeOuting(id, until: date)
             return
         }
         state.snooze(pick.tasks.map(\.id), until: date)
@@ -571,6 +602,7 @@ final class AppModel {
     func endSession(finished: Bool) {
         earnBreakForSession(at: Date())
         logSomedaySession(finished: finished, at: Date())
+        logOutingSession(finished: finished, at: Date())
         let message = state.endSession(finished: finished, at: Date())
         nowStep = .ask
         commit()

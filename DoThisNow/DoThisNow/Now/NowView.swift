@@ -7,13 +7,14 @@ struct NowView: View {
 
     private var screenKey: String {
         if model.state.active != nil { return "doing" }
-        if model.state.activeTasks.isEmpty && model.state.someday.openItems.isEmpty { return "empty" }
+        if model.state.activeTasks.isEmpty && model.state.someday.openItems.isEmpty && model.state.outings.isEmpty { return "empty" }
         return model.nowStep == .pick ? "pick" : "ask"
     }
 
     var body: some View {
         ScrollView {
-            Group {
+            VStack(alignment: .leading, spacing: 18) {
+                HeadsUpCards()
                 switch screenKey {
                 case "doing": DoingView()
                 case "empty": EmptyNowView()
@@ -204,6 +205,8 @@ struct AskView: View {
             if !model.visible.someday.openItems.isEmpty {
                 SomedayIncludeQuestion()
             }
+
+            OutingQuestions()
 
             MoodSection(context: context)
 

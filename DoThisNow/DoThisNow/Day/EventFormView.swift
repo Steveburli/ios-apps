@@ -16,6 +16,7 @@ struct EventFormView: View {
     @State private var error: String?
     @State private var confirmingDelete = false
     @FocusState private var titleFocused: Bool
+    @State private var headsUp = HeadsUpDraft()
 
     init(event: PlannerEvent?, day: CalendarDay) {
         original = event
@@ -50,6 +51,7 @@ struct EventFormView: View {
                 } footer: {
                     Text("You can also drag it on the Day view.")
                 }
+                HeadsUpSection(draft: $headsUp, pickTime: false)
                 Section {
                     Toggle("If it overlaps work, I’ll take time off for it", isOn: $overWork)
                 }
@@ -88,6 +90,9 @@ struct EventFormView: View {
                 if arrive == old || arrive < new { arrive = new }
             }
             .onAppear {
+                if let id = original?.id, let saved = model.state.headsUp(for: .event, id) {
+                    headsUp = HeadsUpDraft(saved, calendar: model.calendar)
+                }
                 if original == nil { titleFocused = true }
             }
         }
@@ -118,5 +123,6 @@ struct EventFormView: View {
         event.overWork = overWork
         event.isExample = false
         model.save(event)
+        model.saveHeadsUp(headsUp, ref: .event, refID: event.id, title: event.title)
     }
 }

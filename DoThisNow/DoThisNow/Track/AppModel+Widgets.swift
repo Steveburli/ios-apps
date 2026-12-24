@@ -42,9 +42,15 @@ extension AppModel {
                 pausedRemaining: session.pausedAt == nil ? nil
                     : max(0, TimeInterval(session.planned * 60) - session.elapsed(at: Date())))
         }
+        let moment = Date()
+        let headsUp = state.headsUpWindows(calendar: calendar).first { $0.isCounting(at: moment) }.map { window in
+            TimerActivityAttributes.ContentState(title: window.title, symbol: "bell.fill", startedAt: window.warnAt,
+                                                 endsAt: window.deadline, pausedRemaining: nil)
+        }
         Task {
             await LiveTimers.showTrack(running)
             await LiveTimers.show(.session, session)
+            await LiveTimers.show(.headsUp, headsUp)
         }
     }
 

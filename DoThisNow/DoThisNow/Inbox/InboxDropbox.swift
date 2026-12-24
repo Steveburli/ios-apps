@@ -1,4 +1,5 @@
 import AppIntents
+import DoThisNowKit
 import Foundation
 
 /// Where Shortcuts, Siri and the Share button leave tasks for the Inbox.
@@ -144,8 +145,64 @@ struct ImportNoteIntent: AppIntent {
     }
 }
 
+enum CompanyChoice: String, AppEnum {
+    case me, boys, family
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Who’s with you"
+    static var caseDisplayRepresentations: [CompanyChoice: DisplayRepresentation] = [
+        .me: "Just me", .boys: "Solo with the boys", .family: "Whole family",
+    ]
+}
+
+enum WeatherChoice: String, AppEnum {
+    case clear, raining
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Weather"
+    static var caseDisplayRepresentations: [WeatherChoice: DisplayRepresentation] = [
+        .clear: "Clear", .raining: "Raining",
+    ]
+}
+
+/// "What should I do now in Do This Now?": asks a few things out loud and
+/// gives one answer. It changes nothing in the app.
+struct WhatNowIntent: AppIntent {
+    static var title: LocalizedStringResource = "What should I do now?"
+    static var description = IntentDescription("Picks one thing from your tasks, outings and Someday ideas for the time you have.")
+
+    @Parameter(title: "Minutes free", requestValueDialog: "How many minutes do you have?")
+    var minutes: Int
+
+    @Parameter(title: "Who’s with you", requestValueDialog: "Who’s with you?")
+    var who: CompanyChoice
+
+    @Parameter(title: "Weather", requestValueDialog: "Is it clear or raining?")
+    var weather: WeatherChoice
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let model = AppModel.shared
+        model.refreshNow()
+        var context = model.state.context
+        context.timeMinutes = max(10, minutes)
+        context.company = Company(rawValue: who.rawValue)
+        context.raining = weather == .raining
+        let picks = model.engine.recommendWithExtras(context, available: max(10, minutes))
+        guard let pick = picks.first else {
+            return .result(dialog: "Nothing on your list fits that. Try more time.")
+        }
+        let why = pick.reasons.first ?? ""
+        return .result(dialog: "Do this: \(pick.title), about \(TimeText.duration(pick.minutes)). \(why)")
+    }
+}
+
 struct DoThisNowShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: WhatNowIntent(),
+                    phrases: ["What should I do now in \(.applicationName)", "Ask \(.applicationName) what to do"],
+                    shortTitle: "What now?",
+                    systemImageName: "bolt.fill")
         AppShortcut(intent: QuickCaptureIntent(),
                     phrases: ["Add to \(.applicationName)", "Quick add to \(.applicationName)"],
                     shortTitle: "Quick add",

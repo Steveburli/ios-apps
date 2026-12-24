@@ -12,6 +12,14 @@ enum Sounds {
         play(chimeData)
     }
 
+    /// One of the bundled alert sounds, to hear it in Settings.
+    static func playBundled(_ file: String) {
+        let name = file.replacingOccurrences(of: ".wav", with: "")
+        guard let url = Bundle.main.url(forResource: name, withExtension: "wav"),
+              let data = try? Data(contentsOf: url) else { return }
+        play(data)
+    }
+
     /// Longer and lower the further bedtime moved.
     static func groan(push: Double) {
         play(WAV.make(samples: makeGroan(severity: min(2, max(0.3, push / 60))), rate: Int(rate)))

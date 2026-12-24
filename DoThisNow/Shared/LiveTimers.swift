@@ -5,7 +5,7 @@ import ActivityKit
 /// counting up, or the Now tab's session counting down.
 struct TimerActivityAttributes: ActivityAttributes {
     enum Kind: String, Codable, Hashable {
-        case track, session
+        case track, session, headsUp
     }
 
     struct ContentState: Codable, Hashable {

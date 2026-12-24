@@ -126,6 +126,7 @@ enum PlaceNotices {
         let center = UNUserNotificationCenter.current()
         center.getNotificationCategories { existing in
             var categories = existing.filter { $0.identifier != firedCategory && $0.identifier != checkCategory }
+            categories.insert(TimerAlertCenter.category)
             categories.insert(UNNotificationCategory(identifier: firedCategory, actions: [undo], intentIdentifiers: []))
             categories.insert(UNNotificationCategory(identifier: checkCategory, actions: [stop, keep], intentIdentifiers: []))
             center.setNotificationCategories(categories)
@@ -173,8 +174,11 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         // The app shows its own toast for place rules while open; everything
-        // else keeps the old behavior of not showing over the open app.
-        completionHandler([])
+        // else keeps the old behavior of not showing over the open app, except
+        // heads-ups and timer alerts, which are the point of the moment.
+        let kind = notification.request.content.categoryIdentifier
+        let shows = kind == TimerAlertCenter.timerCategory || kind == TimerAlertCenter.headsUpCategory
+        completionHandler(shows ? [.banner, .sound] : [])
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
@@ -184,10 +188,13 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
         let isPlace = response.notification.request.content.categoryIdentifier.hasPrefix("place-")
         let isGap = response.notification.request.content.categoryIdentifier == GapNotices.category
         let category = response.notification.request.content.categoryIdentifier
+        let timerKind = response.notification.request.content.userInfo["timer"] as? String
         let noticeGap = isGap ? GapNotices.gap(from: response.notification.request.content.userInfo) : nil
         Task { @MainActor in
             let model = AppModel.shared
             switch action {
+            case TimerAlertCenter.endAction:
+                model.endAlertedTimer(timerKind)
             case PlaceNotices.undoAction:
                 if let firingID { model.undoPlaceFiring(firingID) }
             case PlaceNotices.stopAction:
@@ -202,6 +209,10 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
                     model.sheet = .planTomorrow
                 } else if category == Notifier.sunCategory {
                     model.tab = .now
+                } else if category == TimerAlertCenter.headsUpCategory {
+                    model.tab = .now
+                } else if category == TimerAlertCenter.timerCategory {
+                    model.tab = timerKind == "track" ? .track : .now
                 } else if isPlace {
                     model.tab = .track
                 }

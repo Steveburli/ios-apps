@@ -81,6 +81,7 @@ struct DayView: View {
                     header(day: day, offset: offset)
                     if offset == 0 { replanCard }
                     DayQueueRow(day: day)
+                    HeadsUpDayList(day: day)
                     StageClashBanner(day: day)
                     stats(plan)
                     fixes(plan)

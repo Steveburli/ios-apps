@@ -247,6 +247,8 @@ private struct SheetContent: View {
             GapSheet(gap: gap)
         case .newSomeday(let category):
             SomedayFormView(item: nil, categoryID: category)
+        case .outings:
+            OutingsSheet()
         case .editSomeday(let id):
             SomedayFormView(item: model.state.someday.item(id), categoryID: nil)
         case .somedayCategories:

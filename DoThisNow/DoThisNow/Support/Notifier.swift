@@ -29,7 +29,8 @@ enum Notifier {
         let center = UNUserNotificationCenter.current()
 
         center.removePendingNotificationRequests(withIdentifiers: [sessionID])
-        if let session = state.active, !session.chimed, let endsAt = session.endsAt, endsAt > now {
+        // With timer alerts on, their last stage says this instead.
+        if !state.settings.timerAlerts, let session = state.active, !session.chimed, let endsAt = session.endsAt, endsAt > now {
             let content = UNMutableNotificationContent()
             content.title = "Time’s up"
             content.body = "You planned \(TimeText.duration(session.planned)) for “\(session.title)”. Keep going, or call it here?"
@@ -115,6 +116,7 @@ enum Notifier {
         }
 
         PlaceNotices.sync(state, now: now)
+        TimerAlertCenter.sync(state, now: now, calendar: .current)
         if !Screenshots.isActive {
             GapNotices.sync(state, now: now, formats: Formats(calendar: .current), center: center)
         }

@@ -350,13 +350,17 @@ public struct PlannerSettings: Codable, Equatable, Sendable {
     public var sunHomeID: String?
     /// A "Plan tomorrow?" nudge half an hour before bedtime (app only).
     public var planTomorrowNudge = false
+    /// Staged alerts as timers run out (app only).
+    public var timerAlerts = true
+    /// The heads-up chime: "quiet", "gentle" or "bright".
+    public var headsUpChime = "gentle"
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case wake, bed, dinnerAt, dinner, work, cafeMinutes, sound, autoFill, taskHeat, workPerBreak,
              sunCheckIn, sunRemind, sunRemindAt, planTomorrowNudge,
-             sunGoal, sunMorning, sunMorningBy, sunPace, sunWatch, sunHomeID
+             sunGoal, sunMorning, sunMorningBy, sunPace, sunWatch, sunHomeID, timerAlerts, headsUpChime
     }
 
     public init(from decoder: Decoder) throws {
@@ -381,6 +385,8 @@ public struct PlannerSettings: Codable, Equatable, Sendable {
         sunPace = try c.decodeIfPresent(Bool.self, forKey: .sunPace) ?? sunPace
         sunWatch = try c.decodeIfPresent(Bool.self, forKey: .sunWatch) ?? sunWatch
         sunHomeID = try c.decodeIfPresent(String.self, forKey: .sunHomeID)
+        timerAlerts = try c.decodeIfPresent(Bool.self, forKey: .timerAlerts) ?? timerAlerts
+        headsUpChime = try c.decodeIfPresent(String.self, forKey: .headsUpChime) ?? headsUpChime
     }
 }
 
@@ -393,10 +399,14 @@ public struct NowContext: Codable, Equatable, Sendable {
     public var tv = false
     public var posture: Posture = .any
     public var outside: OutsidePreference = .any
+    /// Who's with you, for outings; nil means don't suggest any.
+    public var company: Company?
+    /// The weather, as you answered it, for outings.
+    public var raining = false
 
     public init() {}
 
-    private enum CodingKeys: String, CodingKey { case timeMinutes, place, multitasking, tv, posture, outside }
+    private enum CodingKeys: String, CodingKey { case timeMinutes, place, multitasking, tv, posture, outside, company, raining }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -406,6 +416,8 @@ public struct NowContext: Codable, Equatable, Sendable {
         tv = try c.decodeIfPresent(Bool.self, forKey: .tv) ?? tv
         posture = try c.decodeIfPresent(Posture.self, forKey: .posture) ?? posture
         outside = try c.decodeIfPresent(OutsidePreference.self, forKey: .outside) ?? outside
+        company = try c.decodeIfPresent(Company.self, forKey: .company)
+        raining = try c.decodeIfPresent(Bool.self, forKey: .raining) ?? raining
     }
 }
 
@@ -524,6 +536,10 @@ public struct PlannerState: Codable, Equatable, Sendable {
     public var stageOK: [String] = []
     /// Saved routines: steps in order that go on a day as one joined block.
     public var routines: [Routine] = []
+    /// Gentle warnings before a must-start time.
+    public var headsUps: [HeadsUp] = []
+    /// Places and things to do in certain situations.
+    public var outings: [Outing] = []
     public var updatedAt = Date(timeIntervalSince1970: 0)
 
     public init() {}
@@ -531,7 +547,7 @@ public struct PlannerState: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case tasks, events, log, days, settings, context, cafeDismissed, active, blocks, inboxItems, inbox,
              activities, timings, running, wake, suggestions, breaks, meetings, meetingSettings, placeTimers, workLife, someday,
-             sunlight, rawTasks, noteSources, stages, stageOK, routines, updatedAt
+             sunlight, rawTasks, noteSources, stages, stageOK, routines, headsUps, outings, updatedAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -564,6 +580,8 @@ public struct PlannerState: Codable, Equatable, Sendable {
         stages = try c.decodeIfPresent([Stage].self, forKey: .stages) ?? []
         stageOK = try c.decodeIfPresent([String].self, forKey: .stageOK) ?? []
         routines = try c.decodeIfPresent([Routine].self, forKey: .routines) ?? []
+        headsUps = try c.decodeIfPresent([HeadsUp].self, forKey: .headsUps) ?? []
+        outings = try c.decodeIfPresent([Outing].self, forKey: .outings) ?? []
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date(timeIntervalSince1970: 0)
     }
 
@@ -624,6 +642,7 @@ public struct PlannerState: Codable, Equatable, Sendable {
         meetings.removeAll { $0.day < eventCutoff }
         pruneSomeday(today: today, calendar: calendar)
         pruneSunlight(today: today, calendar: calendar)
+        pruneHeadsUps(today: today)
         stages.removeAll { stage in stage.day.map { $0 < eventCutoff } ?? false }
     }
 }
