@@ -136,7 +136,7 @@ https://steveburlison.com/do-this-now/privacy/
 Do This Now has no accounts, ads, analytics or tracking, and there is no Do This Now server. Your tasks, timings and settings are saved on your device, and none of it goes to the person who made this app. If you back up your device, that backup includes the app's data. Deleting the app erases what's saved on the device, but not your reminders or trips in iCloud.
 
 Trips
-If you plan a trip, it syncs through your own iCloud. People you invite can see it and, if you let them, change it, along with the name you type when you rank your picks. The person who made this app can't see your trips.
+If you plan a trip, it syncs through your own iCloud. People you invite can see it and change it, and they see the name you type when you rank your picks. The person who made this app can't see your trips.
 
 Apple Maps
 When you search for a place, or the app works out travel times between a trip's stops, the search or the stops' locations go to Apple Maps.
