@@ -9,6 +9,7 @@ struct RootView: View {
     @State private var showStops = Screenshots.screen == "stops"
     @State private var showSettings = Screenshots.screen == "settings"
     @State private var showList = Screenshots.screen == "mylist"
+    @State private var showAround = Screenshots.screen == "around"
 
     var body: some View {
         ZStack {
@@ -32,6 +33,9 @@ struct RootView: View {
         }
         .sheet(isPresented: $showList) {
             MyListView()
+        }
+        .fullScreenCover(isPresented: $showAround) {
+            AroundView()
         }
         .sheet(item: selectedStop) { stop in
             StopDetailView(stop: stop)
@@ -61,6 +65,7 @@ struct RootView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 10) {
                 HStack(spacing: 10) {
+                    CircleButton(symbol: "safari.fill", label: "Around Me") { showAround = true }
                     CircleButton(symbol: "star.fill", label: "My List") { showList = true }
                     CircleButton(symbol: "list.bullet", label: "All stops") { showStops = true }
                     CircleButton(symbol: "gearshape.fill", label: "Settings") { showSettings = true }
