@@ -60,7 +60,7 @@ If `xcodebuild` complains about the developer directory, ask the user to run `su
 ## How this repo is worked on
 
 - Code is edited on the user's Windows PC, which has no Swift compiler.
-- Every push to `main` runs `.github/workflows/build.yml` on a GitHub cloud Mac. It runs `swift test` for the package and does an unsigned Simulator build of the app. Read results with `gh run list`, then `gh run download <run id> -n report-OMM`. The report's `errors.txt` has one line per error, with repo-relative paths.
+- `.github/workflows/build.yml` checks one app on a GitHub cloud Mac when you start it: `gh workflow run build.yml --ref <branch> -f app=OMM`, plus `-f screenshots=true` after a UI change. It never starts by itself, to save cloud Mac minutes. It runs `swift test` for the package and does an unsigned Simulator build of the app. Read results with `gh run list`, then `gh run download <run id> -n report-OMM`. The report's `errors.txt` has one line per error, with repo-relative paths.
 - Each report also holds `screens/` (App Store-size Simulator screenshots: the app is launched with `-screenshots <screen>`, which opens one screen with sample data, see `OMM/Support/Screenshots.swift`), `app-log.txt`, and any crash reports. Look at the screenshots after UI changes.
 - TestFlight uploads run in the cloud too: push a tag `testflight-OMM-<n>` and `.github/workflows/testflight.yml` signs and uploads (logs in the `testflight-logs-OMM` artifact). It needs the four signing secrets, the same as the say-it-back repo. `./scripts/ship.sh OMM` on the user's Mac is only a fallback.
 

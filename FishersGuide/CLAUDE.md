@@ -74,7 +74,7 @@ Only `places[].name` is required. Reading is forgiving (`title`/`name`, `note`/`
 
 ## How this repo is worked on
 
-Same as the other apps (see the repo README): code is edited without a local compiler, and every push to `main` runs `.github/workflows/build.yml` (GuideKit tests, unsigned Simulator build, screenshots `map playing stops stop settings mylist welcome` plus a dark `map`). Read `report-FishersGuide` → `errors.txt`. TestFlight uses the `testflight-FishersGuide-<n>` tag. The App ID `com.steveburlison.fishersguide` must exist in the developer account first; the workflow creates the profile.
+Same as the other apps (see the repo README): code is edited without a local compiler, and `.github/workflows/build.yml` checks the app on a GitHub cloud Mac when you start it: `gh workflow run build.yml --ref <branch> -f app=FishersGuide`, plus `-f screenshots=true` after a UI change. It never starts by itself, to save cloud Mac minutes. (GuideKit tests, unsigned Simulator build, screenshots `map playing stops stop settings mylist welcome` plus a dark `map`). Read `report-FishersGuide` → `errors.txt`. TestFlight uses the `testflight-FishersGuide-<n>` tag. The App ID `com.steveburlison.fishersguide` must exist in the developer account first; the workflow creates the profile.
 
 ## Status (2026-11-25)
 

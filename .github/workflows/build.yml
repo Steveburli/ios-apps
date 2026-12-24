@@ -1,21 +1,36 @@
-# Checks every push: runs each app's logic tests and builds the app for the
-# iPhone Simulator. Builds are unsigned, so no Apple account or keys are
-# needed here. Signing and uploading happen in testflight.yml (or on a Mac with
-# scripts/ship.sh).
+# Checks one app: runs its logic tests and builds it for the iPhone Simulator.
+# Builds are unsigned, so no Apple account or keys are needed here. Signing and
+# uploading happen in testflight.yml (or on a Mac with scripts/ship.sh).
 #
-# Each job leaves a "report-<App>" artifact with errors.txt (one line per
+# It never starts by itself, because cloud Mac minutes cost money in a private
+# repo. Start it for the app you changed, once the change is ready to check:
+#
+#   gh workflow run build.yml --ref <branch> -f app=Littles
+#   gh workflow run build.yml --ref <branch> -f app=Littles -f screenshots=true
+#
+# Screenshots take most of the time, so ask for them only after a UI change.
+#
+# Each run leaves a "report-<App>" artifact with errors.txt (one line per
 # compiler error, with repo-relative paths) and the full logs.
 name: Build
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "**/*.md"
   workflow_dispatch:
+    inputs:
+      app:
+        description: Which app to check
+        type: choice
+        options: [OMM, DoThisNow, MutualSwipe, Littles, Thoughts, MapMyArgument, FishersGuide]
+        required: true
+      screenshots:
+        description: Take screenshots too (slower)
+        type: boolean
+        default: false
+
+run-name: Build ${{ inputs.app }}
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ inputs.app }}-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -24,27 +39,11 @@ defaults:
 
 jobs:
   build:
-    name: ${{ matrix.app }}
+    name: ${{ inputs.app }}
     runs-on: macos-26
     timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - app: OMM
-            kit: OMMKit
-          - app: DoThisNow
-            kit: DoThisNowKit
-          - app: MutualSwipe
-            kit: MutualKit
-          - app: Littles
-            kit: LittlesKit
-          - app: Thoughts
-            kit: ThoughtsKit
-          - app: MapMyArgument
-            kit: ArgumentKit
-          - app: FishersGuide
-            kit: GuideKit
+    env:
+      APP: ${{ inputs.app }}
     steps:
       - uses: actions/checkout@v7
 
@@ -57,7 +56,13 @@ jobs:
         id: tests
         continue-on-error: true
         run: |
-          cd "${{ matrix.app }}/Packages/${{ matrix.kit }}"
+          case "$APP" in
+            MutualSwipe) kit=MutualKit ;;
+            MapMyArgument) kit=ArgumentKit ;;
+            FishersGuide) kit=GuideKit ;;
+            *) kit="${APP}Kit" ;;
+          esac
+          cd "$APP/Packages/$kit"
           swift test 2>&1 | tee "$GITHUB_WORKSPACE/test.log"
 
       - name: Build the app (Simulator, unsigned)
@@ -65,28 +70,28 @@ jobs:
         continue-on-error: true
         run: |
           xcodebuild \
-            -project "${{ matrix.app }}/${{ matrix.app }}.xcodeproj" \
-            -scheme "${{ matrix.app }}" \
+            -project "$APP/$APP.xcodeproj" \
+            -scheme "$APP" \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: Screenshots
-        if: steps.build.outcome == 'success'
+        if: inputs.screenshots && steps.build.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 30
-        run: bash scripts/ci-screenshots.sh "${{ matrix.app }}" "$RUNNER_TEMP/DerivedData"
+        run: bash scripts/ci-screenshots.sh "$APP" "$RUNNER_TEMP/DerivedData"
 
       - name: Collect errors
         if: always()
-        run: bash scripts/ci-report.sh "${{ matrix.app }}" "${{ steps.tests.outcome }}" "${{ steps.build.outcome }}"
+        run: bash scripts/ci-report.sh "$APP" "${{ steps.tests.outcome }}" "${{ steps.build.outcome }}"
 
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: report-${{ matrix.app }}
+          name: report-${{ inputs.app }}
           path: report/
           retention-days: 14
 
@@ -98,6 +103,7 @@ jobs:
   # cases in MapMyArgument/Packages/ArgumentKit/Tests/ArgumentKitTests/Fixtures.
   web:
     name: MapMyArgument website
+    if: inputs.app == 'MapMyArgument'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
