@@ -59,6 +59,13 @@ public enum Rounds {
     /// How many past winners a deck keeps.
     public static let historyLimit = 50
 
+    /// Rounds stay out of sight until someone has swiped the whole deck once,
+    /// so a new deck asks for one thing: swipe. A deck that has had a round
+    /// keeps them, even after new cards are added.
+    public static func unlocked(deck: Deck, vetting: Vetting) -> Bool {
+        !vetting.vetted.isEmpty || deck.activeRound != nil || !(deck.roundHistory ?? []).isEmpty
+    }
+
     /// What a new round would start with.
     public struct Plan: Equatable, Sendable {
         public let cards: [Card]
@@ -104,7 +111,7 @@ public enum Rounds {
     }
 
     /// The round's winner so far: the card marked decided, else the spinner's
-    /// pick, else the first Super match, else the first Match.
+    /// pick, else the first card everyone loves, else the first everyone likes.
     public static func winner(of state: DeckState, decided: [String], spin: String?) -> Card? {
         if let id = decided.last(where: { id in state.cards.contains { $0.id == id } }) {
             return state.cards.first { $0.id == id }

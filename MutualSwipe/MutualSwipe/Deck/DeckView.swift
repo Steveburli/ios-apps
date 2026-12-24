@@ -201,6 +201,7 @@ private struct RoundBar: View {
     private var vetting: some View {
         let progress = store.vetting(of: deck.id)
         let names = progress.vetted.compactMap { store.players[$0]?.name }
+        let shared = store.groups[deck.groupID]?.isShared == true
         VStack(alignment: .leading, spacing: 1) {
             Text("VETTING · \(Vetting.percent(progress.group)) DONE")
                 .font(.caption2.weight(.bold))
@@ -223,9 +224,10 @@ private struct RoundBar: View {
             Button("Back to round") { session.vettingShown.remove(deck.id) }
                 .buttonStyle(.mutual())
                 .controlSize(.small)
-        } else if store.canWrite(deck.groupID) {
-            // Players only see a deck once a round is running, so this opens it to them.
-            Button(store.groups[deck.groupID]?.isShared == true ? "Open to the group" : "Start a round") { session.sheet = .startRound(deck.id) }
+        } else if store.canWrite(deck.groupID), shared || Rounds.unlocked(deck: deck, vetting: progress) {
+            // Players only see a deck once a round is running, so in a shared
+            // group this is always here. Otherwise rounds wait for a first full swipe.
+            Button(shared ? "Open to the group" : "Start a round") { session.sheet = .startRound(deck.id) }
                 .buttonStyle(.mutual())
                 .controlSize(.small)
         }

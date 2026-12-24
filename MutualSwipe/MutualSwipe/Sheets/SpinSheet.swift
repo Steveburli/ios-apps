@@ -2,7 +2,7 @@ import SwiftUI
 import MutualKit
 
 /// A wheel for when you all agree on too many things. It spins over every
-/// Super match and Match, lands on one, and saves the winner with the deck so
+/// card everyone loves or likes, lands on one, and saves the winner with the deck so
 /// every phone shows the same pick.
 struct SpinSheet: View {
     @Environment(CloudStore.self) private var store

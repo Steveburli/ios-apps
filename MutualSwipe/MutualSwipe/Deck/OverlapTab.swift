@@ -2,8 +2,8 @@ import SwiftUI
 import MutualKit
 
 /// A picture of who liked what. Each circle is one option, and each person
-/// sits inside every circle they liked or super liked. Below it, the cards
-/// only one person super liked, each with a Share invite button.
+/// sits inside every circle they liked or loved. Below it, the cards
+/// only one person loved, each with a Share invite button.
 struct OverlapTab: View {
     @Environment(CloudStore.self) private var store
     @Environment(Session.self) private var session
@@ -183,7 +183,7 @@ struct OverlapTab: View {
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(Vote.love.color)
                             if pickedCards.count > 1 {
-                                Text("Super liked \(loved.map(\.title).formatted(.list(type: .and)))")
+                                Text("Loves \(loved.map(\.title).formatted(.list(type: .and)))")
                                     .font(.caption)
                                     .foregroundStyle(Theme.muted)
                                     .lineLimit(2)
@@ -192,7 +192,7 @@ struct OverlapTab: View {
                         Spacer(minLength: 0)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel(name(id, me: me) + (loved.isEmpty ? "" : ", super liked"))
+                    .accessibilityLabel(name(id, me: me) + (loved.isEmpty ? "" : ", loves it"))
                 }
             }
             .padding(14)
@@ -239,11 +239,11 @@ struct OverlapTab: View {
                         .foregroundStyle(Theme.ink)
                 }
                 .accessibilityAddTraits(.isHeader)
-                Text("Super likes no one else in the group liked. Invite someone else to do it with you.")
+                Text("Cards with a Love that no one else in the group liked. Invite someone else to do it with you.")
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
                 if me != nil && mine.isEmpty {
-                    note("Nothing yet. When you super like something no one else here likes, it shows up here.")
+                    note("Nothing yet. When you love something no one else here likes, it shows up here.")
                 }
                 ForEach(lists, id: \.0) { person, cards in
                     if !cards.isEmpty {
@@ -430,7 +430,7 @@ private struct DotCluster: View {
         .allowsHitTesting(false)
     }
 
-    /// A person's dot, with a star if they super liked any circle they're in here.
+    /// A person's dot, with a star if they loved any circle they're in here.
     private func face(_ id: String) -> some View {
         PlayerDot(player: store.players[id], size: dot)
             .overlay(Circle().strokeBorder(Theme.surface, lineWidth: 1.5))

@@ -23,7 +23,9 @@ final class StarterTests: XCTestCase {
         XCTAssertEqual(Set(Starter.decks.map(\.id)).count, Starter.decks.count)
         let photos = Starter.decks.flatMap(\.cards).compactMap(\.photoName)
         XCTAssertEqual(Set(photos).count, photos.count)
-        XCTAssertEqual(photos.count, 79)
+        // Only the HelloFresh recipe photos. Place photos need the place's OK first.
+        XCTAssertEqual(photos.count, 29)
+        XCTAssertTrue(photos.allSatisfy { $0.hasPrefix("starter-hf-") })
     }
 
     /// A round chained from "What should we eat?" into Dinners narrows by the
@@ -58,7 +60,7 @@ final class StarterTests: XCTestCase {
         draft.link = "http://stelmos.com"
         let copied = Card(groupID: "g", deckID: "d", draft: draft, order: 0, createdAt: start)
         XCTAssertEqual(Starter.match(copied)?.id, elmo.id)
-        XCTAssertEqual(Starter.match(copied)?.photoName, "starter-d-stelmo")
+        XCTAssertNil(elmo.photoName)
 
         let noLink = Card(groupID: "g", deckID: "d", draft: CardDraft(title: "st. elmo steak house"), order: 0, createdAt: start)
         XCTAssertEqual(Starter.match(noLink)?.id, elmo.id)

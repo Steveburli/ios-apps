@@ -1,8 +1,8 @@
 import SwiftUI
 import MutualKit
 
-/// The card stack: drag right to like, left to reject, up to super like,
-/// down to super reject. The four buttons do the same.
+/// The card stack: drag right to like, left for Nope, up to love,
+/// down for Never. The four buttons do the same.
 struct SwipeTab: View {
     @Environment(CloudStore.self) private var store
     @Environment(Session.self) private var session
@@ -20,7 +20,7 @@ struct SwipeTab: View {
     @State private var stackSize = CGSize(width: 400, height: 600)
 
     @State private var retiring: Card?
-    /// Also skip cards someone else rejected, not just their super rejects.
+    /// Also skip cards someone else said Nope to, not just their Nevers.
     @AppStorage("skipOthersRejects") private var skipRejects = false
 
     /// The deck as this person swipes it, with the skip choice applied.
@@ -105,27 +105,27 @@ struct SwipeTab: View {
         }
     }
 
-    /// "Cards others turned down": skip only their super rejects (always), or every reject.
+    /// "Cards others turned down": skip only their Nevers (always), or every Nope too.
     private var skipMenu: some View {
         let count = state.rejectedByOthers.count
         return Menu {
             Section {
                 Picker("Cards others turned down", selection: $skipRejects) {
-                    Text("Only skip super rejects").tag(false)
-                    Text(count > 0 ? "Skip every reject (\(count))" : "Skip every reject").tag(true)
+                    Text("Only skip Nevers").tag(false)
+                    Text(count > 0 ? "Skip every Nope too (\(count))" : "Skip every Nope too").tag(true)
                 }
             } footer: {
-                Text("Cards someone super rejected are always out of your stack. Skipped cards stay in the deck and in Results.")
+                Text("Cards someone said Never to are always out of your stack. Skipped cards stay in the deck and in Results.")
             }
         } label: {
             Image(systemName: skipRejects ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .font(.body)
                 .foregroundStyle(skipRejects ? Theme.accent : Theme.muted)
         }
-        .accessibilityLabel(skipRejects ? "Skipping cards others rejected" : "Skip cards others rejected")
+        .accessibilityLabel(skipRejects ? "Skipping cards others said Nope to" : "Skip cards others said Nope to")
         .onChange(of: skipRejects) { _, on in
             if on, count > 0 {
-                session.show("Skipping \(count) card\(count == 1 ? "" : "s") someone else rejected")
+                session.show("Skipping \(count) card\(count == 1 ? "" : "s") someone else said Nope to")
             }
         }
     }
@@ -250,7 +250,7 @@ struct SwipeTab: View {
             .accessibilityHint("Double-tap for details and photos. Swipe up or down for actions.")
             .accessibilityActions {
                 ForEach(Vote.allCases) { vote in
-                    Button(player && vote == .never ? "Not for me" : vote.long(round: round != nil)) { fling(card, vote, size: size) }
+                    Button(player && vote == .never ? "Not for me" : vote.label(round: round != nil)) { fling(card, vote, size: size) }
                 }
             }
             .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8), value: position)
@@ -323,7 +323,7 @@ struct SwipeTab: View {
         }
         .buttonStyle(.plain)
         .disabled(flying != nil)
-        .accessibilityLabel(vote == .love ? "Love: super like" : vote == .never ? (player ? "Not for me" : round == nil ? "Never: super reject" : "Not tonight") : vote == .nope ? "Nope: reject" : "Like")
+        .accessibilityLabel(label(vote))
     }
 
     private func fling(_ card: Card, _ vote: Vote, size: CGSize) {
