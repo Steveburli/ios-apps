@@ -73,4 +73,11 @@ final class CardImportTests: XCTestCase {
         XCTAssertTrue(prompt.contains("most popular free movies"))
         XCTAssertTrue(prompt.contains("Title | quick facts"))
     }
+
+    func testOutingPromptAsksForARankedGuide() {
+        let prompt = CardImport.aiPrompt(for: "Christmas lights with the kids", kind: .outings, deckTitle: "Lights")
+        XCTAssertTrue(prompt.contains("ranked best first"))
+        XCTAssertTrue(prompt.contains("parking"))
+        XCTAssertTrue(prompt.contains("Christmas lights with the kids"))
+    }
 }
