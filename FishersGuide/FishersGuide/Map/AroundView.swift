@@ -40,7 +40,7 @@ struct AroundView: View {
     private var marks: [AroundMark] {
         guard let here else { return [] }
         return Around.marks(places: everything, from: here, heading: heading,
-                            range: Double(miles) * Around.metersPerMile, hidden: hidden)
+                            range: Double(miles) * Around.metersPerMile, hidden: hidden, limit: 30)
     }
 
     var body: some View {
@@ -121,9 +121,9 @@ struct AroundView: View {
                 Image(systemName: "car.top.radiowaves.rear.right.fill")
                     .font(.system(size: 30))
                     .accessibilityLabel("Your car")
-                ForEach(marks) { mark in
-                    badge(mark)
-                        .position(position(mark, center: center, radius: radius))
+                ForEach(spread(marks, center: center, radius: radius), id: \.mark.id) { placed in
+                    badge(placed.mark, more: placed.more)
+                        .position(placed.point)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
@@ -139,7 +139,30 @@ struct AroundView: View {
         return CGPoint(x: center.x + r * CGFloat(sin(a)), y: center.y - r * CGFloat(cos(a)))
     }
 
-    private func badge(_ mark: AroundMark) -> some View {
+    private struct Placed {
+        var mark: AroundMark
+        var point: CGPoint
+        /// Places hidden under this one.
+        var more = 0
+    }
+
+    /// One badge per patch of screen, so names stay readable: the nearest
+    /// (or your starred one) shows, and counts the others around it.
+    private func spread(_ marks: [AroundMark], center: CGPoint, radius: CGFloat) -> [Placed] {
+        var out: [Placed] = []
+        let ordered = marks.filter { $0.place.isMine } + marks.filter { !$0.place.isMine }
+        for mark in ordered {
+            let point = position(mark, center: center, radius: radius)
+            if let index = out.firstIndex(where: { abs($0.point.x - point.x) < 100 && abs($0.point.y - point.y) < 78 }) {
+                out[index].more += 1
+            } else {
+                out.append(Placed(mark: mark, point: point))
+            }
+        }
+        return out
+    }
+
+    private func badge(_ mark: AroundMark, more: Int) -> some View {
         VStack(spacing: 1) {
             Image(systemName: mark.place.isMine ? "star.fill" : symbol(mark.place.kind))
                 .font(.system(size: 18, weight: .semibold))
@@ -150,7 +173,7 @@ struct AroundView: View {
                 .font(.caption2.weight(.semibold))
                 .lineLimit(1)
                 .frame(maxWidth: 96)
-            Text(Around.distanceLabel(mark.distance))
+            Text(more > 0 ? "\(Around.distanceLabel(mark.distance)) · +\(more) more" : Around.distanceLabel(mark.distance))
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(.secondary)
         }

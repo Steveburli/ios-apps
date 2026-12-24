@@ -85,6 +85,8 @@ struct RootView: View {
                 (Text(model.source == .demo ? "Demo drive" : "Listening for stops")
                     + Text(model.lastFix.flatMap { Areas.name(at: $0.point) }.map { " · \($0)" } ?? ""))
                     .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
