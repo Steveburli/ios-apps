@@ -5,8 +5,9 @@ import OMMKit
 /// `WorkdayPacing.plan` and replaced whenever anything changes. They use fixed
 /// ids `pacing-0` … so old ones can be cleared without asking what's pending.
 enum PacingNotifier {
-    /// More than `WorkdayPacing.plan` can return (about 7 a day, 3 workdays).
-    private static let maxCount = 40
+    /// About 9 a day over 3 workdays, or 16 a day with nudges every 30 minutes.
+    /// iOS keeps 64 pending notifications per app, so leave room for the rest timer.
+    private static let maxCount = 60
     /// Tapping any of these opens the recommended next lift (`AppDelegate`).
     static let idPrefix = "pacing-"
     private static let ids = (0..<maxCount).map { "\(idPrefix)\($0)" }

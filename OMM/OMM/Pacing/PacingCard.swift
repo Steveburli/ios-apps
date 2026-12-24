@@ -38,7 +38,7 @@ struct PacingCard: View {
             }
             switch status {
             case .off:
-                note("Spread today's sets across your workday. OMM nudges you with how long you can rest between sets and warns you before it's too late to finish by the end of work.")
+                note("Spread today's supersets across your workday. OMM nudges you with how long you can rest between them and warns you before it's too late to finish by the end of work.")
             case .dayOff:
                 note("Day off. Nudges pick up on your next workday.")
             case .doneToday:
@@ -48,13 +48,13 @@ struct PacingCard: View {
             case .afterWork:
                 note("Work's over for today. Nudges pick up on your next workday.")
             case .beforeWork(let startsAt, let rest, let latest, let end):
-                pace(rest, "between sets if you start at \(time(startsAt))")
+                pace(rest, "between supersets if you start at \(time(startsAt))")
                 deadline(latest: latest, end: end, urgent: false)
             case .open(let rest, let latest, let end):
-                pace(rest, "between sets if you start now")
+                pace(rest, "between supersets if you start now")
                 deadline(latest: latest, end: end, urgent: latest.timeIntervalSince(now) < Double(WorkdayPacing.warningLeadMinutes * 60))
             case .tight(let rest, let end):
-                pace(rest, "between sets if you start now")
+                pace(rest, "between supersets if you start now")
                 Text("That's under your \(model.pacing.minRestMinutes)-minute minimum. Start now to finish close to \(time(end)), or it's a workout after work.")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.core)
@@ -65,7 +65,7 @@ struct PacingCard: View {
 
     private func pace(_ minutes: Int, _ detail: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("\(minutes) min")
+            Text(WorkdayPacing.shortDurationText(minutes))
                 .font(.title.weight(.heavy).monospacedDigit())
                 .foregroundStyle(Theme.primary)
             Text("rest \(detail)")

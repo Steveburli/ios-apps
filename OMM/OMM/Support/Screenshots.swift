@@ -3,8 +3,9 @@ import OMMKit
 
 /// The cloud build launches the app with `-screenshots <screen>` to photograph
 /// each screen with sample data: home, quicklog, preset, workout, howto, weights,
-/// cardio, cardiotab, stretch, stretchtab, routine, complete, settings, pacedworkout
-/// or pacingsettings. Nothing here runs in normal use.
+/// cardio, cardiotab, stretch, stretchtab, routine, complete, settings, pacedworkout,
+/// pacingsettings, extras (home with Quick Log, Going up and pacing on), welcome,
+/// resume or nextset. Nothing here runs in normal use.
 enum Screenshots {
     static let screen: String? = {
         let arguments = ProcessInfo.processInfo.arguments
@@ -14,6 +15,12 @@ enum Screenshots {
 
     static var isActive: Bool {
         screen != nil
+    }
+
+    /// Screens that show the features that start off. Everywhere else pacing is off,
+    /// so the workout screenshot shows a normal rest.
+    static var showsExtras: Bool {
+        ["extras", "quicklog", "preset", "settings", "pacedworkout", "pacingsettings"].contains(screen ?? "")
     }
 
     /// Twelve days in: some groups crossed out, a few trained this week, and
