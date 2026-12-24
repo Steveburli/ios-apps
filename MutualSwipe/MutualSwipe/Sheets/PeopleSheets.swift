@@ -243,6 +243,15 @@ struct NewDeckSheet: View {
                         Label("Start from a ready-made deck", systemImage: "square.stack.3d.up")
                     }
                     .buttonStyle(.mutual(.quiet, wide: true))
+                    Button {
+                        createOutingGuide()
+                    } label: {
+                        Label("Day outings: build a guide with AI", systemImage: "map")
+                    }
+                    .buttonStyle(.mutual(.quiet, wide: true))
+                    Text("Say what you want to see, like Christmas lights with the kids. Copy the prompt into any AI app, paste its ranked answer back, and swipe on it. The deck stays saved, so you can start a new round next year.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
                     Text("Or name your own, then add the cards you want to swipe on.")
                         .foregroundStyle(Theme.muted)
                     Field(label: "Name", text: $title, placeholder: "Friday movie night")
@@ -290,6 +299,21 @@ struct NewDeckSheet: View {
                 }
             }
         }
+    }
+
+    /// A Day outings deck, opened straight on "Add many cards".
+    private func createOutingGuide() {
+        let group = session.group(in: store) ?? store.ensureGroup()
+        guard store.canWrite(group.id) else {
+            session.show(Session.readOnlyMessage)
+            return
+        }
+        let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let deck = store.createDeck(in: group.id, title: name.isEmpty ? "Outing guide" : name, kind: .outings, blurb: blurb) else { return }
+        session.currentGroupID = group.id
+        session.openingTab[deck.id] = .cards
+        session.path.append(deck.id)
+        session.sheet = .importCards(deck.id)
     }
 
     private func create() {

@@ -176,6 +176,19 @@ public enum CardImport {
     public static func aiPrompt(for request: String, kind: DeckKind, deckTitle: String) -> String {
         let ask = request.trimmingCharacters(in: .whitespacesAndNewlines)
         let topic = ask.isEmpty ? "\(kind.plural.lowercased()) for a deck called “\(deckTitle)”" : ask
+        // An outing guide is researched and ranked, with what you need to decide on each card.
+        if kind == .outings {
+            return """
+            Research and rank a guide for a swiping app where a family votes on places to go. The guide: \(topic).
+
+            If you don't know where I live, ask me for my town or ZIP code first. Search for current information. Give 10 to 20 places, ranked best first: weigh how good it is, how close it is, when it's open and how easy parking is.
+
+            One place per line, in exactly this format, with nothing before or after the list:
+            Title | distance from home · when it's open · parking | one or two sentences on what it is, why it ranks here, and anything to check before going | website link
+
+            Write "check hours" or "parking unknown" when you aren't sure. Leave the link empty if you aren't sure of the real address. Only include places that really exist.
+            """
+        }
         return """
         Make a list for a swiping app where friends vote on options. The list: \(topic).
 
