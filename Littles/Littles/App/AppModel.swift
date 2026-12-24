@@ -18,27 +18,52 @@ final class AppModel: ObservableObject {
     /// A message after a sync or import ("Added 12 entries from the other phone").
     @Published var banner: String?
 
-    private let fileURL: URL
+    /// Something the family should know about the saved file, shown as an alert.
+    @Published var storageNotice: String?
+
+    private let store: FamilyStore
     let photosFolder: URL
     private var loading = true
+    /// The saved file is there but can't be opened yet, so nothing may be saved over it.
+    private(set) var isLocked = false
+    private var changedWhileLocked = false
 
     init() {
         let folder = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                    appropriateFor: nil, create: true))
             ?? FileManager.default.temporaryDirectory
-        fileURL = folder.appendingPathComponent("family.json")
+        // Readable after the first unlock, so Siri and reminders work with the phone locked.
+        store = FamilyStore(folder: folder, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         photosFolder = folder.appendingPathComponent("photos", isDirectory: true)
         try? FileManager.default.createDirectory(at: photosFolder, withIntermediateDirectories: true)
 
-        var loaded: FamilyState
+        var loaded = FamilyState.starter()
+        var locked = false
+        var notice: String?
         if Screenshots.isActive {
             loaded = Sample.family(now: Date())
-        } else if let data = try? Data(contentsOf: fileURL),
-                  let decoded = try? JSONDecoder().decode(FamilyState.self, from: data) {
-            loaded = decoded
         } else {
-            loaded = FamilyState.starter()
+            switch store.load() {
+            case .ready(let saved): loaded = saved
+            case .firstLaunch: break
+            case .restored(let saved, let day):
+                loaded = saved
+                notice = Self.restoredNotice(day)
+            case .startedOver: notice = Self.startedOverNotice
+            case .locked: locked = true
+            }
         }
+        loaded = Self.tidied(loaded)
+        state = loaded
+        kidID = Screenshots.isActive ? Screenshots.kidID : Self.chosenKid(in: loaded)
+        isLocked = locked
+        storageNotice = notice
+        loading = false
+    }
+
+    /// Fills in the starters a family needs and drops ticks from past days.
+    private static func tidied(_ saved: FamilyState) -> FamilyState {
+        var loaded = saved
         if loaded.kids.isEmpty { loaded.kids = FamilyState.starter().kids }
         if loaded.charts.isEmpty && !loaded.deleted.contains("bedtime") { loaded.charts = RoutineChart.starters }
         // Ticks from past days aren't needed any more.
@@ -47,25 +72,75 @@ final class AppModel: ObservableObject {
         loaded.packed.removeAll { stale.contains($0) }
         let weekAgo = Dates.addDays(today, -14)
         loaded.chartDone.removeAll { $0 < weekAgo }
-        state = loaded
-        kidID = UserDefaults.standard.string(forKey: "kidID").flatMap { id in loaded.kids.contains { $0.id == id } ? id : nil }
-            ?? loaded.kids.first?.id ?? ""
-        if Screenshots.isActive { kidID = Screenshots.kidID }
-        loading = false
+        return loaded
+    }
+
+    private static func chosenKid(in state: FamilyState) -> String {
+        UserDefaults.standard.string(forKey: "kidID").flatMap { id in state.kids.contains { $0.id == id } ? id : nil }
+            ?? state.kids.first?.id ?? ""
     }
 
     private func changed() {
         guard !loading, !Screenshots.isActive else { return }
+        if isLocked {
+            // Never save over a family that hasn't been opened. Try again once this change is finished.
+            changedWhileLocked = true
+            Task { @MainActor in self.openIfLocked() }
+            return
+        }
         do {
-            let data = try JSONEncoder().encode(state)
-            // Readable after the first unlock, so Siri and reminders work with the phone locked.
-            try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            try store.save(state)
         } catch {
             print("Littles: couldn't save: \(error)")
         }
         Notifier.sync(state)
         LiveTimers.sync(state)
     }
+
+    // MARK: The saved file
+
+    /// Opens the saved family if it couldn't be opened at launch, which happens
+    /// when Siri or a reminder starts the app before the phone's first unlock.
+    /// Anything logged in the meantime is added to it.
+    func openIfLocked() {
+        guard isLocked else { return }
+        var saved: FamilyState?
+        var notice: String?
+        switch store.load() {
+        case .locked:
+            storageNotice = "Littles can't open your saved family right now, so nothing new is being saved. Close Littles and open it again."
+            return
+        case .ready(let family): saved = family
+        case .firstLaunch: break
+        case .restored(let family, let day):
+            saved = family
+            notice = Self.restoredNotice(day)
+        case .startedOver: notice = Self.startedOverNotice
+        }
+        loading = true
+        if let saved {
+            let family = Self.tidied(saved)
+            state = changedWhileLocked ? FamilySync.merge(family, state).state : family
+        }
+        kidID = Self.chosenKid(in: state)
+        loading = false
+        isLocked = false
+        changedWhileLocked = false
+        storageNotice = notice
+        changed()
+    }
+
+    /// The newest damaged file that was set aside, to send to someone who can repair it.
+    var damagedFile: URL? {
+        Screenshots.isActive ? nil : store.damagedFiles.last
+    }
+
+    private static func restoredNotice(_ day: String) -> String {
+        let name = Dates.date(day)?.formatted(date: .abbreviated, time: .omitted) ?? day
+        return "Littles couldn't read its saved file, so it went back to the copy from \(name). Anything logged after that copy may be missing. If there was a damaged file, it's kept under Family > Your data."
+    }
+
+    private static let startedOverNotice = "Littles couldn't read its saved file and had no older copy to go back to, so it's starting fresh. The damaged file wasn't deleted. It's kept under Family > Your data."
 
     func select(_ id: String) {
         kidID = id

@@ -7,6 +7,7 @@ A native SwiftUI app (iOS 18+, iPhone, portrait, light and dark) for tracking ev
 - `Littles.xcodeproj` is an Xcode 16 synchronized-folder project (objectVersion 77). Files added under `Littles/` join the target automatically. Never edit `project.pbxproj` just to add a file.
 - `Packages/LittlesKit` holds Foundation-only logic plus XCTest:
   - `Models`: `Kid`, `LogEntry` (one struct for every kind: bottle, nursing, pump, diaper, sleep, solids, potty, meds, temperature, growth, bath, note; fields that don't apply stay nil), `FoodBite` (a food in a meal, with liking and a reaction flag) and `FamilyState`, the one saved file. Every type decodes field by field with defaults, and an unknown log kind loads as a note, so old files keep loading.
+  - `FamilyStore`: loads and saves `family.json`. A damaged file is moved to `family-unreadable-….json` and the newest daily copy that reads comes back (`backups/`, one a day, the last 7). A file that can't be opened yet (before the first unlock) is `.locked`, and `AppModel` saves nothing until it opens.
   - `Dates`: day keys (`yyyy-MM-dd`), minutes after midnight, `Age` labels ("8 mo", "3 yr 4 mo")
   - `Summary`: a day's totals (sleep split at midnight), last of a kind, running timers, the typical feed gap (median, skipping overnight) and the next feed, which side to nurse on next, and the quick-log buttons by age
   - `Foods` (`FoodGuide`: 60+ foods with how to serve at 6–8, 9–11 and 12+ months, choking level, allergen, minimum age; `holdOffs`) and `FoodProgress` (foods tried toward 100, the nine allergens' states — not started, introducing, in rotation, due after 7 days, reaction — and `suggestions`: one allergen, two new foods, one refused food to retry, one favorite, rotating daily)
@@ -45,8 +46,12 @@ xcodebuild -project Littles.xcodeproj -scheme Littles -destination 'generic/plat
 ## How this repo is worked on
 
 - Code is edited on the user's Windows PC (or in a cloud session), neither of which has a Swift compiler.
-- Every push to `main` runs `.github/workflows/build.yml` on a GitHub cloud Mac: `swift test` for the Kit and an unsigned Simulator build. The report artifact is `report-Littles`, with `errors.txt` and `screens/` (the app launched with `-screenshots <screen>`, see `Littles/Support/Screenshots.swift`).
+- `.github/workflows/build.yml` checks one app on a GitHub cloud Mac when you start it: `gh workflow run build.yml --ref <branch> -f app=Littles`, plus `-f screenshots=true` after a UI change. It never starts by itself, to save cloud Mac minutes. It does `swift test` for the Kit and an unsigned Simulator build. The report artifact is `report-Littles`, with `errors.txt` and `screens/` (the app launched with `-screenshots <screen>`, see `Littles/Support/Screenshots.swift`).
 - TestFlight: push a tag `testflight-Littles-<n>`. The App ID `com.steveburlison.littles` must exist in the developer account first (the workflow creates the provisioning profile). No iCloud, push or App Groups capabilities are needed yet.
+
+## Status (2026-12-24)
+
+Steve's decisions: keep working on Littles, but fixes only, with no new features until both parents have used it for a week. It's for the family only, not the App Store. Live iCloud sync only if both parents will log. The save fix (`FamilyStore`) is written; it isn't in TestFlight yet (next tag `testflight-Littles-2`, ask Steve first).
 
 ## Status (2026-12-09)
 
