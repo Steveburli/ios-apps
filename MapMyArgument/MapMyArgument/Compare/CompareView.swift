@@ -247,6 +247,10 @@ struct HowView: View {
                     "An earthquake shakes everything to 80% of its strength and collapses anything with termites.",
                     "An opponent throws out the sources it doesn't trust, knocks out the premises you said it would reject, then pushes on every claim you're less than 50% sure of (down to 75%).",
                 ])
+                section("Belief systems", [
+                    "A reason can rest on another of your maps. It then gets that map's whole score as support, the way a source would.",
+                    "When you test the top map, the same wind, earthquake or opponent hits every map underneath, so a weak supporting belief shakes everything built on it. A map that loops back to itself holds nothing up through the loop.",
+                ])
                 section("Comparing", [
                     "A friend's rating keeps your claims, so they line up exactly. Maps built separately are matched by wording.",
                     "The conversation starts at the foundations: there's no point arguing whether something is good until you agree it exists.",

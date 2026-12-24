@@ -65,7 +65,8 @@
         "answered": true
        }
       ],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-safe",
@@ -100,7 +101,8 @@
         "answered": true
        }
       ],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-cost",
@@ -131,7 +133,8 @@
       "disputedBy": [
        "progressive",
        "libertarian"
-      ]
+      ],
+      "link": ""
      },
      {
       "id": "ex-waste",
@@ -146,7 +149,8 @@
       "counters": [],
       "disputedBy": [
        "progressive"
-      ]
+      ],
+      "link": ""
      },
      {
       "id": "ex-onkalo",
@@ -167,10 +171,12 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      }
     ]
    },
+   "world": [],
    "expect": {
     "evaluate": {
      "score": 0.628424,
@@ -260,6 +266,7 @@
       }
      }
     },
+    "links": {},
     "wind": {
      "after": 0.542351,
      "fallen": [
@@ -443,7 +450,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-safe",
@@ -456,7 +464,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-cost",
@@ -477,7 +486,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-waste",
@@ -490,7 +500,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-onkalo",
@@ -503,7 +514,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "sam-renew",
@@ -524,10 +536,12 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      }
     ]
    },
+   "world": [],
    "expect": {
     "evaluate": {
      "score": 0.164947,
@@ -632,6 +646,7 @@
       }
      }
     },
+    "links": {},
     "wind": {
      "after": 0.108947,
      "fallen": [
@@ -860,6 +875,7 @@
     "updated": "",
     "claims": []
    },
+   "world": [],
    "expect": {
     "evaluate": {
      "score": 0,
@@ -878,6 +894,7 @@
      },
      "claims": {}
     },
+    "links": {},
     "wind": {
      "after": 0,
      "fallen": [],
@@ -981,7 +998,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "two",
@@ -1009,7 +1027,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "three",
@@ -1051,7 +1070,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "dupes",
@@ -1079,7 +1099,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "distrusted",
@@ -1100,10 +1121,12 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      }
     ]
    },
+   "world": [],
    "expect": {
     "evaluate": {
      "score": 0.546649,
@@ -1190,6 +1213,7 @@
       }
      }
     },
+    "links": {},
     "wind": {
      "after": 0.546649,
      "fallen": [
@@ -1361,7 +1385,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "c2",
@@ -1374,7 +1399,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "c3",
@@ -1395,7 +1421,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "c3a",
@@ -1408,7 +1435,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "self",
@@ -1429,10 +1457,12 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      }
     ]
    },
+   "world": [],
    "expect": {
     "evaluate": {
      "score": 0.506766,
@@ -1521,6 +1551,7 @@
       }
      }
     },
+    "links": {},
     "wind": {
      "after": 0.264194,
      "fallen": [
@@ -1695,6 +1726,461 @@
    }
   },
   {
+   "name": "belief-system",
+   "map": {
+    "version": 1,
+    "id": "system",
+    "topic": "system",
+    "thesis": "system",
+    "stance": "for",
+    "author": "",
+    "basedOn": "",
+    "counted": [],
+    "trust": {},
+    "created": "",
+    "updated": "",
+    "claims": [
+     {
+      "id": "s1",
+      "parent": null,
+      "text": "s1",
+      "importance": 5,
+      "confidence": 90,
+      "familiarity": 4,
+      "cloud": false,
+      "votes": 0,
+      "sources": [],
+      "counters": [],
+      "disputedBy": [],
+      "link": "middle"
+     },
+     {
+      "id": "s2",
+      "parent": null,
+      "text": "s2",
+      "importance": 3,
+      "confidence": 70,
+      "familiarity": 3,
+      "cloud": false,
+      "votes": 0,
+      "sources": [],
+      "counters": [],
+      "disputedBy": [],
+      "link": "pillar-b"
+     },
+     {
+      "id": "s3",
+      "parent": null,
+      "text": "s3",
+      "importance": 2,
+      "confidence": 60,
+      "familiarity": 3,
+      "cloud": false,
+      "votes": 0,
+      "sources": [],
+      "counters": [],
+      "disputedBy": [],
+      "link": "missing-map"
+     }
+    ]
+   },
+   "world": [
+    {
+     "version": 1,
+     "id": "system",
+     "topic": "system",
+     "thesis": "system",
+     "stance": "for",
+     "author": "",
+     "basedOn": "",
+     "counted": [],
+     "trust": {},
+     "created": "",
+     "updated": "",
+     "claims": [
+      {
+       "id": "s1",
+       "parent": null,
+       "text": "s1",
+       "importance": 5,
+       "confidence": 90,
+       "familiarity": 4,
+       "cloud": false,
+       "votes": 0,
+       "sources": [],
+       "counters": [],
+       "disputedBy": [],
+       "link": "middle"
+      },
+      {
+       "id": "s2",
+       "parent": null,
+       "text": "s2",
+       "importance": 3,
+       "confidence": 70,
+       "familiarity": 3,
+       "cloud": false,
+       "votes": 0,
+       "sources": [],
+       "counters": [],
+       "disputedBy": [],
+       "link": "pillar-b"
+      },
+      {
+       "id": "s3",
+       "parent": null,
+       "text": "s3",
+       "importance": 2,
+       "confidence": 60,
+       "familiarity": 3,
+       "cloud": false,
+       "votes": 0,
+       "sources": [],
+       "counters": [],
+       "disputedBy": [],
+       "link": "missing-map"
+      }
+     ]
+    },
+    {
+     "version": 1,
+     "id": "middle",
+     "topic": "middle",
+     "thesis": "middle",
+     "stance": "for",
+     "author": "",
+     "basedOn": "",
+     "counted": [],
+     "trust": {},
+     "created": "",
+     "updated": "",
+     "claims": [
+      {
+       "id": "m1",
+       "parent": null,
+       "text": "m1",
+       "importance": 5,
+       "confidence": 80,
+       "familiarity": 3,
+       "cloud": false,
+       "votes": 0,
+       "sources": [],
+       "counters": [],
+       "disputedBy": [],
+       "link": "leaf"
+      },
+      {
+       "id": "m2",
+       "parent": null,
+       "text": "m2",
+       "importance": 3,
+       "confidence": 40,
+       "familiarity": 3,
+       "cloud": false,
+       "votes": 0,
+       "sources": [],
+       "counters": [],
+       "disputedBy": [
+        "skeptic"
+       ],
+       "link": "system"
+      }
+     ]
+    },
+    {
+     "version": 1,
+     "id": "leaf",
+     "topic": "leaf",
+     "thesis": "leaf",
+     "stance": "for",
+     "author": "",
+     "basedOn": "",
+     "counted": [],
+     "trust": {
+      "study": "trust",
+      "government": "trust"
+     },
+     "created": "",
+     "updated": "",
+     "claims": [
+      {
+       "id": "l1",
+       "parent": null,
+       "text": "l1",
+       "importance": 4,
+       "confidence": 85,
+       "familiarity": 4,
+       "cloud": false,
+       "votes": 0,
+       "sources": [
+        {
+         "id": "la",
+         "title": "la",
+         "url": "",
+         "kind": "study",
+         "lean": "neutral"
+        },
+        {
+         "id": "lb",
+         "title": "lb",
+         "url": "",
+         "kind": "government",
+         "lean": "right"
+        }
+       ],
+       "counters": [],
+       "disputedBy": [],
+       "link": ""
+      },
+      {
+       "id": "l2",
+       "parent": null,
+       "text": "l2",
+       "importance": 3,
+       "confidence": 90,
+       "familiarity": 1,
+       "cloud": true,
+       "votes": 0,
+       "sources": [],
+       "counters": [],
+       "disputedBy": [],
+       "link": ""
+      }
+     ]
+    },
+    {
+     "version": 1,
+     "id": "pillar-b",
+     "topic": "pillar-b",
+     "thesis": "pillar-b",
+     "stance": "for",
+     "author": "",
+     "basedOn": "",
+     "counted": [],
+     "trust": {
+      "news": "trust",
+      "expert": "trust"
+     },
+     "created": "",
+     "updated": "",
+     "claims": [
+      {
+       "id": "p1",
+       "parent": null,
+       "text": "p1",
+       "importance": 4,
+       "confidence": 60,
+       "familiarity": 3,
+       "cloud": false,
+       "votes": 0,
+       "sources": [
+        {
+         "id": "pa",
+         "title": "pa",
+         "url": "",
+         "kind": "news",
+         "lean": "left"
+        },
+        {
+         "id": "pb",
+         "title": "pb",
+         "url": "",
+         "kind": "news",
+         "lean": "neutral"
+        },
+        {
+         "id": "pc",
+         "title": "pc",
+         "url": "",
+         "kind": "expert",
+         "lean": "neutral"
+        }
+       ],
+       "counters": [],
+       "disputedBy": [],
+       "link": ""
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "evaluate": {
+     "score": 0.536016,
+     "grade": "leaning",
+     "lean": -1.535615,
+     "weight": 10,
+     "toppled": false,
+     "flags": {
+      "termites": [],
+      "humble": [],
+      "unsupported": [
+       "s3"
+      ],
+      "headInClouds": false,
+      "clouds": 0,
+      "cherryPicking": true,
+      "unansweredCounters": 0
+     },
+     "claims": {
+      "s1": {
+       "strength": 0.424829,
+       "stability": 0.472032,
+       "status": "sagging",
+       "tier": "",
+       "sourceCount": 0,
+       "fallen": false,
+       "termites": false,
+       "humble": false,
+       "unsupported": false,
+       "cloud": false,
+       "depth": 0
+      },
+      "s2": {
+       "strength": 0.88,
+       "stability": 1.419355,
+       "status": "solid",
+       "tier": "",
+       "sourceCount": 0,
+       "fallen": false,
+       "termites": false,
+       "humble": false,
+       "unsupported": false,
+       "cloud": false,
+       "depth": 0
+      },
+      "s3": {
+       "strength": 0,
+       "stability": 0,
+       "status": "failing",
+       "tier": "",
+       "sourceCount": 0,
+       "fallen": false,
+       "termites": false,
+       "humble": false,
+       "unsupported": true,
+       "cloud": false,
+       "depth": 0
+      }
+     }
+    },
+    "links": {
+     "middle": 0.44253,
+     "pillar-b": 1
+    },
+    "wind": {
+     "after": 0.480618,
+     "fallen": [
+      "s3"
+     ],
+     "toppled": false
+    },
+    "earthquake": {
+     "after": 0.3,
+     "fallen": [
+      "s1",
+      "s3"
+     ],
+     "toppled": false
+    },
+    "combat": {
+     "progressive": {
+      "after": 0.3,
+      "fallen": [
+       "s1",
+       "s3"
+      ],
+      "toppled": false,
+      "sources": [],
+      "clouds": [],
+      "premises": [],
+      "attack": [],
+      "attackFallen": [
+       "s1",
+       "s3"
+      ]
+     },
+     "conservative": {
+      "after": 0.536016,
+      "fallen": [
+       "s3"
+      ],
+      "toppled": false,
+      "sources": [],
+      "clouds": [],
+      "premises": [],
+      "attack": [],
+      "attackFallen": [
+       "s3"
+      ]
+     },
+     "libertarian": {
+      "after": 0.3,
+      "fallen": [
+       "s1",
+       "s3"
+      ],
+      "toppled": false,
+      "sources": [],
+      "clouds": [],
+      "premises": [],
+      "attack": [],
+      "attackFallen": [
+       "s1",
+       "s3"
+      ]
+     },
+     "scientist": {
+      "after": 0.480618,
+      "fallen": [
+       "s3"
+      ],
+      "toppled": false,
+      "sources": [],
+      "clouds": [],
+      "premises": [],
+      "attack": [],
+      "attackFallen": [
+       "s3"
+      ]
+     },
+     "skeptic": {
+      "after": 0.536016,
+      "fallen": [
+       "s3"
+      ],
+      "toppled": false,
+      "sources": [],
+      "clouds": [],
+      "premises": [],
+      "attack": [],
+      "attackFallen": [
+       "s3"
+      ]
+     }
+    },
+    "knowledge": [
+     {
+      "id": "s1",
+      "confidence": 90,
+      "familiarity": 4,
+      "verdict": "grounded"
+     },
+     {
+      "id": "s2",
+      "confidence": 70,
+      "familiarity": 3,
+      "verdict": "grounded"
+     },
+     {
+      "id": "s3",
+      "confidence": 60,
+      "familiarity": 3,
+      "verdict": "grounded"
+     }
+    ]
+   }
+  },
+  {
    "name": "counters-and-depth",
    "map": {
     "version": 1,
@@ -1739,7 +2225,8 @@
         "answered": true
        }
       ],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "mid",
@@ -1767,7 +2254,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "low",
@@ -1798,7 +2286,8 @@
       "disputedBy": [
        "conservative",
        "skeptic"
-      ]
+      ],
+      "link": ""
      },
      {
       "id": "side",
@@ -1821,10 +2310,12 @@
       "counters": [],
       "disputedBy": [
        "scientist"
-      ]
+      ],
+      "link": ""
      }
     ]
    },
+   "world": [],
    "expect": {
     "evaluate": {
      "score": 0.153327,
@@ -1896,6 +2387,7 @@
       }
      }
     },
+    "links": {},
     "wind": {
      "after": 0.135,
      "fallen": [
@@ -2127,7 +2619,8 @@
         "answered": true
        }
       ],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-safe",
@@ -2162,7 +2655,8 @@
         "answered": true
        }
       ],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-cost",
@@ -2193,7 +2687,8 @@
       "disputedBy": [
        "progressive",
        "libertarian"
-      ]
+      ],
+      "link": ""
      },
      {
       "id": "ex-waste",
@@ -2208,7 +2703,8 @@
       "counters": [],
       "disputedBy": [
        "progressive"
-      ]
+      ],
+      "link": ""
      },
      {
       "id": "ex-onkalo",
@@ -2229,7 +2725,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      }
     ]
    },
@@ -2266,7 +2763,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-safe",
@@ -2279,7 +2777,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-cost",
@@ -2300,7 +2799,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-waste",
@@ -2313,7 +2813,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "ex-onkalo",
@@ -2326,7 +2827,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "sam-renew",
@@ -2347,7 +2849,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      }
     ]
    },
@@ -2465,7 +2968,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "a2",
@@ -2478,7 +2982,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "a3",
@@ -2491,7 +2996,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      }
     ]
    },
@@ -2521,7 +3027,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "b2",
@@ -2542,7 +3049,8 @@
        }
       ],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      },
      {
       "id": "b3",
@@ -2555,7 +3063,8 @@
       "votes": 0,
       "sources": [],
       "counters": [],
-      "disputedBy": []
+      "disputedBy": [],
+      "link": ""
      }
     ]
    },
@@ -2624,7 +3133,7 @@
   }
  ],
  "shareCode": {
-  "code": "MMA1.eyJ2ZXJzaW9uIjoxLCJpZCI6ImV4YW1wbGUtbnVjbGVhciIsInRvcGljIjoiV2Ugc2hvdWxkIGJ1aWxkIG1vcmUgbnVjbGVhciBwb3dlciBwbGFudHMiLCJ0aGVzaXMiOiJXZSBzaG91bGQgYnVpbGQgbW9yZSBudWNsZWFyIHBvd2VyIHBsYW50cyIsInN0YW5jZSI6ImZvciIsImF1dGhvciI6IkV4YW1wbGUiLCJiYXNlZE9uIjoiIiwiY291bnRlZCI6W10sInRydXN0Ijp7InN0dWR5IjoidHJ1c3QiLCJnb3Zlcm5tZW50IjoidHJ1c3QiLCJuZXdzIjoidW5mYW1pbGlhciIsImV4cGVydCI6InRydXN0IiwicmVmZXJlbmNlIjoidHJ1c3QiLCJhZHZvY2FjeSI6ImRpc3RydXN0Iiwic29jaWFsIjoiZGlzdHJ1c3QiLCJwZXJzb25hbCI6InVuZmFtaWxpYXIifSwiY3JlYXRlZCI6IjIwMjYtMTEtMjVUMTI6MDA6MDAuMDAwWiIsInVwZGF0ZWQiOiIyMDI2LTExLTI1VDEyOjAwOjAwLjAwMFoiLCJjbGFpbXMiOlt7ImlkIjoiZXgtY2FyYm9uIiwicGFyZW50IjpudWxsLCJ0ZXh0IjoiTnVjbGVhciBwb3dlciBwcm9kdWNlcyB2ZXJ5IGxpdHRsZSBjYXJib24gb3ZlciBpdHMgd2hvbGUgbGlmZSBjeWNsZSIsImltcG9ydGFuY2UiOjUsImNvbmZpZGVuY2UiOjkwLCJmYW1pbGlhcml0eSI6NCwiY2xvdWQiOmZhbHNlLCJ2b3RlcyI6Mywic291cmNlcyI6W3siaWQiOiJleC1zMSIsInRpdGxlIjoiSVBDQyBBUjUgV29ya2luZyBHcm91cCBJSUksIEFubmV4IElJSSIsInVybCI6Imh0dHBzOi8vd3d3LmlwY2MuY2gvcmVwb3J0L2FyNS93ZzMvIiwia2luZCI6InN0dWR5IiwibGVhbiI6Im5ldXRyYWwifSx7ImlkIjoiZXgtczIiLCJ0aXRsZSI6IlVORUNFIGxpZmUgY3ljbGUgYXNzZXNzbWVudCBvZiBlbGVjdHJpY2l0eSBzb3VyY2VzICgyMDIxKSIsInVybCI6Imh0dHBzOi8vdW5lY2Uub3JnL3NlZC9kb2N1bWVudHMvMjAyMS8xMC9yZXBvcnRzL2xpZmUtY3ljbGUtYXNzZXNzbWVudC1lbGVjdHJpY2l0eS1nZW5lcmF0aW9uLW9wdGlvbnMiLCJraW5kIjoiZ292ZXJubWVudCIsImxlYW4iOiJuZXV0cmFsIn0seyJpZCI6ImV4LXMzIiwidGl0bGUiOiJPdXIgV29ybGQgaW4gRGF0YTogY2FyYm9uIGludGVuc2l0eSBvZiBlbGVjdHJpY2l0eSIsInVybCI6Imh0dHBzOi8vb3Vyd29ybGRpbmRhdGEub3JnL3NhZmVzdC1zb3VyY2VzLW9mLWVuZXJneSIsImtpbmQiOiJyZWZlcmVuY2UiLCJsZWFuIjoibmV1dHJhbCJ9XSwiY291bnRlcnMiOlt7ImlkIjoiZXgteDEiLCJ0ZXh0IjoiTWluaW5nIGFuZCBlbnJpY2hpbmcgdXJhbml1bSBoYXMgaXRzIG93biBlbWlzc2lvbnMiLCJzdHJlbmd0aCI6MiwiYW5zd2VyZWQiOnRydWV9XSwiZGlzcHV0ZWRCeSI6W119LHsiaWQiOiJleC1zYWZlIiwicGFyZW50IjpudWxsLCJ0ZXh0IjoiTnVjbGVhciBpcyBvbmUgb2YgdGhlIHNhZmVzdCBlbmVyZ3kgc291cmNlcyBwZXIgdW5pdCBvZiBlbGVjdHJpY2l0eSIsImltcG9ydGFuY2UiOjQsImNvbmZpZGVuY2UiOjgwLCJmYW1pbGlhcml0eSI6MywiY2xvdWQiOmZhbHNlLCJ2b3RlcyI6MSwic291cmNlcyI6W3siaWQiOiJleC1zNCIsInRpdGxlIjoiT3VyIFdvcmxkIGluIERhdGE6IGRlYXRocyBwZXIgdGVyYXdhdHQtaG91ciIsInVybCI6Imh0dHBzOi8vb3Vyd29ybGRpbmRhdGEub3JnL3NhZmVzdC1zb3VyY2VzLW9mLWVuZXJneSIsImtpbmQiOiJyZWZlcmVuY2UiLCJsZWFuIjoibmV1dHJhbCJ9LHsiaWQiOiJleC1zNSIsInRpdGxlIjoiTmV3c3BhcGVyIGV4cGxhaW5lciBvbiBudWNsZWFyIHNhZmV0eSIsInVybCI6IiIsImtpbmQiOiJuZXdzIiwibGVhbiI6ImxlZnQifV0sImNvdW50ZXJzIjpbeyJpZCI6ImV4LXgyIiwidGV4dCI6IkNoZXJub2J5bCBhbmQgRnVrdXNoaW1hIHNob3cgaG93IGJhZCB0aGUgd29yc3QgY2FzZSBjYW4gYmUiLCJzdHJlbmd0aCI6NCwiYW5zd2VyZWQiOnRydWV9XSwiZGlzcHV0ZWRCeSI6W119LHsiaWQiOiJleC1jb3N0IiwicGFyZW50IjpudWxsLCJ0ZXh0IjoiTmV3IHJlYWN0b3JzIGNhbiBiZSBidWlsdCBvbiB0aW1lIGFuZCBvbiBidWRnZXQiLCJpbXBvcnRhbmNlIjozLCJjb25maWRlbmNlIjo3NSwiZmFtaWxpYXJpdHkiOjEsImNsb3VkIjpmYWxzZSwidm90ZXMiOjAsInNvdXJjZXMiOlt7ImlkIjoiZXgtczYiLCJ0aXRsZSI6IkEgdmlyYWwgdGhyZWFkIGFib3V0IHNtYWxsIG1vZHVsYXIgcmVhY3RvcnMiLCJ1cmwiOiIiLCJraW5kIjoic29jaWFsIiwibGVhbiI6InJpZ2h0In1dLCJjb3VudGVycyI6W3siaWQiOiJleC14MyIsInRleHQiOiJWb2d0bGUgdW5pdHMgMyBhbmQgNCBpbiBHZW9yZ2lhIG9wZW5lZCB5ZWFycyBsYXRlIGFuZCBiaWxsaW9ucyBvdmVyIGJ1ZGdldCIsInN0cmVuZ3RoIjo1LCJhbnN3ZXJlZCI6ZmFsc2V9XSwiZGlzcHV0ZWRCeSI6WyJwcm9ncmVzc2l2ZSIsImxpYmVydGFyaWFuIl19LHsiaWQiOiJleC13YXN0ZSIsInBhcmVudCI6bnVsbCwidGV4dCI6Ik51Y2xlYXIgd2FzdGUgY2FuIGJlIHN0b3JlZCBzYWZlbHkgZm9yIHRoZSBsb25nIHRlcm0iLCJpbXBvcnRhbmNlIjozLCJjb25maWRlbmNlIjo3MCwiZmFtaWxpYXJpdHkiOjIsImNsb3VkIjp0cnVlLCJ2b3RlcyI6MCwic291cmNlcyI6W10sImNvdW50ZXJzIjpbXSwiZGlzcHV0ZWRCeSI6WyJwcm9ncmVzc2l2ZSJdfSx7ImlkIjoiZXgtb25rYWxvIiwicGFyZW50IjoiZXgtd2FzdGUiLCJ0ZXh0IjoiRmlubGFuZCdzIGRlZXAgdW5kZXJncm91bmQgcmVwb3NpdG9yeSBzaG93cyBwZXJtYW5lbnQgc3RvcmFnZSBjYW4gd29yayIsImltcG9ydGFuY2UiOjMsImNvbmZpZGVuY2UiOjcwLCJmYW1pbGlhcml0eSI6MywiY2xvdWQiOmZhbHNlLCJ2b3RlcyI6MCwic291cmNlcyI6W3siaWQiOiJleC1zNyIsInRpdGxlIjoiTmV3cyByZXBvcnQgb24gRmlubGFuZCdzIE9ua2FsbyByZXBvc2l0b3J5IiwidXJsIjoiIiwia2luZCI6Im5ld3MiLCJsZWFuIjoibmV1dHJhbCJ9XSwiY291bnRlcnMiOltdLCJkaXNwdXRlZEJ5IjpbXX1dfQ",
+  "code": "MMA1.eyJ2ZXJzaW9uIjoxLCJpZCI6ImV4YW1wbGUtbnVjbGVhciIsInRvcGljIjoiV2Ugc2hvdWxkIGJ1aWxkIG1vcmUgbnVjbGVhciBwb3dlciBwbGFudHMiLCJ0aGVzaXMiOiJXZSBzaG91bGQgYnVpbGQgbW9yZSBudWNsZWFyIHBvd2VyIHBsYW50cyIsInN0YW5jZSI6ImZvciIsImF1dGhvciI6IkV4YW1wbGUiLCJiYXNlZE9uIjoiIiwiY291bnRlZCI6W10sInRydXN0Ijp7InN0dWR5IjoidHJ1c3QiLCJnb3Zlcm5tZW50IjoidHJ1c3QiLCJuZXdzIjoidW5mYW1pbGlhciIsImV4cGVydCI6InRydXN0IiwicmVmZXJlbmNlIjoidHJ1c3QiLCJhZHZvY2FjeSI6ImRpc3RydXN0Iiwic29jaWFsIjoiZGlzdHJ1c3QiLCJwZXJzb25hbCI6InVuZmFtaWxpYXIifSwiY3JlYXRlZCI6IjIwMjYtMTEtMjVUMTI6MDA6MDAuMDAwWiIsInVwZGF0ZWQiOiIyMDI2LTExLTI1VDEyOjAwOjAwLjAwMFoiLCJjbGFpbXMiOlt7ImlkIjoiZXgtY2FyYm9uIiwicGFyZW50IjpudWxsLCJ0ZXh0IjoiTnVjbGVhciBwb3dlciBwcm9kdWNlcyB2ZXJ5IGxpdHRsZSBjYXJib24gb3ZlciBpdHMgd2hvbGUgbGlmZSBjeWNsZSIsImltcG9ydGFuY2UiOjUsImNvbmZpZGVuY2UiOjkwLCJmYW1pbGlhcml0eSI6NCwiY2xvdWQiOmZhbHNlLCJ2b3RlcyI6Mywic291cmNlcyI6W3siaWQiOiJleC1zMSIsInRpdGxlIjoiSVBDQyBBUjUgV29ya2luZyBHcm91cCBJSUksIEFubmV4IElJSSIsInVybCI6Imh0dHBzOi8vd3d3LmlwY2MuY2gvcmVwb3J0L2FyNS93ZzMvIiwia2luZCI6InN0dWR5IiwibGVhbiI6Im5ldXRyYWwifSx7ImlkIjoiZXgtczIiLCJ0aXRsZSI6IlVORUNFIGxpZmUgY3ljbGUgYXNzZXNzbWVudCBvZiBlbGVjdHJpY2l0eSBzb3VyY2VzICgyMDIxKSIsInVybCI6Imh0dHBzOi8vdW5lY2Uub3JnL3NlZC9kb2N1bWVudHMvMjAyMS8xMC9yZXBvcnRzL2xpZmUtY3ljbGUtYXNzZXNzbWVudC1lbGVjdHJpY2l0eS1nZW5lcmF0aW9uLW9wdGlvbnMiLCJraW5kIjoiZ292ZXJubWVudCIsImxlYW4iOiJuZXV0cmFsIn0seyJpZCI6ImV4LXMzIiwidGl0bGUiOiJPdXIgV29ybGQgaW4gRGF0YTogY2FyYm9uIGludGVuc2l0eSBvZiBlbGVjdHJpY2l0eSIsInVybCI6Imh0dHBzOi8vb3Vyd29ybGRpbmRhdGEub3JnL3NhZmVzdC1zb3VyY2VzLW9mLWVuZXJneSIsImtpbmQiOiJyZWZlcmVuY2UiLCJsZWFuIjoibmV1dHJhbCJ9XSwiY291bnRlcnMiOlt7ImlkIjoiZXgteDEiLCJ0ZXh0IjoiTWluaW5nIGFuZCBlbnJpY2hpbmcgdXJhbml1bSBoYXMgaXRzIG93biBlbWlzc2lvbnMiLCJzdHJlbmd0aCI6MiwiYW5zd2VyZWQiOnRydWV9XSwiZGlzcHV0ZWRCeSI6W10sImxpbmsiOiIifSx7ImlkIjoiZXgtc2FmZSIsInBhcmVudCI6bnVsbCwidGV4dCI6Ik51Y2xlYXIgaXMgb25lIG9mIHRoZSBzYWZlc3QgZW5lcmd5IHNvdXJjZXMgcGVyIHVuaXQgb2YgZWxlY3RyaWNpdHkiLCJpbXBvcnRhbmNlIjo0LCJjb25maWRlbmNlIjo4MCwiZmFtaWxpYXJpdHkiOjMsImNsb3VkIjpmYWxzZSwidm90ZXMiOjEsInNvdXJjZXMiOlt7ImlkIjoiZXgtczQiLCJ0aXRsZSI6Ik91ciBXb3JsZCBpbiBEYXRhOiBkZWF0aHMgcGVyIHRlcmF3YXR0LWhvdXIiLCJ1cmwiOiJodHRwczovL291cndvcmxkaW5kYXRhLm9yZy9zYWZlc3Qtc291cmNlcy1vZi1lbmVyZ3kiLCJraW5kIjoicmVmZXJlbmNlIiwibGVhbiI6Im5ldXRyYWwifSx7ImlkIjoiZXgtczUiLCJ0aXRsZSI6Ik5ld3NwYXBlciBleHBsYWluZXIgb24gbnVjbGVhciBzYWZldHkiLCJ1cmwiOiIiLCJraW5kIjoibmV3cyIsImxlYW4iOiJsZWZ0In1dLCJjb3VudGVycyI6W3siaWQiOiJleC14MiIsInRleHQiOiJDaGVybm9ieWwgYW5kIEZ1a3VzaGltYSBzaG93IGhvdyBiYWQgdGhlIHdvcnN0IGNhc2UgY2FuIGJlIiwic3RyZW5ndGgiOjQsImFuc3dlcmVkIjp0cnVlfV0sImRpc3B1dGVkQnkiOltdLCJsaW5rIjoiIn0seyJpZCI6ImV4LWNvc3QiLCJwYXJlbnQiOm51bGwsInRleHQiOiJOZXcgcmVhY3RvcnMgY2FuIGJlIGJ1aWx0IG9uIHRpbWUgYW5kIG9uIGJ1ZGdldCIsImltcG9ydGFuY2UiOjMsImNvbmZpZGVuY2UiOjc1LCJmYW1pbGlhcml0eSI6MSwiY2xvdWQiOmZhbHNlLCJ2b3RlcyI6MCwic291cmNlcyI6W3siaWQiOiJleC1zNiIsInRpdGxlIjoiQSB2aXJhbCB0aHJlYWQgYWJvdXQgc21hbGwgbW9kdWxhciByZWFjdG9ycyIsInVybCI6IiIsImtpbmQiOiJzb2NpYWwiLCJsZWFuIjoicmlnaHQifV0sImNvdW50ZXJzIjpbeyJpZCI6ImV4LXgzIiwidGV4dCI6IlZvZ3RsZSB1bml0cyAzIGFuZCA0IGluIEdlb3JnaWEgb3BlbmVkIHllYXJzIGxhdGUgYW5kIGJpbGxpb25zIG92ZXIgYnVkZ2V0Iiwic3RyZW5ndGgiOjUsImFuc3dlcmVkIjpmYWxzZX1dLCJkaXNwdXRlZEJ5IjpbInByb2dyZXNzaXZlIiwibGliZXJ0YXJpYW4iXSwibGluayI6IiJ9LHsiaWQiOiJleC13YXN0ZSIsInBhcmVudCI6bnVsbCwidGV4dCI6Ik51Y2xlYXIgd2FzdGUgY2FuIGJlIHN0b3JlZCBzYWZlbHkgZm9yIHRoZSBsb25nIHRlcm0iLCJpbXBvcnRhbmNlIjozLCJjb25maWRlbmNlIjo3MCwiZmFtaWxpYXJpdHkiOjIsImNsb3VkIjp0cnVlLCJ2b3RlcyI6MCwic291cmNlcyI6W10sImNvdW50ZXJzIjpbXSwiZGlzcHV0ZWRCeSI6WyJwcm9ncmVzc2l2ZSJdLCJsaW5rIjoiIn0seyJpZCI6ImV4LW9ua2FsbyIsInBhcmVudCI6ImV4LXdhc3RlIiwidGV4dCI6IkZpbmxhbmQncyBkZWVwIHVuZGVyZ3JvdW5kIHJlcG9zaXRvcnkgc2hvd3MgcGVybWFuZW50IHN0b3JhZ2UgY2FuIHdvcmsiLCJpbXBvcnRhbmNlIjozLCJjb25maWRlbmNlIjo3MCwiZmFtaWxpYXJpdHkiOjMsImNsb3VkIjpmYWxzZSwidm90ZXMiOjAsInNvdXJjZXMiOlt7ImlkIjoiZXgtczciLCJ0aXRsZSI6Ik5ld3MgcmVwb3J0IG9uIEZpbmxhbmQncyBPbmthbG8gcmVwb3NpdG9yeSIsInVybCI6IiIsImtpbmQiOiJuZXdzIiwibGVhbiI6Im5ldXRyYWwifV0sImNvdW50ZXJzIjpbXSwiZGlzcHV0ZWRCeSI6W10sImxpbmsiOiIifV19",
   "claims": 5,
   "thesis": "We should build more nuclear power plants"
  }

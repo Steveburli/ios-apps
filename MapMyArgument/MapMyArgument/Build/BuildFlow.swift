@@ -247,14 +247,15 @@ struct BuildFlow: View {
 
     var supportStep: some View {
         let map = draft.wrappedValue
-        let evaluation = Engine.evaluate(map)
+        let evaluation = store.evaluate(map)
         return VStack(alignment: .leading, spacing: 14) {
             heading("What holds each reason up?",
                     "Add your sources, the points underneath, and the best argument against each one. Be honest: a belief cloud is allowed, it just doesn't hold much.")
             TowerView(map: map, evaluation: evaluation)
             ForEach(map.outline) { item in
                 Button { editing = ClaimTarget(id: item.claim.id) } label: {
-                    ClaimCard(map: map, claim: item.claim, label: item.label, depth: item.depth, result: evaluation.claims[item.claim.id])
+                    ClaimCard(map: map, claim: item.claim, label: item.label, depth: item.depth, result: evaluation.claims[item.claim.id],
+                              linkedTitle: store.map(item.claim.link).map { $0.thesis.isEmpty ? $0.topic : $0.thesis })
                 }
                 .buttonStyle(.plain)
             }
