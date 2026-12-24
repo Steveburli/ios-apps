@@ -238,8 +238,12 @@ extension PlannerState {
         tasks = ordered + tasks.filter { !seen.contains($0.id) }
     }
 
+    /// Clears it all, but leaves the tabs you use where they are.
     public mutating func eraseEverything() {
+        let before = settings
         self = PlannerState()
+        settings.showTrack = before.showTrack
+        settings.showWake = before.showWake
     }
 
     // MARK: Check-ins

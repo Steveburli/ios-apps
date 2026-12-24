@@ -1,6 +1,31 @@
 import XCTest
 @testable import DoThisNowKit
 
+/// Someone new starts with three tabs; anyone who used the app before keeps all five.
+final class TabSettingTests: XCTestCase {
+    func testNewPeopleStartWithoutTrackAndWake() throws {
+        XCTAssertFalse(PlannerSettings().showTrack)
+        XCTAssertFalse(PlannerSettings().showWake)
+        let again = try JSONDecoder().decode(PlannerSettings.self, from: JSONEncoder().encode(PlannerSettings()))
+        XCTAssertFalse(again.showTrack)
+        XCTAssertFalse(again.showWake)
+    }
+
+    func testSettingsSavedBeforeKeepBothTabs() throws {
+        let old = try JSONDecoder().decode(PlannerSettings.self, from: Data("{\"wake\": 400}".utf8))
+        XCTAssertTrue(old.showTrack)
+        XCTAssertTrue(old.showWake)
+    }
+
+    func testEraseEverythingKeepsTheTabs() {
+        var state = PlannerState()
+        state.settings.showTrack = true
+        state.eraseEverything()
+        XCTAssertTrue(state.settings.showTrack)
+        XCTAssertFalse(state.settings.showWake)
+    }
+}
+
 final class BasicsTests: XCTestCase {
     func testDurations() {
         XCTAssertEqual(TimeText.duration(0), "0m")

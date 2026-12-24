@@ -183,6 +183,7 @@ struct WhatNowIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let model = AppModel.shared
+        model.finishLoading()
         model.refreshNow()
         var context = model.state.context
         context.timeMinutes = max(10, minutes)

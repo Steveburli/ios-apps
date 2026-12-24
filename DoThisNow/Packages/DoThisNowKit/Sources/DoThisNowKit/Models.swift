@@ -354,13 +354,18 @@ public struct PlannerSettings: Codable, Equatable, Sendable {
     public var timerAlerts = true
     /// The heads-up chime: "quiet", "gentle" or "bright".
     public var headsUpChime = "gentle"
+    /// The Track and Wake tabs (app only). Off for someone new, who starts with
+    /// Now, Tasks and Day; on for anyone whose settings were saved before this.
+    public var showTrack = false
+    public var showWake = false
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case wake, bed, dinnerAt, dinner, work, cafeMinutes, sound, autoFill, taskHeat, workPerBreak,
              sunCheckIn, sunRemind, sunRemindAt, planTomorrowNudge,
-             sunGoal, sunMorning, sunMorningBy, sunPace, sunWatch, sunHomeID, timerAlerts, headsUpChime
+             sunGoal, sunMorning, sunMorningBy, sunPace, sunWatch, sunHomeID, timerAlerts, headsUpChime,
+             showTrack, showWake
     }
 
     public init(from decoder: Decoder) throws {
@@ -387,6 +392,8 @@ public struct PlannerSettings: Codable, Equatable, Sendable {
         sunHomeID = try c.decodeIfPresent(String.self, forKey: .sunHomeID)
         timerAlerts = try c.decodeIfPresent(Bool.self, forKey: .timerAlerts) ?? timerAlerts
         headsUpChime = try c.decodeIfPresent(String.self, forKey: .headsUpChime) ?? headsUpChime
+        showTrack = try c.decodeIfPresent(Bool.self, forKey: .showTrack) ?? true
+        showWake = try c.decodeIfPresent(Bool.self, forKey: .showWake) ?? true
     }
 }
 
@@ -515,7 +522,7 @@ public struct PlannerState: Codable, Equatable, Sendable {
     public var suggestions: [Suggestion] = []
     /// Break time earned by focused work.
     public var breaks = BreakBank()
-    /// Meetings from locked calendars (Alignops to start), refreshed from Calendar.
+    /// Meetings from locked calendars you pick, refreshed from Calendar.
     public var meetings: [Meeting] = []
     public var meetingSettings = MeetingSettings()
     /// Track timers that start and stop by place.

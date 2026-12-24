@@ -1,6 +1,6 @@
 import Foundation
 
-/// A meeting from a locked calendar (the Alignops work calendar to start).
+/// A meeting from a locked calendar, one you picked in Settings.
 /// It keeps its exact start and end: nothing moves it, and a task dropped on
 /// top of it goes to the next open gap instead.
 public struct Meeting: Codable, Identifiable, Equatable, Sendable {
@@ -11,7 +11,7 @@ public struct Meeting: Codable, Identifiable, Equatable, Sendable {
     /// Minutes after midnight. `end` can run past 1440 into the night.
     public var start: Int
     public var end: Int
-    /// The calendar's name, such as "Alignops".
+    /// The calendar's name, such as "Work".
     public var calendar: String
 
     public init(id: String, title: String, day: CalendarDay, start: Int, end: Int, calendar: String) {
@@ -57,8 +57,8 @@ public struct Meeting: Codable, Identifiable, Equatable, Sendable {
 public struct MeetingSettings: Codable, Equatable, Sendable {
     /// Meetings come in from the locked calendars.
     public var on = false
-    /// The calendars you picked, by calendar ID. Nil means the default: every
-    /// calendar whose name has "Alignops" in it.
+    /// The calendars you picked, by calendar ID. Nil means you haven't picked
+    /// any yet, so none are locked.
     public var calendarIDs: [String]?
     /// When a meeting ends with another one coming up, a notification says how
     /// long you have and offers things that fit ("use this gap").
@@ -70,13 +70,9 @@ public struct MeetingSettings: Codable, Equatable, Sendable {
 
     public static let defaultMinGap = 5
 
-    /// Calendars whose name holds this lock by default.
-    public static let defaultName = "alignops"
-
     /// Whether a calendar's meetings are locked.
-    public func locks(calendarID: String, name: String) -> Bool {
-        if let calendarIDs { return calendarIDs.contains(calendarID) }
-        return name.lowercased().contains(Self.defaultName)
+    public func locks(calendarID: String) -> Bool {
+        calendarIDs?.contains(calendarID) ?? false
     }
 
     private enum CodingKeys: String, CodingKey { case on, calendarIDs, gapNotices, minGap }
@@ -91,6 +87,19 @@ public struct MeetingSettings: Codable, Equatable, Sendable {
 }
 
 extension PlannerState {
+    /// Older versions could lock a calendar by its name, without you picking
+    /// it. Turns the calendars the saved meetings came from into your picks,
+    /// so they stay locked. Returns whether it did.
+    @discardableResult
+    public mutating func keepCalendarsInUse(_ calendars: [(id: String, name: String)]) -> Bool {
+        guard meetingSettings.on, meetingSettings.calendarIDs == nil else { return false }
+        let used = Set(meetings.map(\.calendar).filter { !$0.isEmpty })
+        let ids = calendars.filter { used.contains($0.name) }.map(\.id)
+        guard !ids.isEmpty else { return false }
+        meetingSettings.calendarIDs = ids
+        return true
+    }
+
     /// Replaces the saved meetings with what the calendars hold now.
     /// Returns whether anything changed.
     @discardableResult

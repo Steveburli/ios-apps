@@ -22,7 +22,7 @@ extension AppModel {
 
     /// Reads Reminders again and brings the task list in line with them.
     func refreshSources() async {
-        guard !Screenshots.isActive else { return }
+        guard !Screenshots.isActive, finishLoading() else { return }
         refreshMeetings()
         await refreshSunlight()
         let reminders = RemindersSource.shared
@@ -112,6 +112,7 @@ extension AppModel {
 
     /// Tasks sent by Shortcuts or the Share button while the app was closed.
     func takeDroppedTasks() {
+        guard !waitingForFile else { return }
         let all = InboxDropbox.take()
         guard !all.isEmpty else { return }
         let raws = all.filter { $0.raw == true }

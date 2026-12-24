@@ -39,6 +39,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // Re-reads the work calendar now and then, so the "meeting's over"
         // notifications follow meetings that move while the app is closed.
         BackgroundRefresh.register()
+        // After a restart the saved files can't be read until the first unlock.
+        NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification,
+                                               object: nil, queue: .main) { _ in
+            Task { @MainActor in
+                AppModel.shared.finishLoading()
+                TripStore.shared.finishLoading()
+            }
+        }
         return true
     }
 
@@ -87,12 +95,16 @@ struct RootView: View {
             Screen { DayView() }
                 .tabItem { Label("Day", systemImage: "calendar.day.timeline.left") }
                 .tag(AppModel.Tab.day)
-            Screen { TrackView() }
-                .tabItem { Label("Track", systemImage: "stopwatch") }
-                .tag(AppModel.Tab.track)
-            Screen { WakeView() }
-                .tabItem { Label("Wake", systemImage: "alarm") }
-                .tag(AppModel.Tab.wake)
+            if model.state.settings.showTrack {
+                Screen { TrackView() }
+                    .tabItem { Label("Track", systemImage: "stopwatch") }
+                    .tag(AppModel.Tab.track)
+            }
+            if model.state.settings.showWake {
+                Screen { WakeView() }
+                    .tabItem { Label("Wake", systemImage: "alarm") }
+                    .tag(AppModel.Tab.wake)
+            }
         }
         .tint(Theme.accent)
         .overlay {
@@ -112,6 +124,13 @@ struct RootView: View {
         .sheet(item: $model.sheet) { sheet in
             SheetContent(sheet: sheet)
                 .environment(model)
+        }
+        .alert("Couldn’t open your saved tasks",
+               isPresented: Binding(get: { model.loadProblem != nil }, set: { if !$0 { model.dismissLoadProblem() } }),
+               presenting: model.loadProblem) { _ in
+            Button("OK") { model.dismissLoadProblem() }
+        } message: { problem in
+            Text(problem.message)
         }
         .fullScreenCover(item: $model.scanMode) { mode in
             ScanView(mode: mode)
@@ -150,7 +169,7 @@ struct RootView: View {
             model.tab = .day
             model.dayPage = .trip
         }
-        .onChange(of: TripStore.shared.notice) { _, notice in
+        .onChange(of: TripStore.shared.notice, initial: true) { _, notice in
             guard let notice else { return }
             model.show(notice)
             TripStore.shared.notice = nil

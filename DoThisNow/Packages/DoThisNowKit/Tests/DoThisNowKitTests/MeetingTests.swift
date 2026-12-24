@@ -1,7 +1,7 @@
 import XCTest
 @testable import DoThisNowKit
 
-/// Meetings from a locked calendar (Alignops): nothing moves them, nothing
+/// Meetings from a locked calendar: nothing moves them, nothing
 /// sits on them, and the rest of work hours stay open for your own tasks.
 final class MeetingTests: XCTestCase {
     private func block(_ id: String, _ start: Int, _ minutes: Int, on date: CalendarDay = day(10, 14)) -> TimeBlock {
@@ -9,7 +9,7 @@ final class MeetingTests: XCTestCase {
     }
 
     private func meeting(_ title: String, _ start: Int, _ end: Int, on date: CalendarDay = day(10, 14)) -> Meeting {
-        Meeting(id: title, title: title, day: date, start: start, end: end, calendar: "Alignops")
+        Meeting(id: title, title: title, day: date, start: start, end: end, calendar: "Work")
     }
 
     private func starts(_ blocks: [TimeBlock]) -> [String: Int] {
@@ -103,21 +103,37 @@ final class MeetingTests: XCTestCase {
 
     // MARK: Calendars and saving
 
-    func testAlignopsCalendarsAreLockedByDefault() {
-        let settings = MeetingSettings()
-        XCTAssertTrue(settings.locks(calendarID: "1", name: "Alignops"))
-        XCTAssertTrue(settings.locks(calendarID: "2", name: "steve@alignops.com"))
-        XCTAssertFalse(settings.locks(calendarID: "3", name: "Family"))
-        var picked = MeetingSettings()
-        picked.calendarIDs = ["3"]
-        XCTAssertTrue(picked.locks(calendarID: "3", name: "Family"))
-        XCTAssertFalse(picked.locks(calendarID: "1", name: "Alignops"))
+    func testOnlyCalendarsYouPickAreLocked() {
+        var settings = MeetingSettings()
+        XCTAssertFalse(settings.locks(calendarID: "1"))
+        settings.calendarIDs = ["3"]
+        XCTAssertTrue(settings.locks(calendarID: "3"))
+        XCTAssertFalse(settings.locks(calendarID: "1"))
+    }
+
+    func testACalendarLockedByNameBeforeStaysLocked() {
+        let calendars = [(id: "1", name: "Work"), (id: "2", name: "Family")]
+        var state = workDay([meeting("Standup", 630, 660)])
+        state.meetingSettings.calendarIDs = nil
+        XCTAssertTrue(state.keepCalendarsInUse(calendars))
+        XCTAssertEqual(state.meetingSettings.calendarIDs, ["1"])
+
+        // A pick you made yourself is never replaced.
+        state.meetingSettings.calendarIDs = ["2"]
+        XCTAssertFalse(state.keepCalendarsInUse(calendars))
+        XCTAssertEqual(state.meetingSettings.calendarIDs, ["2"])
+
+        // With no meetings to go by, it waits for you to pick.
+        var new = PlannerState()
+        new.meetingSettings.on = true
+        XCTAssertFalse(new.keepCalendarsInUse(calendars))
+        XCTAssertNil(new.meetingSettings.calendarIDs)
     }
 
     func testMeetingFromACalendarEvent() {
         let start = utc.date(from: DateComponents(year: 2026, month: 10, day: 14, hour: 13, minute: 30))!
         let made = Meeting.from(eventID: "ev", title: " Sprint review ", start: start, end: start.addingTimeInterval(3600),
-                                calendarName: "Alignops", calendar: utc)
+                                calendarName: "Work", calendar: utc)
         XCTAssertEqual(made.day, day(10, 14))
         XCTAssertEqual(made.start, 810)
         XCTAssertEqual(made.end, 870)

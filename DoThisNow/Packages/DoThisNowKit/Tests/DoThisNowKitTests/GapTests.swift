@@ -4,7 +4,7 @@ import XCTest
 /// Gaps between meetings, and what fits in them ("use this gap").
 final class GapTests: XCTestCase {
     private func meeting(_ title: String, _ start: Int, _ end: Int, on date: CalendarDay = day(10, 14)) -> Meeting {
-        Meeting(id: title, title: title, day: date, start: start, end: end, calendar: "Alignops")
+        Meeting(id: title, title: title, day: date, start: start, end: end, calendar: "Work")
     }
 
     private func withMeetings(_ meetings: [Meeting]) -> PlannerState {

@@ -2,7 +2,7 @@ import EventKit
 import DoThisNowKit
 
 /// Meetings from your calendars, read with EventKit. Only calendars you lock
-/// (Alignops to start) come in, and nothing is ever written back.
+/// come in, and nothing is ever written back.
 final class MeetingsSource: @unchecked Sendable {
     static let shared = MeetingsSource()
 
@@ -55,7 +55,7 @@ final class MeetingsSource: @unchecked Sendable {
     func fetch(settings: MeetingSettings, calendar: Calendar) -> [Meeting]? {
         guard isAuthorized else { return nil }
         let locked = store.calendars(for: .event).filter {
-            settings.locks(calendarID: $0.calendarIdentifier, name: $0.title)
+            settings.locks(calendarID: $0.calendarIdentifier)
         }
         guard !locked.isEmpty else { return [] }
         let today = calendar.startOfDay(for: Date())

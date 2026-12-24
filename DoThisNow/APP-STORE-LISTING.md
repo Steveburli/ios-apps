@@ -67,10 +67,10 @@ FEATURES
 • Light and dark mode
 
 PRIVATE BY DESIGN
-There's no account to create and there are no ads. Your tasks are saved only on your iPhone, and nothing is sent anywhere.
+There's no account to create, and there are no ads or tracking. Your tasks, timings and settings are saved on your device, and none of it goes to the person who made this app. If you plan a trip, it syncs through your own iCloud, and people you invite can see it. Place searches and travel times come from Apple Maps.
 ```
 
-**2,583 / 4,000 characters**
+**2,778 / 4,000 characters**
 
 ## 5. Keywords
 
@@ -104,7 +104,7 @@ todo,priorities,focus,procrastination,productivity,schedule,timer,errands,goals,
 | Chance-Based Activities | Gambling: **No**. Simulated Gambling: **None**. Contests: **None**. Loot Boxes: **No**. |
 | Age Categories and Override | **Not Applicable** |
 
-**Expected rating: 4+.** Why: it's a private to-do list and day planner with no web browsing, no sharing between people and no mature content. The only words in it are the ones you type.
+**Expected rating: 4+.** Why: it's a private to-do list and day planner with no web browsing and no mature content. The only thing people can share is a trip, and only with someone they invite. The only words in it are the ones you and they type.
 
 ## 8. App Privacy (the "nutrition label")
 
@@ -112,9 +112,15 @@ todo,priorities,focus,procrastination,productivity,schedule,timer,errands,goals,
 
 **Answer:** "No, we do not collect data from this app." Click **Save**, then **Publish** if the button appears.
 
-**Why:** Apple says data is "collected" only when it leaves the phone in a way that lets you or a partner access it, and that "data that is processed only on device is not 'collected'." Do This Now saves your tasks, events and settings in a file on the iPhone. It has no account, no analytics, no ads and no other company's code, and it never connects to the internet. The timer and reminder notifications are scheduled on the phone itself. The app's Settings screen already tells people "Nothing is sent anywhere," and its privacy manifest declares that no data is collected, so all three agree.
+**Why:** Apple says data is "collected" only when it leaves the phone in a way that lets you or a partner access it, and that "data that is processed only on device is not 'collected'." Do This Now saves your tasks, events, timings and settings in a file on the device. It has no account, no analytics, no ads and no other company's code. Three things use the internet, and you can't see any of them:
 
-If you ever add iCloud sync (the web version had a sync indicator), sign-in, analytics or crash reporting from another company, this answer has to change.
+- **Trips** sync through each person's own iCloud, and the people they invite can see them.
+- **Place searches and travel times** (for trips, and for places that start timers) go to Apple Maps.
+- **Reminders** you finish or change in the app are updated in Apple Reminders, which may sync through the person's own account.
+
+Where someone is, their calendar, their Apple Watch daylight and what the camera scans are only used on the device. The app's Settings screen, the description above and the privacy page need to keep saying the same thing.
+
+If you ever add texting or web-page replies, Alexa, sign-in, analytics or crash reporting from another company, this answer has to change.
 
 ## 9. Privacy policy URL
 

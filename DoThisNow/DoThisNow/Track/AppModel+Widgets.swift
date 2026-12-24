@@ -28,7 +28,7 @@ extension AppModel {
     /// Called after every change: writes what the widgets show and updates
     /// the Live Activities.
     func syncTimers() {
-        guard !Screenshots.isActive else { return }
+        guard !Screenshots.isActive, !waitingForFile else { return }
         let running = state.running.map { run in
             TimerBridge.Run(activityID: run.activityID, title: run.title,
                             symbol: state.activity(run.activityID)?.symbol ?? "timer", startedAt: run.startedAt)
@@ -56,6 +56,7 @@ extension AppModel {
 
     /// A button on a widget or the Lock Screen, run inside the app.
     func handleTimerCommand(_ command: TimerBridge.Command) {
+        guard finishLoading() else { return }
         let saved = apply(command)
         commit()
         if let saved { show("\(saved.title): \(TimeText.clock(saved.seconds)) saved") }
@@ -64,7 +65,7 @@ extension AppModel {
     /// Buttons tapped while the app couldn't run them, replayed with the
     /// times they were tapped.
     func takeTimerCommands() {
-        guard !Screenshots.isActive, TimerBridge.hasCommands else { return }
+        guard !Screenshots.isActive, !waitingForFile, TimerBridge.hasCommands else { return }
         let commands = TimerBridge.takeCommands()
         guard !commands.isEmpty else { return }
         for command in commands {

@@ -212,9 +212,9 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
                 } else if category == TimerAlertCenter.headsUpCategory {
                     model.tab = .now
                 } else if category == TimerAlertCenter.timerCategory {
-                    model.tab = timerKind == "track" ? .track : .now
+                    if timerKind == "track" { model.openTrack() } else { model.tab = .now }
                 } else if isPlace {
-                    model.tab = .track
+                    model.openTrack()
                 }
             }
             completionHandler()

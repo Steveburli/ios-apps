@@ -167,7 +167,7 @@ private struct RoutineCard: View {
                     .buttonStyle(.dtn(size: .small))
                 Button("Time my morning") {
                     model.linkRoutineToTrack()
-                    model.tab = .track
+                    model.openTrack()
                 }
                 .buttonStyle(.dtn(size: .small))
             }

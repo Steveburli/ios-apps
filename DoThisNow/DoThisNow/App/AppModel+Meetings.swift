@@ -1,8 +1,8 @@
 import SwiftUI
 import DoThisNowKit
 
-/// Work meetings from a locked calendar (Alignops to start). They keep their
-/// exact times on the Day, and tasks go around them.
+/// Work meetings from the calendars you lock. They keep their exact times on
+/// the Day, and tasks go around them.
 extension AppModel {
     /// Reads the locked calendars again and brings the saved meetings in line.
     func refreshMeetings() {
@@ -18,12 +18,13 @@ extension AppModel {
             return
         }
         meetingCalendars = source.calendars()
+        if state.keepCalendarsInUse(meetingCalendars.map { (id: $0.id, name: $0.name) }) { commit() }
         guard let fresh = source.fetch(settings: state.meetingSettings, calendar: calendar) else {
             meetingsProblem = "Couldn’t read your calendar just now. I’ll try again next time you open the app."
             return
         }
         meetingsProblem = lockedCalendarNames.isEmpty
-            ? "No work calendar picked yet. Switch on your work calendar below. A Google calendar shows up here "
+            ? "Which calendar has your work meetings? Switch it on below. A Google calendar shows up here "
                 + "once its Google account is added on your iPhone: Settings > Apps > Calendar > Calendar Accounts > Add Account > Google, with Calendars on."
             : nil
         if state.syncMeetings(fresh) { commit() }
@@ -31,7 +32,7 @@ extension AppModel {
 
     /// The names of the calendars whose meetings are locked right now.
     var lockedCalendarNames: [String] {
-        meetingCalendars.filter { state.meetingSettings.locks(calendarID: $0.id, name: $0.name) }.map(\.name)
+        meetingCalendars.filter { state.meetingSettings.locks(calendarID: $0.id) }.map(\.name)
     }
 
     /// Turns locked meetings on (asking for calendar access the first time) or off.
@@ -67,18 +68,13 @@ extension AppModel {
             + "In the Settings app, go to Apps > Do This Now > Calendars and pick Full Access, then come back and tap Check again."
     }
 
-    /// Locks or unlocks one calendar's meetings. The first pick replaces the
-    /// "anything named Alignops" default with your own list.
+    /// Locks or unlocks one calendar's meetings.
     func setCalendarLocked(_ list: SourceList, _ locked: Bool) {
-        var ids = state.meetingSettings.calendarIDs ?? lockedCalendars().map(\.id)
+        var ids = state.meetingSettings.calendarIDs ?? []
         ids.removeAll { $0 == list.id }
         if locked { ids.append(list.id) }
         state.meetingSettings.calendarIDs = ids
         commit()
         refreshMeetings()
-    }
-
-    private func lockedCalendars() -> [SourceList] {
-        meetingCalendars.filter { state.meetingSettings.locks(calendarID: $0.id, name: $0.name) }
     }
 }

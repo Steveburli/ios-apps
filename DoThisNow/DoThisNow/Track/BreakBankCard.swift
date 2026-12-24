@@ -232,7 +232,7 @@ struct BreakBalanceBar: View {
         if breaks.focus != nil || breaks.current != nil || breaks.seconds != 0 {
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 let balance = model.state.breakBalance(at: context.date, calendar: model.calendar)
-                Button { model.tab = .track } label: {
+                Button { model.openTrack() } label: {
                     HStack(spacing: 10) {
                         Image(systemName: breaks.current != nil ? "cup.and.saucer" : breaks.focus != nil ? "timer" : "banknote")
                             .foregroundStyle(Theme.accent)

@@ -50,7 +50,9 @@ final class TripStore: CKSyncEngineDelegate {
     @ObservationIgnored private var sharedEngine: CKSyncEngine?
     @ObservationIgnored private var privateState: CKSyncEngine.State.Serialization?
     @ObservationIgnored private var sharedState: CKSyncEngine.State.Serialization?
-    @ObservationIgnored private let fileURL: URL
+    @ObservationIgnored private var saveFile: SaveFile<Snapshot>
+    /// The file can't be read yet (the iPhone hasn't been unlocked since a restart).
+    @ObservationIgnored private var waitingForFile = false
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var asking: Set<String> = []
 
@@ -65,17 +67,22 @@ final class TripStore: CKSyncEngineDelegate {
     private init() {
         let folder = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                    appropriateFor: nil, create: true)) ?? FileManager.default.temporaryDirectory
-        fileURL = folder.appendingPathComponent("trips.json")
+        saveFile = SaveFile(url: folder.appendingPathComponent("trips.json"))
         if Screenshots.isActive {
             // Unsigned screenshot builds have no iCloud access, so use the example trip instead.
             loadScreenshotData()
             return
         }
-        load()
         selectedTripID = UserDefaults.standard.string(forKey: "selectedTrip")
-        if trips.values.contains(where: { !$0.trip.isExample }) {
-            startEngines()
-        }
+        load(giveUp: false)
+    }
+
+    /// Reads the file again if it couldn't be read at launch. Returns whether the trips are in.
+    @discardableResult
+    func finishLoading() -> Bool {
+        guard waitingForFile else { return true }
+        load(giveUp: UIApplication.shared.isProtectedDataAvailable)
+        return !waitingForFile
     }
 
     /// Made on first use. Screenshot builds never touch it, because they aren't entitled to iCloud.
@@ -345,6 +352,10 @@ final class TripStore: CKSyncEngineDelegate {
 
     /// Joins a trip from an iCloud invitation link.
     func accept(_ metadata: CKShare.Metadata) async {
+        guard finishLoading() else {
+            notice = "Couldn’t open that trip yet. Unlock your iPhone and tap the link again."
+            return
+        }
         startEngines()
         do {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -372,7 +383,7 @@ final class TripStore: CKSyncEngineDelegate {
     // MARK: Syncing
 
     func refresh() async {
-        guard !Screenshots.isActive, privateEngine != nil else { return }
+        guard !Screenshots.isActive, finishLoading(), privateEngine != nil else { return }
         await refreshAccountStatus()
         try? await privateEngine?.fetchChanges()
         try? await sharedEngine?.fetchChanges()
@@ -650,6 +661,7 @@ final class TripStore: CKSyncEngineDelegate {
         stops = stops.filter { keep.contains($0.value.stop.tripID) }
         privateState = nil
         sharedState = nil
+        saveFile.deleteCopies()
         privateEngine = nil
         sharedEngine = nil
         startEngines()
@@ -658,9 +670,30 @@ final class TripStore: CKSyncEngineDelegate {
 
     // MARK: Local file
 
-    private func load() {
-        guard let data = try? Data(contentsOf: fileURL),
-              let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data) else { return }
+    /// A file that won't open is kept aside and never saved over.
+    private func load(giveUp: Bool) {
+        waitingForFile = false
+        switch saveFile.load(giveUp: giveUp) {
+        case .empty:
+            break
+        case .loaded(let snapshot):
+            use(snapshot)
+        case .restored(let snapshot):
+            use(snapshot)
+            notice = "Your saved trips wouldn’t open, so this is the backup copy. Your last few changes may be missing."
+        case .damaged:
+            notice = "Your saved trips wouldn’t open. Trips saved in iCloud will come back on their own."
+            // Starting fresh fetches every trip again.
+            startEngines()
+        case .unavailable:
+            waitingForFile = true
+        }
+        if trips.values.contains(where: { !$0.trip.isExample }) {
+            startEngines()
+        }
+    }
+
+    private func use(_ snapshot: Snapshot) {
         trips = Dictionary(snapshot.trips.map { ($0.trip.id, $0) }, uniquingKeysWith: { _, last in last })
         stops = Dictionary(snapshot.stops.map { ($0.stop.id, $0) }, uniquingKeysWith: { _, last in last })
         legs = snapshot.legs
@@ -680,12 +713,10 @@ final class TripStore: CKSyncEngineDelegate {
     }
 
     func writeNow() {
-        guard !Screenshots.isActive else { return }
+        guard !Screenshots.isActive, finishLoading() else { return }
         let snapshot = Snapshot(trips: Array(trips.values), stops: Array(stops.values), legs: legs,
                                 privateState: privateState, sharedState: sharedState)
-        if let data = try? JSONEncoder().encode(snapshot) {
-            try? data.write(to: fileURL, options: .atomic)
-        }
+        try? saveFile.save(snapshot)
     }
 
     // MARK: Screenshot sample data

@@ -15,9 +15,9 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>Do This Now reads your Apple Watch’s Time in Daylight so the sunlight card can count your time outside on its own. It only reads, and nothing leaves your phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Do This Now uses where you are to work out travel times when you tap “We’re off schedule” on a trip, and to start and stop Track timers at places you choose. It isn’t saved or sent anywhere.</string>
+	<string>Do This Now uses where you are to see what still fits when you tap “We’re off schedule” on a trip, to work out sunrise and sunset, and to save a place you choose. It stays on your device.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>To start and stop Track timers when you arrive at or leave places you choose, like starting “Gym” when you leave home, even with the app closed. Do This Now only checks those places, and where you are isn’t saved or sent anywhere.</string>
+	<string>To start and stop Track timers when you arrive at or leave places you choose, like starting “Gym” when you leave home, even with the app closed. Do This Now only checks those places, and where you are stays on your device.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>CKSharingSupported</key>

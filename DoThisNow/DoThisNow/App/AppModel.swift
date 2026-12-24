@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import Observation
 import DoThisNowKit
 
@@ -143,6 +144,23 @@ final class AppModel {
 
     enum SideListMode: String { case inbox, tasks }
 
+    /// What happened when the saved file wouldn't open.
+    enum LoadProblem: String {
+        /// The backup was used.
+        case restored
+        /// There was no usable backup, so the app started empty.
+        case damaged
+
+        var message: String {
+            switch self {
+            case .restored:
+                return "Your saved tasks wouldn’t open, so this is the backup copy. Your last few changes may be missing. The file that wouldn’t open is kept on this iPhone."
+            case .damaged:
+                return "Your saved tasks wouldn’t open, and there was no backup to use, so the app started empty. The file is kept on this iPhone. Don’t delete the app, because that erases it. Tasks from Reminders come back once Reminders is connected again."
+            }
+        }
+    }
+
     struct Toast: Identifiable, Equatable {
         let id = UUID()
         let message: String
@@ -209,11 +227,19 @@ final class AppModel {
     let formats: Formats
     @ObservationIgnored private var skip: Set<String> = []
     @ObservationIgnored private var drag: (id: String, startArrive: Double, push: Double)?
-    @ObservationIgnored private let fileURL: URL
+    @ObservationIgnored private var saveFile: SaveFile<PlannerState>
+    /// The saved file is there but can't be read yet (the iPhone restarted and
+    /// hasn't been unlocked). Nothing is saved, rung or cleared until it is.
+    @ObservationIgnored private(set) var waitingForFile = false
+    /// Set when the saved file wouldn't open, until you've seen the message.
+    private(set) var loadProblem: LoadProblem? {
+        didSet { UserDefaults.standard.set(loadProblem?.rawValue, forKey: Keys.loadProblem) }
+    }
 
     private enum Keys {
         static let tab = "tab"
         static let dayFullScreen = "dayFullScreen"
+        static let loadProblem = "loadProblem"
     }
 
     init() {
@@ -227,26 +253,69 @@ final class AppModel {
 
         let folder = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                    appropriateFor: nil, create: true)) ?? FileManager.default.temporaryDirectory
-        fileURL = folder.appendingPathComponent(Screenshots.isActive ? "screenshots.json" : "planner.json")
+        saveFile = SaveFile(url: folder.appendingPathComponent(Screenshots.isActive ? "screenshots.json" : "planner.json"))
         if Screenshots.isActive {
             var sample = PlannerState()
             sample.loadExamples(now: now, calendar: calendar)
             sample.context.timeMinutes = 60
             state = sample
+            _ = saveFile.load(giveUp: true)
             loadSomedayExample()
             openScreenshotScreen()
-        } else if let data = try? Data(contentsOf: fileURL),
-                  let saved = try? JSONDecoder().decode(PlannerState.self, from: data) {
-            state = saved
         } else {
             state = PlannerState()
+            loadProblem = UserDefaults.standard.string(forKey: Keys.loadProblem).flatMap { LoadProblem(rawValue: $0) }
+            load(giveUp: false)
         }
+        if !waitingForFile { afterLoading() }
+    }
+
+    /// Reads the saved file. One that won't open is kept aside, never saved over.
+    private func load(giveUp: Bool) {
+        waitingForFile = false
+        switch saveFile.load(giveUp: giveUp) {
+        case .empty:
+            break
+        case .loaded(let saved):
+            state = saved
+        case .restored(let saved):
+            state = saved
+            loadProblem = .restored
+        case .damaged:
+            // Someone who used the app before keeps every tab.
+            state.settings.showTrack = true
+            state.settings.showWake = true
+            loadProblem = .damaged
+        case .unavailable:
+            waitingForFile = true
+        }
+    }
+
+    private func afterLoading() {
         if state.settings.sunCheckIn && !Screenshots.isActive {
             state.ensureOutsideActivity()
         }
+        leaveHiddenTab()
         takeDroppedTasks()
         takeTimerCommands()
         syncTimers()
+    }
+
+    /// Reads the saved file again if it couldn't be read at launch. Returns
+    /// whether the saved tasks are in. Call only once the app has launched.
+    @discardableResult
+    func finishLoading() -> Bool {
+        guard waitingForFile else { return true }
+        load(giveUp: UIApplication.shared.isProtectedDataAvailable)
+        guard !waitingForFile else { return false }
+        afterLoading()
+        // Replays any place crossings that arrived in the meantime.
+        PlaceWatcher.shared.attach(self)
+        return true
+    }
+
+    func dismissLoadProblem() {
+        loadProblem = nil
     }
 
     /// Goes to the screen named by `-screenshots`: now, pick, doing, tasks, day,
@@ -322,12 +391,14 @@ final class AppModel {
             openDayTab()
             dayPage = .trip
         case "track":
+            state.settings.showTrack = true
             tab = .track
             state.running = RunningTimer(activityID: state.activities.first?.id, title: state.activities.first?.name ?? "Shower",
                                          startedAt: now.addingTimeInterval(-7 * 60 - 12))
             state.breaks.day = today
             state.breaks.seconds = 18 * 60
         case "places":
+            state.settings.showTrack = true
             tab = .track
             loadPlaceExample()
             sheet = .places
@@ -361,6 +432,7 @@ final class AppModel {
             state.blocks.append(TimeBlock(ref: SourceRef(.inbox, "stage-example"), title: "Movie night", day: next,
                                           start: state.settings.bed - 60, minutes: 120))
         case "wake":
+            state.settings.showWake = true
             tab = .wake
             state.wake.alarm.on = true
             state.wake.alarm.codes = [WakeCode(name: "Toothpaste", payload: "screenshot")]
@@ -402,12 +474,12 @@ final class AppModel {
     // MARK: Saving
 
     func commit() {
+        guard finishLoading() else { return }
         pushReminderChanges()
         state.updatedAt = Date()
         state.prune(now: Date(), calendar: calendar)
         do {
-            let data = try JSONEncoder().encode(state)
-            try data.write(to: fileURL, options: .atomic)
+            try saveFile.save(state)
         } catch {
             show("Couldn’t save just now. Your change will be saved with the next one.")
         }
@@ -428,6 +500,7 @@ final class AppModel {
 
     /// Called every second while the app is open.
     func tick(_ date: Date = Date()) {
+        guard finishLoading() else { return }
         if Int(date.timeIntervalSince1970 / 60) != Int(now.timeIntervalSince1970 / 60) {
             now = date
             if dayShown < today { dayShown = today }
@@ -756,14 +829,32 @@ final class AppModel {
 
     func eraseEverything() {
         state.eraseEverything()
+        saveFile.deleteCopies()
         nowStep = .ask
         sheet = nil
         commit()
         show("Everything erased")
     }
 
+    /// Goes to the Track tab, bringing it back if it's switched off.
+    func openTrack() {
+        if !state.settings.showTrack {
+            state.settings.showTrack = true
+            commit()
+        }
+        tab = .track
+    }
+
+    /// Back to Now when the tab you're on is switched off in Settings.
+    private func leaveHiddenTab() {
+        if (tab == .track && !state.settings.showTrack) || (tab == .wake && !state.settings.showWake) {
+            tab = .now
+        }
+    }
+
     func saveSettings(_ settings: PlannerSettings) {
         state.settings = settings
+        leaveHiddenTab()
         sheet = nil
         commit()
         show("Settings saved")

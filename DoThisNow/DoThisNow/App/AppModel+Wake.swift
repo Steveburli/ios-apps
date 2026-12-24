@@ -10,6 +10,8 @@ extension AppModel {
 
     /// Keeps the phone's alarms matching the plan. Cheap when nothing changed.
     func syncAlarms() {
+        // With nothing loaded yet, this would cancel the alarm that's set.
+        guard !waitingForFile else { return }
         WakeAlarms.sync(engine.alarmFires(), scan: state.wake.alarm.needsScan)
     }
 

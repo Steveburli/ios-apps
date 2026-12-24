@@ -19,7 +19,7 @@ final class PlaceWatcher: NSObject, CLLocationManagerDelegate {
 
     @ObservationIgnored private let manager = CLLocationManager()
     @ObservationIgnored private weak var model: AppModel?
-    /// Crossings that arrived before the model was attached.
+    /// Crossings that arrived before the model was attached, or before its file could be read.
     @ObservationIgnored private var waiting: [(String, PlaceCrossing, Date)] = []
     private static let prefix = "place-"
 
@@ -35,6 +35,8 @@ final class PlaceWatcher: NSObject, CLLocationManagerDelegate {
 
     func attach(_ model: AppModel) {
         self.model = model
+        // Tries again when the saved places can be read.
+        guard model.finishLoading() else { return }
         let pending = waiting
         waiting = []
         for (id, crossing, at) in pending {
@@ -96,7 +98,7 @@ final class PlaceWatcher: NSObject, CLLocationManagerDelegate {
         guard region.identifier.hasPrefix(Self.prefix) else { return }
         let id = String(region.identifier.dropFirst(Self.prefix.count))
         let now = Date()
-        if let model {
+        if let model, model.finishLoading() {
             model.placeCrossed(id, crossing, at: now)
         } else {
             waiting.append((id, crossing, now))

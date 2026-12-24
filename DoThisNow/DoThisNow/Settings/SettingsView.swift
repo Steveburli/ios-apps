@@ -38,6 +38,15 @@ struct SettingsView: View {
                     Text("Where tasks come from")
                 }
 
+                Section {
+                    Toggle("Track", isOn: $draft.showTrack)
+                    Toggle("Wake", isOn: $draft.showWake)
+                } header: {
+                    Text("Extra tabs")
+                } footer: {
+                    Text("Track has one-tap timers, break time and timers that start by place. Wake works out when to get up and rings your alarm. Switching a tab off only hides it: your timings stay, and an alarm you’ve set still rings.")
+                }
+
                 Section("Your day") {
                     MinuteOfDayPicker(title: "I wake up at", minutes: $draft.wake)
                     MinuteOfDayPicker(title: "Bedtime", minutes: $draft.bed)
@@ -90,7 +99,7 @@ struct SettingsView: View {
                         }
                         ForEach(model.meetingCalendars) { list in
                             Toggle(list.name, isOn: Binding(
-                                get: { model.state.meetingSettings.locks(calendarID: list.id, name: list.name) },
+                                get: { model.state.meetingSettings.locks(calendarID: list.id) },
                                 set: { model.setCalendarLocked(list, $0) }))
                         }
                         Toggle("Tell me when a meeting ends", isOn: Binding(
@@ -112,7 +121,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Work meetings")
                 } footer: {
-                    Text("Meetings from the calendars switched on here (Alignops to start) keep their exact times and show a lock. You can still put tasks in work hours: anything dropped on a meeting moves to the next open gap. When a meeting ends and another is coming up, a notification says how long you have and offers a break, a walk or tasks that fit.")
+                    Text("Meetings from the calendars you switch on here keep their exact times and show a lock. You can still put tasks in work hours: anything dropped on a meeting moves to the next open gap. When a meeting ends and another is coming up, a notification says how long you have and offers a break, a walk or tasks that fit.")
                 }
 
                 Section {
@@ -224,7 +233,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Text("Your tasks are saved on this iPhone and nothing is sent anywhere. Deleting the app erases everything here, but not what’s in Reminders.")
+                    Text("Your tasks, timings and settings are saved on this device, and none of it goes to the person who made this app. There are no accounts, ads or tracking. If you plan a trip, it syncs through your own iCloud, and people you invite can see it. Place searches and travel times come from Apple Maps. Deleting the app erases what’s saved here, but not Reminders or trips in iCloud.")
                         .font(.footnote)
                         .foregroundStyle(Theme.ink2)
                     if model.state.hasExamples {
