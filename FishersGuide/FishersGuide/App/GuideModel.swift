@@ -75,6 +75,9 @@ final class GuideModel {
     /// The stop whose detail sheet is open.
     var selectedStopID: String?
 
+    /// The real engine and history, set aside while a demo drive uses throwaway ones, so the
+    /// demo never counts a story as heard.
+    @ObservationIgnored private var setAside: (engine: TriggerEngine, history: [Heard])?
     @ObservationIgnored private var demoTask: Task<Void, Never>?
     private(set) var demoElapsed: TimeInterval = 0
     @ObservationIgnored private var demoStart = Date()
@@ -108,6 +111,13 @@ final class GuideModel {
             guard let self, let fix = self.lastFix, self.isTouring else { return }
             self.handle(fix)
         }
+        narrator.onCutOff = { [weak self] narration in
+            guard let self, self.isTouring, !narration.isTeaser else { return }
+            // Hardly heard: let it play again if you're still near once the audio is free.
+            self.engine.forget(narration.stopID)
+            if let i = self.history.firstIndex(where: { $0.stopID == narration.stopID }) { self.history[i].missed = true }
+            self.save()
+        }
         narrator.onSkipRequest = { [weak self] in self?.skip() }
         location.onFix = { [weak self] fix in
             guard let self, self.isTouring, self.source == .gps else { return }
@@ -125,6 +135,9 @@ final class GuideModel {
         case .gps:
             location.start()
         case .demo:
+            setAside = (engine, history)
+            engine = TriggerEngine(settings: settings.trigger)
+            history = []
             startDemo()
         }
     }
@@ -136,7 +149,18 @@ final class GuideModel {
         location.stop()
         narrator.stop()
         upNext = nil
-        if source == .demo { lastFix = nil }
+        if source == .demo { clearDemo() }
+    }
+
+    /// Forgets the pretend car and everything it "heard".
+    private func clearDemo() {
+        lastFix = nil
+        upNext = nil
+        guard let real = setAside else { return }
+        setAside = nil
+        engine = real.engine
+        engine.settings = settings.trigger
+        history = real.history
     }
 
     // MARK: - Deciding what to say
@@ -152,6 +176,10 @@ final class GuideModel {
             upNext = next
             return
         }
+
+        // On a call, or something else has the audio: nothing is marked heard, so a stop
+        // still nearby afterwards plays then.
+        guard narrator.canStartStory() else { return }
 
         if let waiting = upNext {
             upNext = nil
@@ -216,6 +244,8 @@ final class GuideModel {
     func resetHistory() {
         engine.resetHistory()
         history = []
+        setAside?.engine.resetHistory()
+        setAside?.history = []
         upNext = nil
         save()
     }
@@ -307,6 +337,7 @@ final class GuideModel {
                 guard let fix = self.simulator.fix(at: self.demoElapsed, start: self.demoStart) else {
                     // The drive is over; let the last story finish.
                     self.isTouring = false
+                    self.clearDemo()
                     return
                 }
                 self.handle(fix)
@@ -348,9 +379,10 @@ final class GuideModel {
         GuideModel.store(settings, key: Keys.settings, in: defaults)
     }
 
+    /// Always saves the real drive's record, never a demo's.
     private func save() {
-        GuideModel.store(engine.played, key: Keys.played, in: defaults)
-        GuideModel.store(Array(history.prefix(200)), key: Keys.history, in: defaults)
+        GuideModel.store((setAside?.engine ?? engine).played, key: Keys.played, in: defaults)
+        GuideModel.store(Array((setAside?.history ?? history).prefix(200)), key: Keys.history, in: defaults)
     }
 
     private static func load<T: Decodable>(_ type: T.Type, key: String, from defaults: UserDefaults) -> T? {

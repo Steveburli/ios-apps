@@ -33,6 +33,14 @@ final class TourTests: XCTestCase {
         XCTAssertNil(stop.teaser)
     }
 
+    /// Parents get a chance to skip before the Klan trial.
+    func testCourthouseStoryWarnsParentsFirst() throws {
+        let story = try XCTUnwrap(Tour.bundledFishers().stop(id: "courthouse-square")).narration
+        let warning = try XCTUnwrap(story.range(of: "press Skip"))
+        let trial = try XCTUnwrap(story.range(of: "Klan"))
+        XCTAssertLessThan(warning.lowerBound, trial.lowerBound)
+    }
+
     func testDemoDriveHearsMostStops() throws {
         let tour = try Tour.bundledFishers()
         let sim = RouteSimulator(waypoints: tour.demoRoute, speed: 22)
