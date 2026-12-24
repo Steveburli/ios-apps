@@ -89,10 +89,12 @@ extension PlannerState {
 
     /// Drops heads-ups whose day has passed or whose task or event is gone.
     mutating func pruneHeadsUps(today: CalendarDay) {
+        let taskIDs = Set(tasks.map(\.id))
+        let events = self.events
         headsUps.removeAll { item in
             switch item.ref {
             case .task:
-                return item.day < today || task(item.refID) == nil
+                return item.day < today || !taskIDs.contains(item.refID)
             case .event:
                 guard let event = events.first(where: { $0.id == item.refID }) else { return true }
                 return event.day < today
