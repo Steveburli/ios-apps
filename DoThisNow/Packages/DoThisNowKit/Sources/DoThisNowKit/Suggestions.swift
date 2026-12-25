@@ -23,9 +23,15 @@ public struct Suggestion: Codable, Identifiable, Equatable, Sendable {
     public var oldTier: Int
     /// The tier her new priority gave it.
     public var newTier: Int?
+    /// Set on a reply to a plan you shared: the matching `TaskComment`'s ID.
+    public var replyID: String?
+    /// What the plan called it, for a reply to something finished or renamed since.
+    public var title: String?
+
+    public var isReply: Bool { replyID != nil }
 
     public init(id: String = newID(), taskID: String, kind: Kind, at: Date, from: String, text: String = "",
-                before: String = "", oldTier: Int, newTier: Int? = nil) {
+                before: String = "", oldTier: Int, newTier: Int? = nil, replyID: String? = nil, title: String? = nil) {
         self.id = id
         self.taskID = taskID
         self.kind = kind
@@ -35,9 +41,11 @@ public struct Suggestion: Codable, Identifiable, Equatable, Sendable {
         self.before = before
         self.oldTier = oldTier
         self.newTier = newTier
+        self.replyID = replyID
+        self.title = title
     }
 
-    private enum CodingKeys: String, CodingKey { case id, taskID, kind, at, from, text, before, oldTier, newTier }
+    private enum CodingKeys: String, CodingKey { case id, taskID, kind, at, from, text, before, oldTier, newTier, replyID, title }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -49,7 +57,9 @@ public struct Suggestion: Codable, Identifiable, Equatable, Sendable {
                   text: try c.decodeIfPresent(String.self, forKey: .text) ?? "",
                   before: try c.decodeIfPresent(String.self, forKey: .before) ?? "",
                   oldTier: try c.decodeIfPresent(Int.self, forKey: .oldTier) ?? 3,
-                  newTier: try c.decodeIfPresent(Int.self, forKey: .newTier))
+                  newTier: try c.decodeIfPresent(Int.self, forKey: .newTier),
+                  replyID: try c.decodeIfPresent(String.self, forKey: .replyID),
+                  title: try c.decodeIfPresent(String.self, forKey: .title))
     }
 
     /// "Changed by my wife" for a list labeled "From my wife".
@@ -87,10 +97,11 @@ extension PlannerState {
         return label
     }
 
-    /// Suggestions on tasks that are still open, newest first.
+    /// Suggestions on tasks that are still open, and every reply you haven't
+    /// answered, newest first.
     public var pendingSuggestions: [Suggestion] {
         let open = Set(activeTasks.map(\.id))
-        return suggestions.filter { open.contains($0.taskID) }.sorted { $0.at > $1.at }
+        return suggestions.filter { open.contains($0.taskID) || $0.isReply }.sorted { $0.at > $1.at }
     }
 
     /// The waiting priority change on a task, for its "Changed by" tag.
@@ -119,7 +130,7 @@ extension PlannerState {
             updateTask(task.id) { $0.tier = newTier }
         }
         guard reminder.notes != task.notes else { return }
-        if let index = suggestions.firstIndex(where: { $0.taskID == task.id && $0.kind == .note }) {
+        if let index = suggestions.firstIndex(where: { $0.taskID == task.id && $0.kind == .note && !$0.isReply }) {
             // One note per task until you answer: everything added since the notes you last saw.
             let added = Suggestion.addedText(old: suggestions[index].before, new: reminder.notes)
             if added.isEmpty {
@@ -139,14 +150,24 @@ extension PlannerState {
 
     /// Keep her change (or, for a note, "Got it").
     public mutating func approveSuggestion(_ id: String) {
+        if let reply = suggestions.first(where: { $0.id == id && $0.isReply }),
+           let index = inboxItems.firstIndex(where: { $0.id == reply.taskID }) {
+            // An Inbox item has no comments of its own, so her words join its notes.
+            let line = "\(reply.from): \(reply.text)"
+            inboxItems[index].notes += (inboxItems[index].notes.isEmpty ? "" : "\n") + line
+        }
         suggestions.removeAll { $0.id == id }
     }
 
-    /// Put the priority back where it was. A note is just set aside.
+    /// Put the priority back where it was. A note is just set aside, and a
+    /// reply's words come off the task again.
     public mutating func denySuggestion(_ id: String) {
         guard let suggestion = suggestions.first(where: { $0.id == id }) else { return }
         if suggestion.kind == .priority {
             updateTask(suggestion.taskID) { $0.tier = suggestion.oldTier }
+        }
+        if let replyID = suggestion.replyID {
+            updateTask(suggestion.taskID) { $0.comments.removeAll { $0.id == replyID } }
         }
         suggestions.removeAll { $0.id == id }
     }
@@ -158,9 +179,10 @@ extension PlannerState {
         suggestions.removeAll { $0.id == id || ($0.taskID == suggestion.taskID && $0.kind == .priority) }
     }
 
-    /// Drops suggestions on tasks that are finished, let go, or gone.
+    /// Drops suggestions on tasks that are finished, let go, or gone. Replies
+    /// stay until you answer them, so her words are never lost unread.
     mutating func pruneSuggestions() {
         let open = Set(activeTasks.map(\.id))
-        suggestions.removeAll { !open.contains($0.taskID) }
+        suggestions.removeAll { !open.contains($0.taskID) && !$0.isReply }
     }
 }

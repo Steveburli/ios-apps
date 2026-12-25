@@ -2,7 +2,8 @@ import SwiftUI
 import DoThisNowKit
 
 /// Changes made in a shared Reminders list, such as "From my wife": a new
-/// priority to keep, put back, or adjust, and notes to read.
+/// priority to keep, put back, or adjust, and notes to read. Replies to a plan
+/// you shared show here too, to keep on the task or take off it.
 struct SuggestionsCard: View {
     @Environment(AppModel.self) private var model
     let suggestions: [Suggestion]
@@ -27,7 +28,7 @@ private struct SuggestionRow: View {
     let suggestion: Suggestion
 
     var body: some View {
-        let title = model.state.task(suggestion.taskID)?.title ?? ""
+        let title = model.state.task(suggestion.taskID)?.title ?? suggestion.title ?? ""
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.body.weight(.semibold))
@@ -65,6 +66,14 @@ private struct SuggestionRow: View {
                 .buttonStyle(.dtn(size: .small))
                 .accessibilityHint("Back to \(Tier.name(suggestion.oldTier))")
             tierMenu("Pick another")
+        case .note where suggestion.isReply:
+            Button("Keep it") { model.approveSuggestion(id) }
+                .buttonStyle(.dtn(.primary, size: .small))
+                .accessibilityHint("Her words stay on the task")
+            Button("No thanks") { model.denySuggestion(id) }
+                .buttonStyle(.dtn(size: .small))
+                .accessibilityHint("Takes her words off the task")
+            if model.state.task(suggestion.taskID)?.isActive == true { tierMenu("Change priority") }
         case .note:
             Button("Got it") { model.approveSuggestion(id) }
                 .buttonStyle(.dtn(.primary, size: .small))

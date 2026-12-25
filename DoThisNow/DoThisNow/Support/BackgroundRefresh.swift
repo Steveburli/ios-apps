@@ -3,7 +3,7 @@ import DoThisNowKit
 
 /// A background app refresh that re-reads the locked work calendars, so the
 /// notifications at the end of each meeting stay right when a meeting moves
-/// and the app isn't opened. iOS decides when it runs; the app asks for
+/// and the app isn't opened. It also picks up replies to a shared plan. iOS decides when it runs; the app asks for
 /// about once an hour.
 enum BackgroundRefresh {
     static let identifier = "com.steveburlison.dothisnow.refresh"
@@ -36,6 +36,7 @@ enum BackgroundRefresh {
                 model.refreshMeetings()
                 model.commit()
             }
+            await model.refreshReplies(inBackground: true)
             task.setTaskCompleted(success: true)
         }
         task.expirationHandler = {

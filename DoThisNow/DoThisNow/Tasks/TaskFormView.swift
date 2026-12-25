@@ -133,6 +133,26 @@ struct TaskFormView: View {
 
                 HeadsUpSection(draft: $headsUp, pickTime: true)
 
+                if let task = original.flatMap({ model.state.task($0.id) }), !task.comments.isEmpty {
+                    Section {
+                        ForEach(task.comments) { comment in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(comment.text)
+                                    .foregroundStyle(Theme.ink)
+                                (Text(comment.from) + Text(" · ")
+                                    + Text(comment.at, format: .dateTime.month(.abbreviated).day().hour().minute()))
+                                    .font(.caption)
+                                    .foregroundStyle(Theme.ink3)
+                            }
+                        }
+                        .onDelete { offsets in
+                            for index in offsets { model.deleteComment(task.comments[index].id, on: task.id) }
+                        }
+                    } header: {
+                        Text("Replies to your plan")
+                    }
+                }
+
                 Section("Notes") {
                     TextField("Optional", text: $draft.notes, axis: .vertical)
                         .lineLimit(3...8)
@@ -210,6 +230,8 @@ struct TaskFormView: View {
         task.notes = task.notes.trimmingCharacters(in: .whitespacesAndNewlines)
         task.deadline = hasDeadline ? CalendarDay(deadline, calendar: model.calendar) : nil
         task.isExample = false
+        // A reply can arrive, or be deleted, while this form is open.
+        task.comments = model.state.task(task.id)?.comments ?? task.comments
         model.save(task)
         model.saveHeadsUp(headsUp, ref: .task, refID: task.id, title: task.title)
     }

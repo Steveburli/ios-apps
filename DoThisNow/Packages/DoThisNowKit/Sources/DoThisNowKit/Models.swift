@@ -167,6 +167,9 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
     public var area: TaskArea?
     /// A tag like "From my wife", for tasks imported from a note.
     public var label: String?
+    /// Replies to a plan you shared (see `PlanShare`), oldest first. Kept apart from
+    /// `notes`, which a reminder overwrites.
+    public var comments: [TaskComment] = []
 
     public init(id: String = newID(), title: String, created: Date) {
         self.id = id
@@ -182,7 +185,7 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
         case id, title, kind, tier, places, estimate, weekly, minBlock, place, deadline, stakes, binge,
              maxSession, focus, posture, outside, tv, notes, isExample, created, spent, lastDone, done,
              doneAt, archived, snoozeUntil, snoozes, remindSeen, nudgeUntil, reminderID, reminderClosed, reminderListID,
-             reminderPriority, area, label
+             reminderPriority, area, label, comments
     }
 
     public init(from decoder: Decoder) throws {
@@ -222,6 +225,7 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
         reminderPriority = try c.decodeIfPresent(Int.self, forKey: .reminderPriority)
         area = try c.decodeIfPresent(TaskArea.self, forKey: .area)
         label = try c.decodeIfPresent(String.self, forKey: .label)
+        comments = try c.decodeIfPresent([TaskComment].self, forKey: .comments) ?? []
     }
 }
 
@@ -547,6 +551,8 @@ public struct PlannerState: Codable, Equatable, Sendable {
     public var headsUps: [HeadsUp] = []
     /// Places and things to do in certain situations.
     public var outings: [Outing] = []
+    /// Plans you texted a link to, while replies can still arrive.
+    public var sharedPlans: [SharedPlan] = []
     public var updatedAt = Date(timeIntervalSince1970: 0)
 
     public init() {}
@@ -554,7 +560,7 @@ public struct PlannerState: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case tasks, events, log, days, settings, context, cafeDismissed, active, blocks, inboxItems, inbox,
              activities, timings, running, wake, suggestions, breaks, meetings, meetingSettings, placeTimers, workLife, someday,
-             sunlight, rawTasks, noteSources, stages, stageOK, routines, headsUps, outings, updatedAt
+             sunlight, rawTasks, noteSources, stages, stageOK, routines, headsUps, outings, sharedPlans, updatedAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -589,6 +595,7 @@ public struct PlannerState: Codable, Equatable, Sendable {
         routines = try c.decodeIfPresent([Routine].self, forKey: .routines) ?? []
         headsUps = try c.decodeIfPresent([HeadsUp].self, forKey: .headsUps) ?? []
         outings = try c.decodeIfPresent([Outing].self, forKey: .outings) ?? []
+        sharedPlans = try c.decodeIfPresent([SharedPlan].self, forKey: .sharedPlans) ?? []
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date(timeIntervalSince1970: 0)
     }
 
@@ -650,6 +657,7 @@ public struct PlannerState: Codable, Equatable, Sendable {
         pruneSomeday(today: today, calendar: calendar)
         pruneSunlight(today: today, calendar: calendar)
         pruneHeadsUps(today: today)
+        pruneSharedPlans(now: now)
         stages.removeAll { stage in stage.day.map { $0 < eventCutoff } ?? false }
     }
 }

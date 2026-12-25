@@ -1,0 +1,6 @@
+Options -Indexes
+<IfModule mod_headers.c>
+Header set Referrer-Policy "no-referrer"
+Header set X-Robots-Tag "noindex, nofollow"
+Header set X-Frame-Options "DENY"
+</IfModule>

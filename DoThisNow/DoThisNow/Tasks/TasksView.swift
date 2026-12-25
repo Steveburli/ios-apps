@@ -51,12 +51,13 @@ struct TasksView: View {
                                 model.pendingNoteText = nil
                                 model.sheet = .importNote(nil)
                             }
+                            Button("Share my plan", systemImage: "square.and.arrow.up") { model.sheet = .sharePlan }
                         } label: {
                             Image(systemName: "ellipsis.circle")
                                 .font(.title3)
                                 .frame(width: 40, height: 40)
                         }
-                        .accessibilityLabel("More ways to add")
+                        .accessibilityLabel("More")
                         Button("+ Add") { model.sheet = .newTask }
                             .buttonStyle(.dtn(.primary))
                     }
@@ -393,6 +394,9 @@ private struct TaskRow: View {
         }
         if let change = model.state.priorityChange(for: task.id) {
             Tag(text: change.changedBy, tone: .warn)
+        }
+        if !task.comments.isEmpty {
+            Tag(text: task.comments.count == 1 ? "1 reply" : "\(task.comments.count) replies", tone: .hot)
         }
     }
 }

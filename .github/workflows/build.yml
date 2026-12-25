@@ -113,3 +113,28 @@ jobs:
           node-version: 22
       - name: Engine tests
         run: node --test MapMyArgument/web/tests/*.test.mjs
+
+  # Do This Now's plan page: the same tests against the local stand-in and the
+  # real PHP file, on the oldest PHP the website might run and a current one.
+  plan-page:
+    name: Do This Now plan page
+    if: inputs.app == 'DoThisNow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        php: ["7.4", "8.3"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests against the stand-in
+        run: node --test DoThisNow/web/tests/*.test.mjs
+      - name: Tests against api.php
+        run: |
+          docker run -d --name php -p 8141:8141 -e PLAN_DATA=/tmp/plans -e PHP_CLI_SERVER_WORKERS=8 \
+            -v "$PWD/DoThisNow/web/plan:/site:ro" "php:${{ matrix.php }}-cli" \
+            sh -c 'mkdir -p /tmp/plans && php -S 0.0.0.0:8141 -t /site'
+          timeout 30 sh -c 'until curl -s -o /dev/null http://localhost:8141/; do sleep 1; done'
+          BASE=http://localhost:8141 node --test DoThisNow/web/tests/*.test.mjs || { docker logs php; exit 1; }

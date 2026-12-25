@@ -87,6 +87,10 @@ struct DayView: View {
                     fixes(plan)
                     DayTimeline(plan: plan, engine: engine)
                     lists(plan, offset: offset)
+                    Button { model.sheet = .sharePlan } label: {
+                        Label("Share my plan", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.dtn(size: .small))
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 6)

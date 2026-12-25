@@ -152,6 +152,7 @@ struct RootView: View {
                 model.takeDroppedTasks()
                 model.syncAlarms()
                 Task { await model.refreshSources() }
+                Task { await model.refreshReplies() }
             }
         }
         .onChange(of: model.tab) { _, tab in
@@ -161,6 +162,7 @@ struct RootView: View {
             }
         }
         .task { await model.refreshSources() }
+        .task { await model.refreshReplies() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await TripStore.shared.refresh() } }
         }
@@ -288,6 +290,8 @@ private struct SheetContent: View {
             StageFormView(stage: id.flatMap { id in model.state.stages.first { $0.id == id } }, day: day)
         case .editRoutine(let id):
             RoutineFormView(routine: id.flatMap { model.state.routine($0) })
+        case .sharePlan:
+            SharePlanView()
         }
     }
 }

@@ -66,6 +66,8 @@ final class AppModel {
         case stages(CalendarDay)
         case editStage(String?, CalendarDay)
         case editRoutine(String?)
+        /// Picking what goes on the web page she replies on.
+        case sharePlan
 
         var id: String {
             switch self {
@@ -102,6 +104,7 @@ final class AppModel {
             case .stages(let day): return "stages-" + day.key
             case .editStage(let id, let day): return "stage-" + (id ?? "new") + day.key
             case .editRoutine(let id): return "routine-edit-" + (id ?? "new")
+            case .sharePlan: return "share-plan"
             }
         }
     }
@@ -409,6 +412,17 @@ final class AppModel {
         case "plantomorrow":
             tab = .now
             sheet = .planTomorrow
+        case "shareplan":
+            tab = .day
+            openDayTab()
+            for (index, task) in state.activeTasks.filter({ $0.kind == .task }).prefix(3).enumerated() {
+                state.blocks.append(TimeBlock(ref: SourceRef(.app, task.id), title: task.title, day: today,
+                                              start: 14 * 60 + index * 60, minutes: 45))
+            }
+            sheet = .sharePlan
+        case "replies":
+            tab = .now
+            loadReplyExample()
         case "capture":
             tab = .now
             state.captureRaw("do the dishes", at: now)

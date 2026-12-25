@@ -189,7 +189,9 @@ extension PlannerState {
             copy.days[key]?.queue = config.queue.filter(keep)
         }
         let kept = Set(copy.tasks.map(\.id))
-        copy.suggestions = suggestions.filter { kept.contains($0.taskID) }
+        let hidden = Set(tasks.map(\.id)).subtracting(kept)
+        // A reply to a shared plan shows even when its task is finished or gone.
+        copy.suggestions = suggestions.filter { kept.contains($0.taskID) || ($0.isReply && !hidden.contains($0.taskID)) }
         // Someday ideas are personal.
         if !shown.contains(.personal) {
             copy.someday.include = []
