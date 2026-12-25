@@ -488,7 +488,7 @@
     const stance = { for: "For", against: "Against", unsure: "Not sure yet" }[map.stance];
 
     let s = `<section class="map-head">
-      <span class="eyebrow">${esc(map.topic && map.topic !== map.thesis ? "Topic: " + map.topic : "Your argument")}${map.author && map.author !== store.name ? " · by " + esc(map.author) : ""}</span>
+      <span class="eyebrow">${esc(map.topic && map.topic !== map.thesis ? "Topic: " + map.topic : isFriend(map) ? "A friend's argument" : "Your argument")}${map.author && map.author !== store.name ? " · by " + esc(map.author) : ""}</span>
       <div class="row"><h1>${esc(map.thesis || map.topic)}</h1><span class="pill accent">${stance}</span></div>
       <div class="scorebar"><span class="big mono">${map.claims.length ? pct(ev.score) : "–"}</span><span><strong>${esc(ev.gradeLabel)}.</strong> <span class="muted">${esc(ev.gradeLine)}</span></span>
         <span class="mono muted">LEAN ${ev.lean >= 0 ? "" : "−"}${Math.abs(ev.lean).toFixed(1)}° · LOAD ${ev.weight}</span></div>

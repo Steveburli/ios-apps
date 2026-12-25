@@ -59,6 +59,7 @@ From the Dec 10 committee review's top fixes 1 to 3, plus Steve's picks (website
 - **Tests stay in view.** Starting a test scrolls the tower to the top and hides the buttons until it's over; the next test rebuilds the tower by itself.
 - **Edits.** Changing a position or sources (`viewEdit`, `EditMap`) works on the map itself. The draft is only ever a new map, and starting over asks first.
 - **From friends.** Friends' maps live in their own list (`friends`), read-only. Ratings in progress (`rates` / `ratings`) are saved as you go.
+- **Checked:** 18 Swift tests, 24 website tests, the cloud build and all its screenshots, and a two-person click-through of the website at phone size. Not yet on a real iPhone.
 
 ## Next up (planned 2026-12-03, not started)
 

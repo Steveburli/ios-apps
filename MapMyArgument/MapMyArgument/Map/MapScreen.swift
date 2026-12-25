@@ -83,7 +83,8 @@ struct MapScreen: View {
 
     func header(_ map: ArgumentMap, _ e: Evaluation) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Eyebrow(map.topic != map.thesis && !map.topic.isEmpty ? "Topic: " + map.topic : "Your argument")
+            Eyebrow(map.topic != map.thesis && !map.topic.isEmpty ? "Topic: " + map.topic
+                    : !isFriend ? "Your argument" : map.author.isEmpty ? "A friend's argument" : map.author + "'s argument")
             HStack(alignment: .top) {
                 Text(map.thesis.isEmpty ? map.topic : map.thesis)
                     .font(Theme.display(26))
