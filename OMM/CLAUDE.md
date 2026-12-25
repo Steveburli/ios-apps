@@ -49,7 +49,7 @@ If `xcodebuild` complains about the developer directory, ask the user to run `su
 ## Differences from the web app
 
 - Committee fixes (Steve, 2026-12-24): **rest after the full superset** (`WorkoutPlan.restsAfter`; buttons are Next Set, Start Rest, Skip Rest and Finish in `TimerBar`). **Resume**: `AppModel` saves the workout after every change (`workout.v1`); `ResumeCard` replaces the Jump-in card while one is unfinished, a new start asks first, and a pacing notification resumes it. **Home order**: header, welcome card, Resume or Jump in, grid, Start, stats, then the optional cards; Reset Program is at the bottom of Settings (`resetProgramAlert`), plus "Start the Program Over" once all 28 are done. **WelcomeCard** ("How OMM works", with a safety line) shows until closed (`welcome.closed`). New installs start at 12 minutes; people who already had the app keep 27 unless they moved the slider. Screenshots: `welcome`, `resume`, `nextset`, `extras` (the optional cards; every other screen has them off).
-- No new features until 1.0 is in the App Store (Steve, 2026-12-24). The name stays "OMM: Old Man Maintenance".
+- New features are welcome; there is no pause before 1.0 (Steve, 2026-12-24). The name stays "OMM: Old Man Maintenance".
 
 - **Back to Home** asks for confirmation before it throws away the workout.
 - The duration slider remembers its last value.
