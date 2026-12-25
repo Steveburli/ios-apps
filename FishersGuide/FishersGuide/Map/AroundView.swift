@@ -103,7 +103,8 @@ struct AroundView: View {
         // Stopped at a light keeps the last heading.
         if let course { heading = course }
         guard speak, course != nil, !model.narrator.isBusy,
-              let next = Around.nextAhead(marks, said: said) else { return }
+              let next = Around.nextAhead(marks, said: said),
+              model.narrator.canStartStory() else { return }
         said.insert(next.id)
         model.narrator.play(Narrator.Narration(stopID: "around-" + next.id, title: next.place.name,
                                                script: Around.sentence(next), audioFile: nil, isTeaser: true))
