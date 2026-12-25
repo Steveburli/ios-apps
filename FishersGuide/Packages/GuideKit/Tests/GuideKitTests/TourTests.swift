@@ -13,9 +13,9 @@ final class TourTests: XCTestCase {
         let tour = try Tour.bundledFishers()
         XCTAssertEqual(Set(tour.stops.map(\.id)).count, tour.stops.count, "ids must be unique")
         for stop in tour.stops {
-            // Everything sits in and around Hamilton County, Indiana.
-            XCTAssertTrue((39.85...40.25).contains(stop.location.lat), stop.id)
-            XCTAssertTrue((-86.25 ... -85.80).contains(stop.location.lon), stop.id)
+            // Everything sits in Hamilton County or north Indianapolis.
+            XCTAssertTrue((39.80...40.25).contains(stop.location.lat), stop.id)
+            XCTAssertTrue((-86.30 ... -85.80).contains(stop.location.lon), stop.id)
             XCTAssertGreaterThan(stop.radius, 50, stop.id)
             XCTAssertGreaterThan(stop.narration.count, 100, stop.id)
             XCTAssertEqual(stop.kind == .area, stop.category == .area, stop.id)
