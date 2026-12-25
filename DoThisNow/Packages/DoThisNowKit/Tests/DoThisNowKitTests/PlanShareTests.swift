@@ -26,9 +26,9 @@ final class PlanShareTests: XCTestCase {
 
     /// `state` with today's ticked rows shared.
     private func shared(_ state: PlannerState) -> PlannerState {
-        let engine = engine(state)
+        let planner = engine(state)
         var state = state
-        state.sharedPlans = [engine.sharePlan(.today, rows: engine.shareRows(.today).filter(\.picked), message: "", secret: secret).plan]
+        state.sharedPlans = [planner.sharePlan(.today, rows: planner.shareRows(.today).filter(\.picked), message: "", secret: secret).plan]
         return state
     }
 
@@ -80,9 +80,9 @@ final class PlanShareTests: XCTestCase {
     func testOnlyTitlesDaysAndTimesLeaveThePhone() throws {
         var state = sample()
         state.updateTask("Porch light") { $0.notes = "secret note" }
-        let engine = engine(state)
-        let rows = engine.shareRows(.today)
-        let (page, plan) = engine.sharePlan(.today, rows: rows, message: "  Hi  ", secret: secret)
+        let planner = engine(state)
+        let rows = planner.shareRows(.today)
+        let (page, plan) = planner.sharePlan(.today, rows: rows, message: "  Hi  ", secret: secret)
         XCTAssertEqual(page.heading, "My plan for today")
         XCTAssertEqual(page.message, "Hi")
         XCTAssertEqual(page.days.map(\.name), ["Wednesday, Oct 14", "Also on my list"])
@@ -98,8 +98,8 @@ final class PlanShareTests: XCTestCase {
     }
 
     func testThePageClosesADayAfterThePlanEnds() {
-        let engine = engine(sample())
-        func closes(_ range: ShareRange) -> Date { engine.sharePlan(range, rows: [], message: "").plan.expires }
+        let planner = engine(sample())
+        func closes(_ range: ShareRange) -> Date { planner.sharePlan(range, rows: [], message: "").plan.expires }
         XCTAssertEqual(closes(.today), day(10, 16).startDate(calendar: utc))
         XCTAssertEqual(closes(.weekend), day(10, 20).startDate(calendar: utc))
         // The website turns away anything more than 16 days ahead.
