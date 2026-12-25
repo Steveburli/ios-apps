@@ -5,10 +5,13 @@ import DoThisNowKit
 /// Talks to the plan web page (`web/plan/api.php`): puts a locked plan up,
 /// picks up locked replies, and takes a plan down.
 struct PlanWebsite {
-    static let page = URL(string: "https://steveburlison.com/do-this-now/plan/")!
+    /// Not on steveburlison.com: Cloudflare's bot check there turns the app away.
+    static let page = URL(string: "https://fisherswithkids.com/plan/")!
 
     enum Problem: Error {
         case refused(Int)
+        /// Something in front of the page answered instead of the page.
+        case notThePage
         case noKey
 
         /// What to tell you when a link couldn't be made.
@@ -18,7 +21,7 @@ struct PlanWebsite {
                 return "The web page is set up for a different phone, so it didn’t take this plan."
             case Problem.refused(429):
                 return "There are too many plans up at once. Stop sharing an old one, then try again."
-            case Problem.refused, Problem.noKey:
+            case Problem.refused, Problem.notThePage, Problem.noKey:
                 return "The web page didn’t take the plan. Try again in a minute."
             default:
                 return "Couldn’t reach the web page. Check your connection and try again."
@@ -50,6 +53,7 @@ struct PlanWebsite {
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.httpBody = try JSONEncoder().encode(ask)
         let (data, response) = try await URLSession.shared.data(for: request)
+        guard response.mimeType == "application/json" else { throw Problem.notThePage }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw Problem.refused(status) }
         return data
