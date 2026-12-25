@@ -61,6 +61,10 @@ From the Dec 10 committee review's top fixes 1 to 3, plus Steve's picks (website
 - **From friends.** Friends' maps live in their own list (`friends`), read-only. Ratings in progress (`rates` / `ratings`) are saved as you go.
 - **Checked:** 18 Swift tests, 24 website tests, the cloud build and all its screenshots, and a two-person click-through of the website at phone size. Not yet on a real iPhone.
 
+## The live website (since 2026-12-24)
+
+https://steveburli.github.io/ios-apps/map-my-argument/ on GitHub Pages, which is `ShareCode.site` / `SITE` in `app.js`. Changes in `web/` do not go live by themselves: run the workflow `.github/workflows/mapmyargument-site.yml` ("Map My Argument site") by hand, after Steve says yes. Links people have already sent point at this address, and maps are kept per web address, so moving to mapmyargument.com later would leave saved maps behind.
+
 ## Next up (planned 2026-12-03, not started)
 
 1. **Friends push back, not just rate.** In the rating flow (web `js/app.js` `viewRate` step 1, app `Compare/RateFlow.swift`), let the friend object to any claim: an optional text, plus chips for common fallacies that fill in the start of it. Store each objection as a counter on that claim in the friend's rating map (`receive()` / `Store.receive` currently clears counters, which is fine; the friend adds new ones). In the comparison (web `viewCompare`, app `CompareView`), show their objections on the matched claims, and when it's my own map (`canAdopt`) offer "Add to my map as a counter-argument", which appends an unanswered counter (strength 3, skip duplicates by text) to my claim. No engine change, so the shared fixtures stay as they are. Put the fallacy list in `web/js/catalog.js` as `FALLACIES` and extend `tools/gen-swift-catalog.mjs` to write `Catalog.fallacies`:
@@ -73,8 +77,6 @@ From the Dec 10 committee review's top fixes 1 to 3, plus Steve's picks (website
    - False choice: There are more than two options here.
    - Circular: This assumes what it's trying to prove.
 2. **App Store listing**: `MapMyArgument/APP-STORE-LISTING.md` in the same format as `MutualSwipe/APP-STORE-LISTING.md` (name with backups, subtitle, promotional text, description, keywords, privacy answers: no data collected, What to Test).
-3. **Put the website online**: `.github/workflows/mapmyargument-site.yml` publishes `web/` to GitHub Pages at `ShareCode.site` / `SITE` in `app.js`. It only runs by hand. Steve said yes in principle (2026-12-24) but wants to see the finished page first; ask before the first publish. Maps are kept per web address, so moving to mapmyargument.com later would leave people's saved maps behind.
-
 ## Ideas not built yet
 
 - Public polling: "how strong is this from the perspective of others", filtered by group. Needs a server to collect ratings.
