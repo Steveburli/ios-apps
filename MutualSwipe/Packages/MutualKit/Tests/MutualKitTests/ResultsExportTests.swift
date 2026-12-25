@@ -39,6 +39,9 @@ final class ResultsExportTests: XCTestCase {
 
         """)
         XCTAssertTrue(ResultsExport.hasResults(state))
+        // Burlison's Pantry reads these names, so they stay put when the names on screen change.
+        XCTAssertEqual(Verdict.allCases.map(\.exportName),
+                       ["Super match", "Match", "Worth a pitch", "Split", "Trash", "Waiting on votes"])
     }
 
     func testNoResultsYet() {

@@ -9,12 +9,13 @@ struct PlanDetails: View {
     let kind: DeckKind
 
     var body: some View {
+        let shown = PlanPhotos.showable(plan)
         VStack(alignment: .leading, spacing: 12) {
             ZStack(alignment: .bottomLeading) {
-                if plan.photos.isEmpty {
+                if shown.isEmpty {
                     Theme.cardColor(card.id)
                 } else {
-                    PlanPhotoPager(photos: plan.photos, barsInset: 14)
+                    PlanPhotoPager(photos: shown, barsInset: 14)
                 }
                 LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
                     .allowsHitTesting(false)
@@ -35,7 +36,7 @@ struct PlanDetails: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
             }
-            .frame(height: plan.photos.isEmpty ? 170 : 300)
+            .frame(height: shown.isEmpty ? 170 : 300)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
 
             if plan.stops.contains(where: { !$0.place.isEmpty || $0.hasLocation }) {

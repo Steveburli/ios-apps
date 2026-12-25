@@ -465,16 +465,16 @@ private struct HowItWorks: View {
         DisclosureGroup(isExpanded: $isOpen) {
             VStack(alignment: .leading, spacing: 16) {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 10) {
-                    move(.love, "Swipe up · super like")
+                    move(.love, "Swipe up")
                     move(.like, "Swipe right")
-                    move(.nope, "Swipe left · reject")
-                    move(.never, "Swipe down · super reject")
+                    move(.nope, "Swipe left")
+                    move(.never, "Swipe down")
                 }
                 VStack(alignment: .leading, spacing: 10) {
-                    rule(.perfect, "Everyone super liked it.")
-                    rule(.match, "Everyone liked or super liked it.")
-                    rule(.debate, "Someone super liked it and someone rejected it.")
-                    rule(.trash, "Anyone super rejected it, or everyone rejected it. Once someone super rejects a card, it skips the stack for everyone else.")
+                    rule(.perfect, "Every vote was a Love.")
+                    rule(.match, "Every vote was a Like or a Love.")
+                    rule(.debate, "Someone said Love and someone said Nope.")
+                    rule(.trash, "Someone said Never, or everyone said Nope. Once someone says Never to a card, it skips the stack for everyone else.")
                 }
             }
             .padding(.top, 12)

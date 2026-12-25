@@ -52,6 +52,24 @@ final class Countdown {
         run(until: Date().addingTimeInterval(TimeInterval(seconds)), total: seconds)
     }
 
+    /// The running countdown's end and length, to save it.
+    var running: (endsAt: Date, total: Int)? {
+        guard case .running(let endsAt, let total) = state else { return nil }
+        return (endsAt, total)
+    }
+
+    /// Picks up a countdown saved before the app was closed. One that already
+    /// ran out shows as done, with no chime.
+    func restore(endsAt: Date, total: Int, title: String, body: String, now: Date = Date()) {
+        cancel()
+        alert = (title, body)
+        guard endsAt > now else {
+            state = .done
+            return
+        }
+        run(until: endsAt, total: total)
+    }
+
     /// Moves the end of a running countdown by `delta` seconds.
     func adjust(by delta: Int, now: Date = Date()) {
         guard case .running(let endsAt, let total) = state else { return }
@@ -106,8 +124,9 @@ final class Countdown {
 }
 
 enum Clock {
-    /// "2:30"
+    /// "2:30", or "1:55:00" from an hour up.
     static func string(_ seconds: Int) -> String {
-        String(format: "%d:%02d", seconds / 60, seconds % 60)
+        guard seconds >= 3600 else { return String(format: "%d:%02d", seconds / 60, seconds % 60) }
+        return String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
     }
 }

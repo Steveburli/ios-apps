@@ -2,20 +2,34 @@ import Foundation
 
 /// Where a card lands once everyone has voted.
 public enum Verdict: String, CaseIterable, Sendable {
-    /// Everyone super liked it.
+    /// Everyone said Love.
     case perfect
-    /// Every vote was a like or a super like.
+    /// Every vote was a Like or a Love.
     case match
-    /// Someone super liked it and someone rejected it.
+    /// Someone said Love and someone said Nope.
     case debate
-    /// Likes and rejects, no super likes.
+    /// Likes and Nopes, no Loves.
     case split
-    /// Someone super rejected it, or everyone rejected it.
+    /// Someone said Never, or everyone said Nope.
     case trash
     /// Not everyone has voted.
     case pending
 
     public var label: String {
+        switch self {
+        case .perfect: return "All love it"
+        case .match: return "All like it"
+        case .debate: return "Worth a pitch"
+        case .split: return "Split"
+        case .trash: return "Out"
+        case .pending: return "Waiting on votes"
+        }
+    }
+
+    /// The name written in shared results. Other apps look for these exact
+    /// words (Burlison's Pantry's "Paste results from Mutual"), so they stay
+    /// the same when the names on screen change.
+    public var exportName: String {
         switch self {
         case .perfect: return "Super match"
         case .match: return "Match"
@@ -29,27 +43,25 @@ public enum Verdict: String, CaseIterable, Sendable {
     /// Heading on the Results tab, worded for how many people voted.
     public func title(people n: Int) -> String {
         switch self {
-        case .perfect: return n == 1 ? "You super liked" : n == 2 ? "You both super liked" : "Everyone super liked"
-        case .match: return n == 1 ? "You liked" : n == 2 ? "You both like it" : "Everyone’s in"
-        case .debate: return "Worth a pitch"
-        case .split: return "Split"
-        case .trash: return "Trash"
-        case .pending: return "Waiting on votes"
+        case .perfect where n == 1: return "You love it"
+        case .match where n == 1: return "You like it"
+        default: return label
         }
     }
 
-    public var note: String {
+    /// In a round the down swipe is "Not tonight", so Out says that instead of Never.
+    public func note(round: Bool) -> String {
         switch self {
         case .perfect: return "Unanimous. Start here."
-        case .match: return "Every vote was a like or a super like."
-        case .debate: return "Someone super liked it and someone rejected it. Hear them out."
-        case .split: return "A mix of likes and rejects, with no super likes."
-        case .trash: return "Someone super rejected it, or everyone rejected it."
+        case .match: return "Every vote was a Like or a Love."
+        case .debate: return "Someone said Love and someone said Nope. Hear them out."
+        case .split: return "A mix of Like and Nope, with no Love."
+        case .trash: return "Someone said \(Vote.never.label(round: round)), or everyone said Nope."
         case .pending: return ""
         }
     }
 
-    /// Split and Trash start folded away.
+    /// Split and Out start folded away.
     public var startsCollapsed: Bool {
         self == .split || self == .trash
     }
@@ -70,7 +82,7 @@ public struct DeckState: Sendable {
     /// Player ID → card ID → vote.
     public let picks: [String: [String: Vote]]
     public let groups: [Verdict: [Card]]
-    /// Your remaining cards, skipping any someone else super rejected.
+    /// Your remaining cards, skipping any someone else said Never to.
     public private(set) var queue: [Card]
     /// Whose stack this is (nil when nobody is picked).
     public let me: String?
@@ -144,8 +156,8 @@ public struct DeckState: Sendable {
         cards(.perfect).count + cards(.match).count
     }
 
-    /// Cards left in your stack that someone else rejected (a nope). Super
-    /// rejects never get this far: they're already out of your stack.
+    /// Cards left in your stack that someone else said Nope to. Cards with a
+    /// Never don't get this far: they're already out of your stack.
     public var rejectedByOthers: [Card] {
         queue.filter { card in participants.contains { $0 != me && picks[$0]?[card.id] == .nope } }
     }
@@ -170,7 +182,7 @@ public struct DeckState: Sendable {
         picks[playerID]?[cardID]
     }
 
-    /// What the spinner picks from: every Super match and Match.
+    /// What the spinner picks from: every card everyone loves or likes.
     public var spinCandidates: [Card] {
         cards(.perfect) + cards(.match)
     }
