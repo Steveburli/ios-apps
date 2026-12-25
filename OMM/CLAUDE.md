@@ -68,9 +68,9 @@ If `xcodebuild` complains about the developer directory, ask the user to run `su
 - Each report also holds `screens/` (App Store-size Simulator screenshots: the app is launched with `-screenshots <screen>`, which opens one screen with sample data, see `OMM/Support/Screenshots.swift`), `app-log.txt`, and any crash reports. Look at the screenshots after UI changes.
 - TestFlight uploads run in the cloud too: push a tag `testflight-OMM-<n>` and `.github/workflows/testflight.yml` signs and uploads (logs in the `testflight-logs-OMM` artifact). It needs the four signing secrets, the same as the say-it-back repo. `./scripts/ship.sh OMM` on the user's Mac is only a fallback.
 
-## Status (2026-10-20)
+## Status (2026-12-24)
 
-The cloud build is green: the app compiles with no errors or warnings, every logic test passes, and the Simulator screenshots have been checked. The team ID (`DSH38XJG4K`) and the app icon are in place. It hasn't run on a real iPhone yet.
+The cloud build is green with the committee fixes: no compiler errors, all 105 logic tests pass, and the screenshots have been checked. Steve runs it on his iPhone from TestFlight. The team ID (`DSH38XJG4K`) and the app icon are in place.
 
 ## Next tasks, in order
 

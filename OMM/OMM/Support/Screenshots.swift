@@ -41,8 +41,9 @@ enum Screenshots {
         for days in [1, 3, 5, 7, 9, 12] {
             state.dailySets[DayKey.string(for: daysAgo(days))] = 9
         }
+        // Shoulders is the least recent row, so Up next matches the sample picks.
         let trained: [(String, Int)] = [("Biceps", 1), ("Standing", 1), ("Transversal", 1),
-                                        ("Lats", 3), ("Hams", 3), ("Lower Abs", 3),
+                                        ("Mid", 4), ("Lats", 3), ("Hams", 3), ("Lower Abs", 3),
                                         ("Quads", 5), ("Seated", 5)]
         for (key, days) in trained {
             state.lastTrained[key] = daysAgo(days)

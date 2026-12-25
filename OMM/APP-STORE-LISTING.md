@@ -170,11 +170,11 @@ They're on Steve's PC in `Projects\iOS Apps\Screenshots\OMM`, taken by the cloud
 | Order | File | What it shows |
 |---|---|---|
 | 1 | `01-home.png` | The next workout already picked, and the grid with some groups crossed out |
-| 2 | `02-workout.png` | A set with the exercise lists, and a normal rest running |
-| 3 | `03-weights.png` | The weight form, filled in with what you did |
-| 4 | `04-cardio.png` | The Cardio tab with this week's goals |
-| 5 | `05-stretch.png` | The Stretch tab with a routine for today |
-| 6 | `06-howto.png` | A how-to drawing with form tips |
+| 2 | `02-superset.png` | Mid-superset: the exercise you're doing, logged, and straight on to the next |
+| 3 | `03-rest.png` | Resting after the superset, with the exercise lists |
+| 4 | `04-weights.png` | The weight form, filled in with what you did |
+| 5 | `05-cardio.png` | The Cardio tab with this week's goals |
+| 6 | `06-stretch.png` | The Stretch tab with a routine for today |
 
 ## 13. App Review notes
 
