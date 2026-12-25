@@ -90,7 +90,8 @@ public enum Starter {
     }
 
     /// The starter card a deck's card came from, matched by its website, or by
-    /// its title when it has no link. Used to show the bundled photo.
+    /// its title when it has no link. Used for its bundled photo and its
+    /// "Last checked" note.
     public static func match(_ card: Card) -> StarterCard? {
         let link = normalized(card.link)
         if !link.isEmpty {
@@ -109,7 +110,10 @@ public enum Starter {
 
     private static let byTitle: [String: StarterCard] = {
         var map: [String: StarterCard] = [:]
-        for card in all where card.hasPhoto { map[card.title.lowercased()] = card }
+        // Streaming movies are left out: a title alone doesn't mean the card came from here.
+        for card in decks.filter({ $0.id != homeMoviesID }).flatMap(\.cards) where !card.website.isEmpty {
+            map[card.title.lowercased()] = card
+        }
         return map
     }()
 
@@ -338,9 +342,8 @@ public enum Starter {
 
     // MARK: Planned nights
 
-    /// Whole evenings as itinerary cards: stops with times, a map and photos.
-    /// Written for Mutual. The photos are the places' own, already bundled
-    /// with the cards above.
+    /// Whole evenings as itinerary cards: stops with times and a map.
+    /// Written for Mutual.
     public static let plannedNights: [StarterCard] = [
         StarterCard("p-fountainsquare", "Thai, duckpins and a show in Fountain Square", "Fountain Square · $$ · 3 stops",
                     "Three stops a short walk apart: curry, a few frames on vintage lanes, then live music.",

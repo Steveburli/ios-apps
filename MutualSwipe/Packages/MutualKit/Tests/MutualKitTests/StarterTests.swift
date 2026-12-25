@@ -68,6 +68,11 @@ final class StarterTests: XCTestCase {
         let other = Card(groupID: "g", deckID: "d", draft: CardDraft(title: "Pizza", link: "https://example.com"), order: 0,
                          createdAt: start)
         XCTAssertNil(Starter.match(other))
+
+        // Someone's own movie card isn't claimed by the Home Movie deck
+        let movie = Card(groupID: "g", deckID: "d", draft: CardDraft(title: Starter.homeMovies.cards[0].title), order: 0,
+                         createdAt: start)
+        XCTAssertNil(Starter.match(movie))
     }
 
     func testDraftPutsGoodForAndWhatToDoInDetails() {
