@@ -4,6 +4,8 @@ import MutualKit
 /// Starts a round on a deck: a quick pick for right now, like "Which do you
 /// want tonight?". Optionally chains on to other decks, so the group can pick
 /// a category, then a food, then a place, each step narrowed by the last.
+/// Until someone has swiped the whole deck once, it's just "Open to the group":
+/// no talk of rounds, and no chain.
 struct StartRoundSheet: View {
     @Environment(CloudStore.self) private var store
     @Environment(Session.self) private var session
@@ -18,6 +20,11 @@ struct StartRoundSheet: View {
     /// A chain is this deck plus up to two more.
     private let chainLimit = 2
 
+    private var unlocked: Bool {
+        guard let deck = store.decks[deckID] else { return false }
+        return Rounds.unlocked(deck: deck, vetting: store.vetting(of: deck.id))
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -28,7 +35,7 @@ struct StartRoundSheet: View {
                 }
             }
             .background(Theme.bg.ignoresSafeArea())
-            .navigationTitle("Start a round")
+            .navigationTitle(unlocked ? "Start a round" : "Open to the group")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -43,21 +50,27 @@ struct StartRoundSheet: View {
         let others = store.decks(in: deck.groupID).filter { $0.id != deck.id }
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("A round is a quick pick for right now. Everyone swipes again, just on this round, and what you said in vetting stays as it was.")
+                Text(unlocked
+                     ? "A round is a quick pick for right now. Everyone swipes again, just on this round, and what you said in vetting stays as it was."
+                     : "This puts the deck on everyone’s home screen, ready to swipe.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
 
                 Panel {
                     Field(label: "The question", text: $question, placeholder: Rounds.defaultQuestion)
-                    Label(planLine(plan), systemImage: plan.usesVetting ? "checkmark.seal" : "rectangle.stack")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                    Text("In a round, swipe down for “Not tonight”. It hides the card until the next round.")
+                    if unlocked {
+                        Label(planLine(plan), systemImage: plan.usesVetting ? "checkmark.seal" : "rectangle.stack")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                    }
+                    Text(unlocked
+                         ? "In a round, swipe down for “Not tonight”. It hides the card until the next round."
+                         : "Swipe down for “Not tonight”. It hides the card for now, not for good.")
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                 }
 
-                if !others.isEmpty {
+                if unlocked && !others.isEmpty {
                     Panel {
                         Text("Then narrow it down").font(Theme.display(18, weight: .bold))
                         Text("Optional. Pick up to \(chainLimit) more decks, like a category, then food, then a place. Each step only shows cards that mention what won the step before, when any do.")
@@ -78,7 +91,7 @@ struct StartRoundSheet: View {
                 Button {
                     if deck.activeRound != nil { confirming = true } else { start(deck) }
                 } label: {
-                    Text(plan.cards.count < 2 ? "Add a few cards first" : "Start round with \(plan.cards.count) cards")
+                    Text(plan.cards.count < 2 ? "Add a few cards first" : unlocked ? "Start round with \(plan.cards.count) cards" : "Open with \(plan.cards.count) cards")
                 }
                 .buttonStyle(.mutual(wide: true))
                 .disabled(plan.cards.count < 2 || !store.canWrite(deck.groupID))
@@ -136,9 +149,10 @@ struct StartRoundSheet: View {
     }
 
     private func start(_ deck: Deck) {
+        let opening = !unlocked
         guard let plan = store.startRound(deck: deck.id, question: question, chain: chain, filter: []) else { return }
         session.vettingShown.remove(deck.id)
-        session.show("Round started with \(plan.cards.count) cards")
+        session.show(opening ? "Opened to the group with \(plan.cards.count) cards" : "Round started with \(plan.cards.count) cards")
         dismiss()
     }
 }

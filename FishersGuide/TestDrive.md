@@ -4,11 +4,12 @@ About 30 miles and an hour and a half with short stops. Go in daylight, and brin
 
 ## Before you leave
 
-- [ ] **Clear the demo.** If you tried the demo drive within the last 6 hours, the app thinks you've already heard those stories and will stay quiet. Open **Settings (gear) → Hear Every Story Again**.
+- [ ] **Start fresh, once.** Builds before this one counted demo stories as heard. Open **Settings (gear) → Hear Every Story Again** one time. From this build on, the demo never affects the real drive.
+- [ ] Load a My List deck (gold star → Import My List) with at least one place near the route.
 - [ ] Settings: leave **"Coming up" heads-ups** on and **Start stories 20 seconds early** as it is, so we test the defaults.
 - [ ] Phone volume up. If the car has Bluetooth or CarPlay, connect it and play some music, so you can check that the music turns down during a story.
 - [ ] Park at **Fishers City Hall (1 Municipal Drive)**, then tap **Start Driving Tour**. If the phone asks about location, choose **While Using the App**.
-- [ ] Use Apple Maps or Google Maps for directions between stops. Fishers Guide only tells stories; it doesn't give turn-by-turn directions.
+- [ ] Use Apple Maps **with spoken directions on** between stops, so we test stories picking back up. Fishers Guide only tells stories; it doesn't give turn-by-turn directions.
 
 ## What to write down at each stop
 
@@ -39,6 +40,9 @@ Circle one in each row, plus any notes ("cut off by the next story", "talked ove
 
 ## Also check
 
+- [ ] **Spoken directions:** when Maps talks over a story, the story carries on by itself from the sentence it was in.
+- [ ] **Phone call:** have the passenger call your phone mid-story. A call under about 20 seconds: the story carries on. A longer one: that story is dropped, nothing plays during the call, and the next stop plays by itself afterwards.
+- [ ] **My List:** drive toward one of your gold stars. It says the name, which side it's on and your note.
 - [ ] Music turns down during a story and comes back afterwards.
 - [ ] With the screen locked, stories still play.
 - [ ] The car's skip button (or the Lock Screen's) skips a story.

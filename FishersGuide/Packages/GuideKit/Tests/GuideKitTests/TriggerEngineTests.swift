@@ -139,6 +139,17 @@ final class TriggerEngineTests: XCTestCase {
         XCTAssertFalse(engine.isStillRelevant(trigger, fix: fix(2000, from: 0, course: 0)))
     }
 
+    func testSentenceStartForPickingAStoryBackUp() {
+        let script = "First one here. The second sentence. Third."
+        let second = (script as NSString).range(of: "The second").location
+        XCTAssertEqual(Script.sentenceStart(in: script, before: 0), 0)
+        XCTAssertEqual(Script.sentenceStart(in: script, before: 8), 0)
+        XCTAssertEqual(Script.sentenceStart(in: script, before: second), second)
+        XCTAssertEqual(Script.sentenceStart(in: script, before: second + 9), second)
+        XCTAssertEqual(Script.sentenceStart(in: script, before: 9999), (script as NSString).range(of: "Third").location)
+        XCTAssertEqual(Script.sentenceStart(in: "", before: 5), 0)
+    }
+
     func testForgetLetsItPlayAgain() {
         var engine = TriggerEngine()
         _ = engine.next(stops: [poi()], fix: fix(10, from: 0, course: nil))

@@ -21,17 +21,17 @@ final class WorkdayPacingTests: XCTestCase {
     // MARK: The math
 
     func testRestAtNineAndAtOne() {
-        // 9 sets, 480 minutes: (480 − 9) ÷ 8 = 58.875.
-        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(9), end: at(17), sets: 9), 58)
-        // 240 minutes left: (240 − 9) ÷ 8 = 28.875.
-        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(13), end: at(17), sets: 9), 28)
-        // Steve's example, 8 sets at 9:00: (480 − 8) ÷ 7 ≈ 67, about an hour.
-        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(9), end: at(17), sets: 8), 67)
+        // 9 sets as 3 supersets, 480 minutes: (480 − 9) ÷ 2 = 235.5.
+        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(9), end: at(17), sets: 9), 235)
+        // 240 minutes left: (240 − 9) ÷ 2 = 115.5.
+        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(13), end: at(17), sets: 9), 115)
+        // One group, 3 sets at 1:00: (240 − 3) ÷ 2 = 118.5.
+        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(13), end: at(17), sets: 3), 118)
     }
 
     func testCardioComesOutOfTheDay() {
-        // (240 − 9 − 15) ÷ 8 = 27.
-        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(13), end: at(17), sets: 9, cardioMinutes: 15), 27)
+        // (240 − 9 − 15) ÷ 2 = 108.
+        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(13), end: at(17), sets: 9, cardioMinutes: 15), 108)
     }
 
     func testNoRestWithOneSetAndNeverNegative() {
@@ -40,22 +40,22 @@ final class WorkdayPacingTests: XCTestCase {
     }
 
     func testRestDuringTheWorkoutKeepsTheSchedule() {
-        // After set 1 of 9 started at 1:00 and done at 1:01: 8 sets and 8 rests left.
-        let seconds = WorkdayPacing.restSeconds(from: at(13, 1), until: at(17), setsLeft: 8, restsLeft: 8)
-        // (239 − 8) ÷ 8 = 28.875 minutes.
-        XCTAssertEqual(seconds, 1732)
-        // Running late: same sets left at 2:01 → (179 − 8) ÷ 8 = 21.375 minutes.
-        XCTAssertEqual(WorkdayPacing.restSeconds(from: at(14, 1), until: at(17), setsLeft: 8, restsLeft: 8), 1282)
+        // First superset started at 1:00 and done at 1:03: 6 sets and 2 rests left.
+        let seconds = WorkdayPacing.restSeconds(from: at(13, 3), until: at(17), setsLeft: 6, restsLeft: 2)
+        // (237 − 6) ÷ 2 = 115.5 minutes.
+        XCTAssertEqual(seconds, 6930)
+        // Running late: same sets left at 2:03 → (177 − 6) ÷ 2 = 85.5 minutes.
+        XCTAssertEqual(WorkdayPacing.restSeconds(from: at(14, 3), until: at(17), setsLeft: 6, restsLeft: 2), 5130)
     }
 
     func testLatestStart() {
-        // 9 sets + 8 × 20 = 169 minutes → 2:11.
-        XCTAssertEqual(WorkdayPacing.minutesNeeded(sets: 9, restMinutes: 20), 169)
-        XCTAssertEqual(WorkdayPacing.latestStart(end: at(17), sets: 9, minRestMinutes: 20), at(14, 11))
+        // 9 sets + 2 × 20 = 49 minutes → 4:11.
+        XCTAssertEqual(WorkdayPacing.minutesNeeded(sets: 9, restMinutes: 20), 49)
+        XCTAssertEqual(WorkdayPacing.latestStart(end: at(17), sets: 9, minRestMinutes: 20), at(16, 11))
         // Starting right at the latest start gives exactly the minimum rest.
-        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(14, 11), end: at(17), sets: 9), 20)
-        // With 10 min of cardio: 2:01.
-        XCTAssertEqual(WorkdayPacing.latestStart(end: at(17), sets: 9, minRestMinutes: 20, cardioMinutes: 10), at(14, 1))
+        XCTAssertEqual(WorkdayPacing.restMinutesIfStartingNow(at(16, 11), end: at(17), sets: 9), 20)
+        // With 10 min of cardio: 4:01.
+        XCTAssertEqual(WorkdayPacing.latestStart(end: at(17), sets: 9, minRestMinutes: 20, cardioMinutes: 10), at(16, 1))
     }
 
     // MARK: Status
@@ -64,9 +64,9 @@ final class WorkdayPacingTests: XCTestCase {
         func status(_ now: Date, started: Bool = false, settings: PacingSettings? = nil) -> WorkdayPacing.Status {
             WorkdayPacing.status(settings: settings ?? on, sets: 9, startedToday: started, now: now, calendar: utc)
         }
-        XCTAssertEqual(status(at(8)), .beforeWork(startsAt: at(9), restMinutes: 58, latestStart: at(14, 11), end: at(17)))
-        XCTAssertEqual(status(at(13)), .open(restMinutes: 28, latestStart: at(14, 11), end: at(17)))
-        XCTAssertEqual(status(at(15)), .tight(restMinutes: 13, end: at(17)))
+        XCTAssertEqual(status(at(8)), .beforeWork(startsAt: at(9), restMinutes: 235, latestStart: at(16, 11), end: at(17)))
+        XCTAssertEqual(status(at(13)), .open(restMinutes: 115, latestStart: at(16, 11), end: at(17)))
+        XCTAssertEqual(status(at(16, 30)), .tight(restMinutes: 10, end: at(17)))
         XCTAssertEqual(status(at(17)), .afterWork)
         XCTAssertEqual(status(at(13), started: true), .doneToday)
         XCTAssertEqual(status(at(13, day: 5)), .dayOff)
@@ -80,21 +80,21 @@ final class WorkdayPacingTests: XCTestCase {
     func testTodaysNudgesWarningAndLastCall() {
         let today = WorkdayPacing.plan(settings: on, sets: 9, skipToday: false, now: at(8), calendar: utc)
             .filter { utc.isDate($0.date, inSameDayAs: at(8)) }
-        // Nudges every hour from 9 while before 1:31 (10 min short of the 1:41 warning).
-        XCTAssertEqual(today.map(\.date), [at(9), at(10), at(11), at(12), at(13), at(13, 41), at(14, 11)])
-        XCTAssertEqual(today.map(\.kind), [.nudge, .nudge, .nudge, .nudge, .nudge, .warning, .lastCall])
+        // Nudges every hour from 9 while before 3:31 (10 min short of the 3:41 warning).
+        XCTAssertEqual(today.map(\.date), [at(9), at(10), at(11), at(12), at(13), at(14), at(15), at(15, 41), at(16, 11)])
+        XCTAssertEqual(today.map(\.kind), Array(repeating: .nudge, count: 7) + [.warning, .lastCall])
         XCTAssertEqual(today[0].body,
-                       "Hey Steve, if you start your workout now, you can rest about 58 minutes between each set.")
+                       "Hey Steve, if you start your workout now, you can rest about 3 hours 55 minutes between supersets.")
         XCTAssertEqual(today[4].body,
-                       "Hey Steve, if you start your workout now, you can rest about 28 minutes between each set.")
-        XCTAssertEqual(today[5].body, "If you don't start by 2:11, you'll have to work out after work.")
-        XCTAssertEqual(today[6].body, "Start now and rest 20 minutes between sets to finish by 5:00.")
+                       "Hey Steve, if you start your workout now, you can rest about 1 hour 55 minutes between supersets.")
+        XCTAssertEqual(today[7].body, "If you don't start by 4:11, you'll have to work out after work.")
+        XCTAssertEqual(today[8].body, "Start now and rest 20 minutes between supersets to finish by 5:00.")
     }
 
     func testOnlyFutureTimesAndSkipToday() {
         let afternoon = WorkdayPacing.plan(settings: on, sets: 9, skipToday: false, now: at(12, 30), calendar: utc)
             .filter { utc.isDate($0.date, inSameDayAs: at(12)) }
-        XCTAssertEqual(afternoon.map(\.date), [at(13), at(13, 41), at(14, 11)])
+        XCTAssertEqual(afternoon.map(\.date), [at(13), at(14), at(15), at(15, 41), at(16, 11)])
 
         let skipped = WorkdayPacing.plan(settings: on, sets: 9, skipToday: true, now: at(8), calendar: utc)
         XCTAssertFalse(skipped.contains { utc.isDate($0.date, inSameDayAs: at(8)) })
@@ -105,14 +105,14 @@ final class WorkdayPacingTests: XCTestCase {
         let plan = WorkdayPacing.plan(settings: on, sets: 9, skipToday: false, now: at(7, day: 3), calendar: utc)
         let days = Set(plan.map { utc.component(.day, from: $0.date) })
         XCTAssertEqual(days, [3, 4, 7])
-        XCTAssertLessThanOrEqual(plan.count, 7 * WorkdayPacing.workdaysAhead)
+        XCTAssertLessThanOrEqual(plan.count, 9 * WorkdayPacing.workdaysAhead)
     }
 
     func testNothingWhenOffOrItCannotFit() {
         XCTAssertTrue(WorkdayPacing.plan(settings: PacingSettings(), sets: 9, skipToday: false,
                                          now: at(8), calendar: utc).isEmpty)
         var short = on
-        short.workEnd = TimeOfDay(hour: 10, minute: 0)
+        short.workEnd = TimeOfDay(hour: 9, minute: 45)
         XCTAssertTrue(WorkdayPacing.plan(settings: short, sets: 9, skipToday: false, now: at(8), calendar: utc).isEmpty)
     }
 
@@ -121,7 +121,7 @@ final class WorkdayPacingTests: XCTestCase {
         settings.everyMinutes = 90
         let today = WorkdayPacing.plan(settings: settings, sets: 9, skipToday: false, now: at(8), calendar: utc)
             .filter { utc.isDate($0.date, inSameDayAs: at(8)) && $0.kind == .nudge }
-        XCTAssertEqual(today.map(\.date), [at(9), at(10, 30), at(12), at(13, 30)])
+        XCTAssertEqual(today.map(\.date), [at(9), at(10, 30), at(12), at(13, 30), at(15)])
     }
 
     // MARK: Wording and saving
@@ -134,6 +134,9 @@ final class WorkdayPacingTests: XCTestCase {
         XCTAssertEqual(WorkdayPacing.durationText(60), "1 hour")
         XCTAssertEqual(WorkdayPacing.durationText(68), "1 hour 8 minutes")
         XCTAssertEqual(WorkdayPacing.durationText(120), "2 hours")
+        XCTAssertEqual(WorkdayPacing.shortDurationText(20), "20 min")
+        XCTAssertEqual(WorkdayPacing.shortDurationText(115), "1 hr 55 min")
+        XCTAssertEqual(WorkdayPacing.shortDurationText(120), "2 hr")
         XCTAssertEqual(WorkdayPacing.clockText(at(14, 11), calendar: utc), "2:11")
         XCTAssertEqual(WorkdayPacing.clockText(at(12, 5), calendar: utc), "12:05")
         XCTAssertEqual(WorkdayPacing.clockText(at(0, 30), calendar: utc), "12:30")

@@ -315,7 +315,7 @@ struct CardSheet: View {
                                     .strokeBorder(mine == vote ? vote.color : Theme.line, lineWidth: 1.5))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(vote.long(round: round != nil))
+                            .accessibilityLabel(vote.label(round: round != nil))
                             .accessibilityAddTraits(mine == vote ? .isSelected : [])
                         }
                     }
@@ -339,7 +339,7 @@ struct CardSheet: View {
                                     PlayerDot(player: store.players[id])
                                     Text(store.players[id]?.name ?? "Someone").font(.body.weight(.semibold))
                                     Spacer()
-                                    Label(vote.long(round: round != nil), systemImage: vote.symbol)
+                                    Label(vote.label(round: round != nil), systemImage: vote.symbol)
                                         .font(.footnote.weight(.semibold))
                                         .foregroundStyle(vote.color)
                                         .padding(.horizontal, 10)
