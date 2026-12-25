@@ -16,7 +16,7 @@ case "$app" in
   Littles)     bundle="com.steveburlison.littles";     screens="today bottle meal food fooddetail mealplan dinner play activity schedule import grow growth health memories tips family night welcome" ;;
   DoThisNow)   bundle="com.steveburlison.dothisnow";   screens="now pick doing gap tasks day dayfull week inbox inboxpage replan trip tripcatchup triprank track places wake someday somedaypick somedayadd somedaycheckin plantomorrow capture noteimport stages outings headsup" ;;
   Thoughts)    bundle="com.steveburlison.thoughts";    screens="home page slash table board row search settings" ;;
-  MapMyArgument) bundle="com.steveburlison.mapmyargument"; screens="home build survey map test combat system rate compare how" ;;
+  MapMyArgument) bundle="com.steveburlison.mapmyargument"; screens="home build survey map test combat system edit friend rate compare how" ;;
   FishersGuide) bundle="com.steveburlison.fishersguide"; screens="map playing stops stop settings mylist welcome" ;;
   *) echo "Unknown app: $app"; exit 1 ;;
 esac

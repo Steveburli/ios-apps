@@ -14,7 +14,7 @@ struct CompareView: View {
             content(cmp)
         } else {
             ContentUnavailableView("Nothing to compare", systemImage: "rectangle.split.2x1",
-                                   description: Text("Paste a friend's answer under your map's “Send it to a friend”."))
+                                   description: Text("Tap a friend's link, or paste it under your map's “Send it to a friend”."))
         }
     }
 
@@ -34,6 +34,24 @@ struct CompareView: View {
                     Text("“\(cmp.mine.thesis.isEmpty ? cmp.mine.topic : cmp.mine.thesis)”. \(me) \(me == "You" ? "are" : "is") \(stanceWord(cmp.mine.stance)); \(them) is \(stanceWord(cmp.theirs.stance)).")
                         .font(.subheadline)
                         .foregroundStyle(Theme.muted)
+                }
+
+                if cmp.reply {
+                    Card {
+                        Text("Send your answers back").font(.headline)
+                        Text("\(them) can't see your answers until you send them.")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.muted)
+                        ShareLink(item: store.answerMessage(cmp)) {
+                            Label("Send my answers", systemImage: "square.and.arrow.up")
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        Button(copied ? "Copied" : "Copy the message") {
+                            UIPasteboard.general.string = store.answerMessage(cmp)
+                            copied = true
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                    }
                 }
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
@@ -139,23 +157,6 @@ struct CompareView: View {
                         }
                         .buttonStyle(SecondaryButtonStyle())
                         .disabled(already)
-                    }
-                }
-                if !cmp.replyCode.isEmpty {
-                    Card {
-                        Text("Send your answers back").font(.headline)
-                        Text("Give this code to \(them == "Your friend" ? "them" : them) so they can see the comparison too.")
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.muted)
-                        ShareLink(item: "Here are my answers to your argument on Map My Argument. Paste this code under your map:\n\n\(cmp.replyCode)") {
-                            Label("Share my answers", systemImage: "square.and.arrow.up")
-                        }
-                        .buttonStyle(PrimaryButtonStyle())
-                        Button(copied ? "Copied" : "Copy the code") {
-                            UIPasteboard.general.string = cmp.replyCode
-                            copied = true
-                        }
-                        .buttonStyle(SecondaryButtonStyle())
                     }
                 }
             }

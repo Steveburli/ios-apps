@@ -2,10 +2,16 @@ import SwiftUI
 import ArgumentKit
 
 /// Rating a friend's map: which sources you trust, how sure you are of each of their
-/// claims, and any reasons of your own. Then the comparison, with a code to send back.
+/// claims, and any reasons of your own. Then the comparison, with a link to send back.
 struct RateFlow: View {
     @Environment(Store.self) private var store
-    @State private var step = 0
+
+    /// Kept with the rating, so it opens where you left off.
+    var step: Int { store.rating?.step ?? 0 }
+
+    func go(_ newStep: Int) {
+        withAnimation { store.rating?.step = newStep }
+    }
 
     var rating: Binding<ArgumentMap> {
         Binding(
@@ -23,7 +29,7 @@ struct RateFlow: View {
                             .font(Theme.display(22))
                             .fixedSize(horizontal: false, vertical: true)
                         switch step {
-                        case 0: trust
+                        case 0: trust(theirs)
                         case 1: claims(theirs)
                         default: own(theirs)
                         }
@@ -33,12 +39,12 @@ struct RateFlow: View {
                 }
                 HStack(spacing: 12) {
                     if step > 0 {
-                        Button("Back") { withAnimation { step -= 1 } }
+                        Button("Back") { go(step - 1) }
                             .buttonStyle(SecondaryButtonStyle())
                             .frame(maxWidth: 120)
                     }
                     if step < 2 {
-                        Button(step == 0 ? "Rate their claims" : "Next") { withAnimation { step += 1 } }
+                        Button(step == 0 ? "Rate their claims" : "Next") { go(step + 1) }
                             .buttonStyle(PrimaryButtonStyle())
                     } else {
                         Button("See where we agree") {
@@ -56,35 +62,31 @@ struct RateFlow: View {
             .navigationBarTitleDisplayMode(.inline)
         } else {
             ContentUnavailableView("Nothing to rate", systemImage: "building.columns",
-                                   description: Text("Paste a friend's code on the home screen."))
+                                   description: Text("Paste a friend's link on the home screen."))
         }
     }
 
-    var trust: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("First, which sources do you trust? They'll see where your trust differs.")
+    func trust(_ theirs: ArgumentMap) -> some View {
+        let evaluation = Engine.evaluate(theirs)
+        return VStack(alignment: .leading, spacing: 14) {
+            Text("\(theirs.author.isEmpty ? "Your friend" : theirs.author) built this argument like a building and wants to know what you think. Each pillar is a reason, and what's under it is the evidence. Right now it's \(evaluation.score.percent) stable.")
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+            TowerView(map: theirs, evaluation: evaluation)
+            Text("Which sources do you trust? They'll see where your trust differs.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
-            ForEach(SourceKind.allCases) { kind in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(kind.label).font(.subheadline.weight(.semibold))
-                    Picker(kind.label, selection: Binding(
-                        get: { rating.wrappedValue.trust(kind) },
-                        set: { value in
-                            rating.wrappedValue.trust[kind.rawValue] = value
-                            store.trust[kind.rawValue] = value
-                            store.save()
-                        })) {
-                        ForEach(Trust.allCases, id: \.self) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                }
-            }
+            TrustPickers(map: rating)
             Text("Where do you stand on the topic?").font(.subheadline.weight(.semibold))
             Picker("Stance", selection: rating.stance) {
                 ForEach(Stance.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
+            Button("I don't want to rate this", role: .destructive) {
+                store.path = []
+                store.dropRating()
+            }
+            .font(.footnote.weight(.semibold))
         }
     }
 
@@ -111,6 +113,7 @@ struct RateFlow: View {
     }
 
     func own(_ theirs: ArgumentMap) -> some View {
+        @Bindable var store = store
         let theirIDs = Set(theirs.claims.map(\.id))
         let mine = rating.wrappedValue.claims.filter { !theirIDs.contains($0.id) }
         return VStack(alignment: .leading, spacing: 14) {
@@ -134,6 +137,11 @@ struct RateFlow: View {
                 Label("Add a reason of my own", systemImage: "plus")
             }
             .buttonStyle(SecondaryButtonStyle())
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Your name, so they know who it's from").font(.subheadline.weight(.semibold))
+                TextField("First name is fine", text: $store.name)
+                    .textFieldStyle(.roundedBorder)
+            }
         }
     }
 }

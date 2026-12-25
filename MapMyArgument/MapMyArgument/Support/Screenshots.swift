@@ -2,7 +2,7 @@ import Foundation
 import ArgumentKit
 
 /// The cloud build launches the app with `-screenshots <screen>` to photograph each screen
-/// with sample data: home, build, survey, map, test, combat, system, rate, compare or how. Nothing
+/// with sample data: home, build, survey, map, test, combat, system, edit, friend, rate, compare or how. Nothing
 /// here runs in normal use, and the sample store never saves.
 enum Screenshots {
     static let screen: String? = {
@@ -74,6 +74,14 @@ enum Screenshots {
             store.path = [.map(sampleMap.id)]
         case "system":
             store.path = [.map(systemMap.id)]
+        case "edit":
+            store.path = [.map(sampleMap.id), .edit(sampleMap.id, .position)]
+        case "friend":
+            var theirs = sampleDraft
+            theirs.id = "sam-spork"
+            theirs.author = "Sam"
+            store.friends = [theirs]
+            store.path = [.map(theirs.id)]
         case "rate":
             var theirs = sampleDraft
             theirs.id = "sam-spork"

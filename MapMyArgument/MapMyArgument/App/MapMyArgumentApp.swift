@@ -25,6 +25,7 @@ struct RootView: View {
                     switch route {
                     case .map(let id): MapScreen(mapID: id)
                     case .build: BuildFlow()
+                    case .edit(let id, let part): EditMap(mapID: id, part: part)
                     case .rate: RateFlow()
                     case .compare: CompareView()
                     case .how: HowView()
@@ -32,12 +33,20 @@ struct RootView: View {
                 }
         }
         .onOpenURL { url in open(url) }
+        .alert("That link didn't open", isPresented: Binding(get: { !store.linkError.isEmpty }, set: { if !$0 { store.linkError = "" } })) {
+            Button("OK") {}
+        } message: {
+            Text(store.linkError)
+        }
     }
 
-    /// Links like https://mapmyargument.com/#m=MMA1.… (from the website) carry a share code.
+    /// The website's "Open in the app" button uses mapmyargument://open#m=MMA2.…, which carries a whole map.
     func open(_ url: URL) {
-        guard let received = try? store.receive(url.absoluteString.replacingOccurrences(of: "#m=", with: " MMA1.")
-            .replacingOccurrences(of: "MMA1.MMA1.", with: "MMA1.")) else { return }
+        let received: Store.Received
+        do { received = try store.receive(url.absoluteString) } catch {
+            store.linkError = error.localizedDescription
+            return
+        }
         switch received {
         case .rate: store.path = [.rate]
         case .compare: store.path = [.compare]

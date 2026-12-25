@@ -1,0 +1,49 @@
+# Puts Map My Argument's website (MapMyArgument/web) on GitHub Pages at
+# https://steveburli.github.io/ios-apps/map-my-argument/
+#
+# It only runs when someone starts it by hand (Actions → Map My Argument site →
+# Run workflow), because publishing is Steve's call each time. Pages has to be on
+# first: Settings → Pages → Source: GitHub Actions.
+#
+# GitHub Pages holds one site per repo. If another app here ever needs a page, add
+# its folder to the "Collect" step rather than deploying a second site over this one.
+name: Map My Argument site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}map-my-argument/
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Engine tests
+        run: node --test MapMyArgument/web/tests/*.test.mjs
+      - name: Collect
+        run: |
+          mkdir -p site
+          cp -R MapMyArgument/web site/map-my-argument
+          rm -r site/map-my-argument/tests
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v4
