@@ -2,7 +2,7 @@ import SwiftUI
 import EventKit
 import MutualKit
 
-/// Puts every Super match and Match from a deck on one calendar in one tap.
+/// Puts every card everyone loves or likes from a deck on one calendar in one tap.
 /// The person picks the calendar (a Google or family calendar already on the
 /// phone shows up here), checks the times, and adds them. Ones already on
 /// that calendar are left unticked so nothing lands twice.
@@ -80,7 +80,7 @@ struct CalendarSheet: View {
                 if matches.isEmpty {
                     Panel {
                         Text("No matches yet").font(Theme.display(18, weight: .bold))
-                        Text("Only Super matches and Matches go on the calendar, once at least two people have swiped.")
+                        Text("Only cards you all love or like go on the calendar, once at least two people have swiped.")
                             .font(.subheadline)
                             .foregroundStyle(Theme.muted)
                     }

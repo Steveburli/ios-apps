@@ -77,13 +77,50 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(copy.claims.map(\.id), ["a"])
     }
 
+    /// A map as a friend gets it: source and counter ids and the owner's own bookkeeping aren't sent.
+    private func asSent(_ map: ArgumentMap) -> ArgumentMap {
+        var map = map
+        map.counted = []
+        map.created = ""
+        map.updated = ""
+        map.trust = map.trust.filter { $0.value != .unfamiliar }
+        for i in map.claims.indices {
+            for j in map.claims[i].sources.indices { map.claims[i].sources[j].id = "" }
+            for j in map.claims[i].counters.indices { map.claims[i].counters[j].id = "" }
+        }
+        return map
+    }
+
     func testShareCodesRoundTrip() throws {
         var map = Catalog.example
         map.thesis = "Café ☕ means “coffee”"
-        let back = try ShareCode.decode(ShareCode.encode(map))
-        XCTAssertEqual(back, map)
+        let back = try ShareCode.decode("Open this: " + ShareCode.link(map))
+        XCTAssertEqual(asSent(back), asSent(map))
+        XCTAssertEqual(Engine.evaluate(back).score, Engine.evaluate(map).score)
         XCTAssertThrowsError(try ShareCode.decode("hello"))
-        XCTAssertThrowsError(try ShareCode.decode("MMA1.!!!"))
+        XCTAssertThrowsError(try ShareCode.decode("MMA2.!!!"))
+        let code = ShareCode.encode(map)
+        XCTAssertLessThan(code.count, 1500)
+        XCTAssertThrowsError(try ShareCode.decode(String(code.prefix(code.count / 2))))
+    }
+
+    func testEveryFieldSurvivesAShareCode() throws {
+        let map = ArgumentMap(
+            id: "m", topic: "t", thesis: "th", stance: .against, author: "A", basedOn: "b", trust: ["study": .trust, "news": .distrust],
+            claims: [
+                Claim(id: "c1", text: "one", importance: 5, confidence: 0, familiarity: 1, cloud: true, votes: 4,
+                      sources: [Source(title: "s", url: "https://example.com/a", kind: .study, lean: .left)],
+                      counters: [Counter(text: "x", strength: 1, answered: true)], disputedBy: ["skeptic"], link: "other"),
+                Claim(id: "c2", parent: "c1", text: "two", confidence: 50),
+            ])
+        XCTAssertEqual(asSent(try ShareCode.decode(ShareCode.encode(map))), asSent(map))
+    }
+
+    func testCodesFromTheFirstVersionStillOpen() throws {
+        let json = try JSONEncoder().encode(Catalog.example)
+        let old = "MMA1." + json.base64EncodedString().replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        XCTAssertEqual(try ShareCode.decode(old), Catalog.example)
     }
 
     func testDecodingRepairsBadInput() throws {

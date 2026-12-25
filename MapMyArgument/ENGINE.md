@@ -17,6 +17,7 @@ Added together, then capped at 1:
 | Same title twice | counts once |
 | Each supporting point | its strength × its importance ÷ 5 × 0.5 |
 | Belief cloud | 0.35 |
+| Resting on another map | that map's score (counting the maps under it, under the same test) |
 | Votes (people who agree) | min(0.15, 0.05 × log2(1 + votes)) |
 | Each counter-argument | −0.05 × strength (1–5) if unanswered, −0.01 × strength if answered |
 
@@ -51,6 +52,12 @@ Then:
 | Libertarian | government data |
 | Scientist | social posts, personal experience, advocacy groups; belief clouds |
 | Skeptic | social posts; any claim resting on a single source |
+
+## Belief systems
+
+A claim's `link` names another map it rests on. `linkScores(map, maps, mode)` scores those maps under the
+same test as the top map (plain, wind, quake, or combat with the same opponent), all the way down. A map that
+isn't available, or that would loop back to one already being scored, is left out and holds nothing up.
 
 ## Comparing
 

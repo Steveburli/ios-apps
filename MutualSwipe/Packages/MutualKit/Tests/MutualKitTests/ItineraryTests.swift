@@ -115,16 +115,12 @@ final class ItineraryTests: XCTestCase {
         XCTAssertEqual(card.plan, plan)
     }
 
-    func testPlannedNightsUseBundledPhotosThatExist() {
-        let bundled = Set(Starter.decks.flatMap(\.cards).filter(\.hasPhoto).map(\.id))
+    func testPlannedNightsHaveTimedStopsAndNoWebsitePhotos() {
         for card in Starter.plannedNights {
             let plan = try! XCTUnwrap(card.plan)
             XCTAssertGreaterThanOrEqual(plan.stops.count, 2, card.id)
             XCTAssertTrue(plan.stops.allSatisfy { $0.minutes != nil }, card.id)
-            for photo in plan.photos {
-                guard case .starter(let id)? = PhotoRef(photo) else { return XCTFail("\(card.id): \(photo)") }
-                XCTAssertTrue(bundled.contains(id), "\(card.id) uses \(id)")
-            }
+            XCTAssertTrue(plan.photos.isEmpty, card.id)
         }
         XCTAssertEqual(Starter.dates.sections.first, "Planned nights")
     }

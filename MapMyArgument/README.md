@@ -8,7 +8,7 @@ Build your argument like a building, then stress-test it.
 - **Termites** eat claims you're very sure of but said you haven't looked into.
 - Red arrows are **counter-arguments** you haven't answered.
 - Stress tests: **wind** blows away belief clouds, an **earthquake** finds the cracks, and an **opponent** (Progressive, Conservative, Libertarian, Scientist, Skeptic) throws out the sources it doesn't trust, knocks out the premises you said it would reject, then pushes on whatever you're unsure of.
-- **Compare with a friend**: share a code, they rate each claim, and you see where you agree, where your trust in sources differs, and where to start talking (foundations first).
+- **Compare with a friend**: send a link, they rate each claim, and you see where you agree, where your trust in sources differs, and where to start talking (foundations first).
 
 There are two versions with the same rules:
 
@@ -17,7 +17,7 @@ There are two versions with the same rules:
 | `web/` | The website. Plain HTML, CSS and JavaScript, no build step. Open `web/index.html` through any web server. |
 | `MapMyArgument/`, `Packages/ArgumentKit/` | The iPhone app (SwiftUI, iOS 18+) and its tested logic. |
 
-Maps stay on the device or in the browser. Sharing is by code (`MMA1.…`), which works between the website and the app in both directions.
+Maps stay on the device or in the browser. Sharing is by link, with the whole map packed after the `#` (`#m=MMA2.…`), and works between the website and the app in both directions.
 
 `ENGINE.md` explains every number in the scoring.
 

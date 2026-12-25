@@ -16,13 +16,14 @@ struct PlanCardContent: View {
     var body: some View {
         GeometryReader { box in
             let height = box.size.height
-            let photos = !plan.photos.isEmpty
+            let shown = PlanPhotos.showable(plan)
+            let photos = !shown.isEmpty
             let showsMap = hasPlaces
             let topHeight = height * (photos ? (showsMap ? 0.44 : 0.56) : (showsMap ? 0.4 : 0.3))
             VStack(spacing: 0) {
                 ZStack(alignment: .bottomLeading) {
                     if photos {
-                        PlanPhotoPager(photos: plan.photos, barsInset: 16)
+                        PlanPhotoPager(photos: shown, barsInset: 16)
                     } else if showsMap {
                         PlanMap(plan: plan)
                     } else {

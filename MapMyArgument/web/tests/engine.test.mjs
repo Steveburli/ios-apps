@@ -6,11 +6,13 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import zlib from "node:zlib";
 
 const require = createRequire(import.meta.url);
 const here = dirname(fileURLToPath(import.meta.url));
 const M = require(join(here, "../js/engine.js"));
 const C = require(join(here, "../js/catalog.js"));
+const D = require(join(here, "../js/deflate.js"));
 const cases = JSON.parse(readFileSync(join(here, "../../Packages/ArgumentKit/Tests/ArgumentKitTests/Fixtures/engine-cases.json"), "utf8"));
 
 const close = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} vs ${b}`);
@@ -24,7 +26,7 @@ const map = (claims, trust) => M.normalize({ topic: "t", thesis: "t", trust: tru
 
 test("the shared cases still match the engine (rerun tools/make-fixtures.mjs after a deliberate change)", () => {
   for (const c of cases.maps) {
-    const e = M.evaluate(c.map);
+    const e = M.evaluateIn(c.map, c.world);
     const x = c.expect.evaluate;
     close(e.score, x.score, c.name + " score");
     assert.equal(e.grade, x.grade, c.name);
@@ -35,7 +37,7 @@ test("the shared cases still match the engine (rerun tools/make-fixtures.mjs aft
       assert.equal(e.claims[id].status, r.status, `${c.name}/${id}`);
     }
     for (const p of M.PERSPECTIVES) {
-      const o = M.combat(c.map, p.id);
+      const o = M.combat(c.map, p.id, c.world);
       close(o.after, c.expect.combat[p.id].after, `${c.name} vs ${p.id}`);
       assert.deepEqual([...o.fallen].sort(), c.expect.combat[p.id].fallen);
     }
@@ -152,12 +154,50 @@ test("independent maps match claims by wording", () => {
   assert.equal(M.similarity("", "x"), 0);
 });
 
+/** A map as a friend gets it: source and counter ids and the owner's own bookkeeping aren't sent. */
+function asSent(m) {
+  return { ...m, counted: [], created: "", updated: "", trust: Object.fromEntries(Object.entries(m.trust).filter(([, t]) => t !== "unfamiliar")),
+    claims: m.claims.map((c) => ({ ...c, sources: c.sources.map((s) => ({ ...s, id: "" })), counters: c.counters.map((x) => ({ ...x, id: "" })) })) };
+}
+
 test("share codes round-trip, including non-English text", () => {
   const m = M.normalize({ ...C.EXAMPLE, thesis: "Café ☕ means “coffee”" });
-  const back = M.decodeMap("Here's my map: " + M.encodeMap(m) + " (from the app)");
-  assert.deepEqual(back, m);
-  assert.throws(() => M.decodeMap("hello"), /isn't a Map My Argument code/);
-  assert.throws(() => M.decodeMap("MMA1.!!!"), /empty/);
+  const back = M.decodeMap("Here's my map: https://example.com/#m=" + M.encodeMap(m) + " (from the app)");
+  assert.deepEqual(asSent(back), asSent(m));
+  assert.equal(M.evaluate(back).score, M.evaluate(m).score);
+  assert.throws(() => M.decodeMap("hello"), /isn't a Map My Argument/);
+  assert.throws(() => M.decodeMap("MMA2.!!!"), /empty/);
+});
+
+test("every field a friend needs survives a share code, set away from its default", () => {
+  const m = M.normalize({ id: "m", topic: "t", thesis: "th", stance: "against", author: "A", basedOn: "b", trust: { study: "trust", news: "distrust" },
+    claims: [{ id: "c1", text: "one", importance: 5, confidence: 0, familiarity: 1, cloud: true, votes: 4, disputedBy: ["skeptic"], link: "other",
+      sources: [{ title: "s", url: "https://example.com", kind: "study", lean: "left" }], counters: [{ text: "x", strength: 1, answered: true }] },
+      { id: "c2", parent: "c1", text: "two" }] });
+  assert.deepEqual(asSent(M.decodeMap(M.encodeMap(m))), asSent(m));
+});
+
+test("codes are short enough for a text message, and cut-off ones say so", () => {
+  const code = M.encodeMap(C.EXAMPLE);
+  assert.ok(code.length < 1500, `the example is ${code.length} characters`);
+  assert.throws(() => M.decodeMap(code.slice(0, code.length >> 1)), /missing/);
+});
+
+test("codes from the first version still open", () => {
+  const old = "MMA1." + Buffer.from(JSON.stringify(M.normalize(C.EXAMPLE))).toString("base64url");
+  assert.deepEqual(M.decodeMap(old), M.normalize(C.EXAMPLE));
+});
+
+test("packing matches the standard DEFLATE both ways", () => {
+  const texts = ["", "a", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "Café ☕ " + JSON.stringify(C.EXAMPLE), JSON.stringify(C.TOPICS).repeat(3)];
+  let seed = 7;
+  const noise = Uint8Array.from({ length: 5000 }, () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) >> 16 & 255);
+  for (const bytes of [...texts.map((t) => new TextEncoder().encode(t)), noise]) {
+    assert.deepEqual(new Uint8Array(zlib.inflateRawSync(D.deflate(bytes))), bytes);
+    for (const level of [0, 1, 9]) assert.deepEqual(D.inflate(zlib.deflateRawSync(bytes, { level })), bytes);
+    assert.deepEqual(D.inflate(zlib.deflateRawSync(bytes, { strategy: zlib.constants.Z_FIXED })), bytes);
+  }
+  assert.throws(() => D.inflate(zlib.deflateRawSync(Buffer.alloc(100000)), 5000), /too big/);
 });
 
 test("normalize repairs bad input", () => {
@@ -168,4 +208,34 @@ test("normalize repairs bad input", () => {
   assert.equal(m.claims[0].sources[0].kind, "news");
   assert.equal(m.claims[0].sources[0].lean, "neutral");
   assert.deepEqual(m.claims[0].disputedBy, ["skeptic"]);
+});
+
+test("a reason can rest on another map, and gets that map's score", () => {
+  const under = map([claim("u", { importance: 1, confidence: 100, sources: [src("a", "study"), src("b", "study"), src("c", "study")] })], { study: "trust" });
+  under.id = "under";
+  const top = map([claim("t", { link: "under" })]);
+  const alone = M.evaluate(top).claims.t;
+  assert.equal(alone.linkMissing, true);
+  assert.ok(alone.unsupported);
+  const r = M.evaluateIn(top, [under]).claims.t;
+  assert.equal(r.linkMissing, false);
+  close(r.linked, M.evaluate(under).score, "linked score");
+  assert.ok(r.strength > alone.strength);
+});
+
+test("a stress test shakes the maps underneath too", () => {
+  const under = map([claim("u", { importance: 5, cloud: true })]);
+  under.id = "under";
+  const top = map([claim("t", { importance: 5, link: "under" })]);
+  const w = M.windTest(top, [under]);
+  assert.ok(w.after < w.before);
+  assert.deepEqual(w.fallen, ["t"]);
+});
+
+test("maps that rest on each other in a loop hold nothing up through the loop", () => {
+  const a = map([claim("a1", { link: "b" })]); a.id = "a";
+  const b = map([claim("b1", { link: "a" })]); b.id = "b";
+  const scores = M.linkScores(a, [a, b], { kind: "plain" });
+  assert.deepEqual(Object.keys(scores), ["b"]);
+  assert.equal(M.evaluateIn(b, [a, b]).claims.b1.linked, 0);
 });

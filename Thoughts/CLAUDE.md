@@ -36,7 +36,7 @@ xcodebuild -project Thoughts.xcodeproj -scheme Thoughts -destination 'generic/pl
 
 ## How this repo is worked on
 
-- Code is edited without a Swift compiler; the GitHub cloud Mac checks it. `.github/workflows/build.yml` runs `swift test` for ThoughtsKit and an unsigned Simulator build on every push to `main` (or Run workflow on a branch). The `report-Thoughts` artifact has `errors.txt`, `screens/` (screens opened with `-screenshots home|page|slash|table|board|row|search|settings`, see `Support/Screenshots.swift`, plus a dark-mode home), `app-log.txt` and any crash reports. Look at the screenshots after UI changes.
+- Code is edited without a Swift compiler; the GitHub cloud Mac checks it. `.github/workflows/build.yml` runs `swift test` for ThoughtsKit and an unsigned Simulator build when you start it: `gh workflow run build.yml --ref <branch> -f app=Thoughts`, plus `-f screenshots=true` after a UI change. It never starts by itself, to save cloud Mac minutes. The `report-Thoughts` artifact has `errors.txt`, `screens/` (screens opened with `-screenshots home|page|slash|table|board|row|search|settings`, see `Support/Screenshots.swift`, plus a dark-mode home), `app-log.txt` and any crash reports. Look at the screenshots after UI changes.
 - TestFlight: push a tag `testflight-Thoughts-<n>`, or Run workflow on `testflight.yml`. Before the first upload, the App ID `com.steveburlison.thoughts` and an app record named Thoughts must exist in App Store Connect (the workflow creates the provisioning profile itself).
 
 ## Status (2026-11-25)

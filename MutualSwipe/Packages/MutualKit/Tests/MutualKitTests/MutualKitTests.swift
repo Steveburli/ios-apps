@@ -21,7 +21,7 @@ final class ResultsTests: XCTestCase {
         let players = [player("al", joined: 0), player("bo", joined: 1), player("cy", joined: 2)]
         let picks = [pick("c1", "bo", .nope), pick("c2", "cy", .never), pick("c3", "bo", .like), pick("c4", "al", .nope)]
         let state = DeckState(cards: cards, players: players, picks: picks, me: "al")
-        XCTAssertEqual(state.queue.map(\.id), ["c1", "c3"], "super rejects are already out; your own vote is done")
+        XCTAssertEqual(state.queue.map(\.id), ["c1", "c3"], "Nevers are already out; your own vote is done")
         XCTAssertEqual(state.rejectedByOthers.map(\.id), ["c1"])
         let skipping = state.skippingRejects()
         XCTAssertEqual(skipping.queue.map(\.id), ["c3"])
@@ -45,7 +45,7 @@ final class ResultsTests: XCTestCase {
         XCTAssertEqual(verdict(.nope, .nope), .trash)
         XCTAssertEqual(verdict(.love, .never), .trash)
         XCTAssertEqual(verdict(.like, nil), .pending)
-        // A super reject decides it even before everyone votes.
+        // A Never decides it even before everyone votes.
         XCTAssertEqual(verdict(.never, nil), .trash)
         XCTAssertEqual(DeckState.classify("c", participants: [], picks: [:]), .pending)
     }
@@ -68,7 +68,7 @@ final class ResultsTests: XCTestCase {
         XCTAssertEqual(state.cards(.pending).map(\.id), ["c2"])
         XCTAssertEqual(state.cards(.trash).map(\.id), ["c3"])
         XCTAssertEqual(state.matchCount, 1)
-        // Bea's super reject takes c3 out of Al's stack.
+        // Bea's Never takes c3 out of Al's stack.
         XCTAssertEqual(state.queue.map(\.id), [])
         XCTAssertEqual(state.remaining(for: "bea"), 1)
         XCTAssertEqual(state.progress["al"], 2)
@@ -86,8 +86,13 @@ final class ResultsTests: XCTestCase {
     }
 
     func testTierTitles() {
-        XCTAssertEqual(Verdict.perfect.title(people: 2), "You both super liked")
-        XCTAssertEqual(Verdict.match.title(people: 3), "Everyone’s in")
+        XCTAssertEqual(Verdict.shown.map(\.label), ["All love it", "All like it", "Worth a pitch", "Split", "Out"])
+        XCTAssertEqual(Verdict.perfect.title(people: 1), "You love it")
+        XCTAssertEqual(Verdict.perfect.title(people: 2), "All love it")
+        XCTAssertEqual(Verdict.match.title(people: 3), "All like it")
+        XCTAssertEqual(Verdict.trash.note(round: false), "Someone said Never, or everyone said Nope.")
+        XCTAssertEqual(Verdict.trash.note(round: true), "Someone said Not tonight, or everyone said Nope.")
+        XCTAssertEqual(Vote.allCases.map(\.label), ["Love", "Like", "Nope", "Never"])
         XCTAssertTrue(Verdict.trash.startsCollapsed)
     }
 

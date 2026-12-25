@@ -19,9 +19,10 @@ A native SwiftUI (iOS 18+, iPhone, portrait) GPS driving tour of Fishers and Ham
     - A stop doesn't repeat for `cooldown` (6 h). Below `minCourseSpeed` (2 m/s) the course is ignored as noise.
   - `Script`: the spoken intro ("Coming up on your left: …") and US distance words
   - `RouteSimulator`: drives waypoints at a set speed, for the demo drive, screenshots and tests
-- `FishersGuide/App`: `GuideModel` owns everything. When a story is playing it holds the next arrival as `upNext` and plays it afterwards, with a fresh left/right intro, if you're still near. Otherwise it's logged as missed. Also `RootView` (the full-screen map with the bottom panel), `SettingsView`, `OnboardingView`. Saved in UserDefaults: `guide.played.v1`, `guide.history.v1`, `guide.settings.v1`, `guide.onboarded.v1`.
+- `FishersGuide/App`: `GuideModel` owns everything. When a story is playing it holds the next arrival as `upNext` and plays it afterwards, with a fresh left/right intro, if you're still near. Otherwise it's logged as missed. Also `RootView` (the full-screen map with the bottom panel), `SettingsView`, `OnboardingView`. A demo drive runs on a throwaway engine and history (`setAside` holds the real ones), so it never counts a story as heard. Saved in UserDefaults: `guide.played.v1`, `guide.history.v1`, `guide.settings.v1`, `guide.onboarded.v1`.
 - `FishersGuide/Playback`:
   - `Narrator`: AVSpeechSynthesizer, or an `AVAudioPlayer` clip when a stop's `audioFile` is in the app bundle. It uses the `.playback` / `.spokenAudio` audio session with `.duckOthers` and has Lock Screen and car controls (play/pause, next = skip).
+    Interruptions (calls, Siri, spoken directions): the story pauses, then restarts from the sentence it was in when iOS says it may (`Script.sentenceStart`). After 20 seconds it's dropped instead (`onCutOff`; under 70% heard means it's logged as missed and can play again nearby). `canStartStory()` keeps new stories quiet, and unmarked, during a call.
   - `LocationService`: Core Location set for driving. It asks for When In Use only, and `CLBackgroundActivitySession` plus the `location` background mode keeps updates coming with the screen off. Fixes worse than 100 m or older than 30 s are dropped.
   - `NowPlayingCard` and `TourPanel`
 - `FishersGuide/Map/GuideMapView`: the MapKit map with pins, trigger circles, and the demo route and car
@@ -74,7 +75,7 @@ Only `places[].name` is required. Reading is forgiving (`title`/`name`, `note`/`
 
 ## How this repo is worked on
 
-Same as the other apps (see the repo README): code is edited without a local compiler, and every push to `main` runs `.github/workflows/build.yml` (GuideKit tests, unsigned Simulator build, screenshots `map playing stops stop settings mylist welcome` plus a dark `map`). Read `report-FishersGuide` → `errors.txt`. TestFlight uses the `testflight-FishersGuide-<n>` tag. The App ID `com.steveburlison.fishersguide` must exist in the developer account first; the workflow creates the profile.
+Same as the other apps (see the repo README): code is edited without a local compiler, and `.github/workflows/build.yml` checks the app on a GitHub cloud Mac when you start it: `gh workflow run build.yml --ref <branch> -f app=FishersGuide`, plus `-f screenshots=true` after a UI change. It never starts by itself, to save cloud Mac minutes. (GuideKit tests, unsigned Simulator build, screenshots `map playing stops stop settings mylist welcome` plus a dark `map`). Read `report-FishersGuide` → `errors.txt`. TestFlight uses the `testflight-FishersGuide-<n>` tag. The App ID `com.steveburlison.fishersguide` must exist in the developer account first; the workflow creates the profile.
 
 ## Status (2026-11-25)
 
@@ -84,9 +85,12 @@ The cloud build is green (run 68): all 29 GuideKit tests pass, the app builds fo
 
 Shipped: TestFlight run 47976434684 (2026-12-08, 03:17 UTC) signed and uploaded the first build after Steve created the app record. Not yet tried on his iPhone.
 
+2026-12-24, Steve's decisions: keep working on it. Stay in TestFlight until there are about 20 stops. Keep the Klan trial in the courthouse story, with the lead-in for parents. He records his own voice for the best 3 stops after the test drive, and decides then on tying it further into FishersWithKids. The rename to a wider "Indy" name also waits for the drive.
+
+Shipped: build 202612250246 (tag `testflight-FishersGuide-2`, TestFlight run 51711803459, 2026-12-24): interruption handling, the separate demo history, the courthouse lead-in, Around Me and the wider area. 46 GuideKit tests pass. Resuming after calls and Maps prompts has not been tried on a real iPhone; the test drive checks it. Next tag: `testflight-FishersGuide-3`, only with a new yes from Steve.
+
 ## Next tasks, in order
 
 1. Steve drives the route with `TestDrive.md` (City Hall, Allisonville Rd north past Conner Prairie, the Noblesville square, Potter's Bridge, Ruoff, Geist). Use his notes to tune `radius`, `leadSeconds` and the stories.
-2. Merge branch `claude/fishersguide-next-ab713b` into main (ask first).
-3. More stops (Fishers AgriPark, Saxony, Morse Reservoir, Cool Creek Park, the Carmel Arts & Design District, Westfield's Grand Park). Record real voice clips for the best ones.
-4. App Store screenshots (6.9-inch, 1320 × 2868) and the listing.
+2. More stops (Fishers AgriPark, Saxony, Morse Reservoir, Cool Creek Park, the Carmel Arts & Design District, Westfield's Grand Park). Record real voice clips for the best ones.
+3. App Store screenshots (6.9-inch, 1320 × 2868) and the listing.

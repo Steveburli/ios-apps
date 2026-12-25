@@ -79,6 +79,8 @@ final class AppModel {
     }
     private(set) var screen: Screen = .home
     private(set) var session: WorkoutSession?
+    /// A workout that was cut off when the app closed, offered on the home screen.
+    private(set) var unfinished: SavedWorkout?
     private(set) var stretch: StretchSession?
     /// A cardio session started from the Cardio tab.
     private(set) var cardioRun: CardioRun?
@@ -121,6 +123,10 @@ final class AppModel {
         didSet { defaults.set(goingUpOn, forKey: Keys.goingUpOn) }
     }
     var showingSettings = false
+    /// The "How OMM works" card has been closed. It only shows before the first workout.
+    private(set) var welcomeClosed: Bool {
+        didSet { defaults.set(welcomeClosed, forKey: Keys.welcomeClosed) }
+    }
     /// The day ("yyyy-MM-dd") a workout was last started, so pacing nudges stop for that day.
     private var pacingStartedDay: String? {
         didSet { defaults.set(pacingStartedDay, forKey: Keys.pacingStartedDay) }
@@ -146,6 +152,8 @@ final class AppModel {
         static let liftWins = "liftWins.v1"
         static let quickLogOn = "quickLog.on"
         static let goingUpOn = "goingUp.on"
+        static let workout = "workout.v1"
+        static let welcomeClosed = "welcome.closed"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -154,10 +162,12 @@ final class AppModel {
             let scratch = UserDefaults(suiteName: "screenshots") ?? defaults
             scratch.removePersistentDomain(forName: "screenshots")
             self.defaults = scratch
-            program = Screenshots.sampleProgram()
+            program = Screenshots.screen == "welcome" ? ProgramState() : Screenshots.sampleProgram()
             presets = Screenshots.samplePresets()
-            quickLogOn = true
-            goingUpOn = true
+            // The home screenshot shows what a new person sees: the extras are off.
+            quickLogOn = Screenshots.showsExtras
+            goingUpOn = Screenshots.showsExtras
+            welcomeClosed = false
             showingSettings = Screenshots.screen == "settings"
             durationMinutes = WorkoutPlan.defaultDuration
             cardioMinutes = Cardio.defaultMinutes
@@ -167,7 +177,7 @@ final class AppModel {
             stretchMinutes = StretchPlanner.defaultMinutes
             stretchUpcoming = false
             // Every day is a workday in the screenshots, so the card always shows a plan.
-            pacing = PacingSettings(enabled: true, workdays: Set(1...7), name: "Steve")
+            pacing = PacingSettings(enabled: Screenshots.showsExtras, workdays: Set(1...7), name: "Steve")
             pacingStartedDay = nil
             showingPacingSettings = Screenshots.screen == "pacingsettings"
             openScreenshotScreen()
@@ -188,8 +198,17 @@ final class AppModel {
         }
         quickLogOn = defaults.bool(forKey: Keys.quickLogOn)
         goingUpOn = defaults.bool(forKey: Keys.goingUpOn)
+        welcomeClosed = defaults.bool(forKey: Keys.welcomeClosed)
         let storedDuration = defaults.integer(forKey: Keys.duration)
-        durationMinutes = WorkoutPlan.durationRange.contains(storedDuration) ? storedDuration : WorkoutPlan.defaultDuration
+        if WorkoutPlan.durationRange.contains(storedDuration) {
+            durationMinutes = storedDuration
+        } else {
+            // Someone already using OMM keeps the length they've been seeing.
+            let length = defaults.object(forKey: Keys.program) == nil
+                ? WorkoutPlan.defaultDuration : WorkoutPlan.earlierDefaultDuration
+            durationMinutes = length
+            defaults.set(length, forKey: Keys.duration)
+        }
         // "Add cardio at the end" is gone (2026-12-17): cardio lives in its own tab.
         defaults.removeObject(forKey: "cardioOn")
         let storedCardio = defaults.integer(forKey: Keys.cardioMinutes)
@@ -218,6 +237,10 @@ final class AppModel {
             pacing = PacingSettings()
         }
         pacingStartedDay = defaults.string(forKey: Keys.pacingStartedDay)
+        if let data = defaults.data(forKey: Keys.workout),
+           let saved = try? JSONDecoder().decode(SavedWorkout.self, from: data), saved.canResume(now: Date()) {
+            unfinished = saved
+        }
         selection.fillSuggested(from: program)
         Self.clearSunlightReminders()
     }
@@ -239,9 +262,15 @@ final class AppModel {
         }
         switch Screenshots.screen {
         case "workout":
+            // Resting after the first superset, then on to set 2 of each.
             startWorkout()
+            session?.advance(startingRest: false)
+            session?.advance(startingRest: false)
             session?.advance(startingRest: true)
-            session?.adjustRest(by: WorkoutSession.restStep)
+        case "nextset":
+            // Inside a superset: no rest yet, straight to the next exercise.
+            startWorkout()
+            session?.advance(startingRest: false)
             // Hams is on screen: show a picked exercise with its set log.
             if let hams = Catalog.group("Hams") {
                 session?.choose("Glute Bridges", for: hams)
@@ -250,6 +279,16 @@ final class AppModel {
         case "pacedworkout":
             // Four hours of workday left, so the rest timer is paced.
             startWorkout(pacingEnd: Date().addingTimeInterval(4 * 3600))
+            session?.advance(startingRest: false)
+            session?.advance(startingRest: false)
+        case "resume":
+            // A workout that was cut off while resting before the second superset.
+            startWorkout()
+            for resting in [false, false, true] { session?.advance(startingRest: resting) }
+            unfinished = session?.snapshot()
+            session?.stop()
+            session = nil
+            screen = .home
         case "howto":
             // Mid chest has the how-to drawings; the workout row opens the first one.
             // The sample program has Mid crossed out, so reopen it and train only Mid.
@@ -270,7 +309,7 @@ final class AppModel {
             while let current = session, !current.isLastStep {
                 current.advance(startingRest: false)
             }
-            skipToNext()
+            nextSet()
         case "cardio":
             startCardio()
             cardioRun?.startSteady()
@@ -327,12 +366,19 @@ final class AppModel {
     /// and opens the workout on its first set, at the saved duration. Does
     /// nothing while a workout, a stretch or the weight sheet is already up.
     func startRecommendedWorkout() {
-        guard screen == .home, session == nil, !isEnteringWeights, !recommendedGroups.isEmpty else { return }
+        guard screen == .home, session == nil, !isEnteringWeights else { return }
+        // A workout that was cut off comes first.
+        let resuming = currentUnfinished != nil
+        guard resuming || !recommendedGroups.isEmpty else { return }
         presetSheet = nil
         routineSheet = nil
         showingSettings = false
         showingPacingSettings = false
         tab = .workout
+        if resuming {
+            resumeWorkout()
+            return
+        }
         selection.clear()
         selection.fillSuggested(from: program)
         startWorkout()
@@ -349,12 +395,54 @@ final class AppModel {
         let plan = WorkoutPlan(groupKeys: keys, durationMinutes: durationMinutes)
         let target = pacingEnd.map { WorkoutSession.PacingTarget(end: $0, minRestMinutes: pacing.minRestMinutes) }
             ?? pacingTarget(now: now)
-        session = WorkoutSession(plan: plan, pacing: target)
+        unfinished = nil
+        attach(WorkoutSession(plan: plan, pacing: target))
+        saveSession()
         screen = .workout
         RestNotifier.requestPermission()
         // Today's pacing nudges stop once a workout starts.
         pacingStartedDay = DayKey.string(for: now)
         reschedulePacing()
+    }
+
+    // MARK: Picking a workout back up
+
+    /// The cut-off workout, unless it has gone stale.
+    var currentUnfinished: SavedWorkout? {
+        guard let unfinished, unfinished.canResume(now: Date()) else { return nil }
+        return unfinished
+    }
+
+    /// "Resume": back to the same set, with the rest still counting down, or to
+    /// the weight sheet if the sets were done.
+    func resumeWorkout() {
+        guard session == nil, let saved = currentUnfinished else { return }
+        unfinished = nil
+        quickLog = nil
+        attach(WorkoutSession(saved: saved))
+        screen = .workout
+        if saved.isFinished { isEnteringWeights = true }
+    }
+
+    /// "Discard": sets that were already counted stay counted.
+    func discardUnfinished() {
+        unfinished = nil
+        RestNotifier.cancel()
+        clearSavedSession()
+    }
+
+    private func attach(_ newSession: WorkoutSession) {
+        newSession.onChange = { [weak self] in self?.saveSession() }
+        session = newSession
+    }
+
+    private func saveSession() {
+        guard let session, let data = try? JSONEncoder().encode(session.snapshot()) else { return }
+        defaults.set(data, forKey: Keys.workout)
+    }
+
+    private func clearSavedSession() {
+        defaults.removeObject(forKey: Keys.workout)
     }
 
     // MARK: Workday pacing
@@ -393,10 +481,20 @@ final class AppModel {
 
     func resetProgram() {
         program = ProgramState()
+        discardUnfinished()
         selection.clear()
         selection.fillSuggested(from: program)
         quickLog = nil
         save()
+    }
+
+    /// "How OMM works" shows until it's closed or the first workout starts.
+    var showsWelcome: Bool {
+        !welcomeClosed && program.startDate == nil
+    }
+
+    func closeWelcome() {
+        welcomeClosed = true
     }
 
     // MARK: Presets
@@ -452,7 +550,7 @@ final class AppModel {
 
     // MARK: Workout
 
-    /// "Start Timer": move to the next set and start resting.
+    /// "Start Rest" after a superset: move to the next one and rest first.
     func startRest() {
         guard let session else { return }
         if session.isLastStep {
@@ -462,8 +560,8 @@ final class AppModel {
         }
     }
 
-    /// "Next Workout": move to the next set without a timer.
-    func skipToNext() {
+    /// "Next Set", "Skip Rest" or "Finish": move on without a rest.
+    func nextSet() {
         guard let session else { return }
         if session.isLastStep {
             finishSets()
@@ -476,6 +574,7 @@ final class AppModel {
     func endWorkoutEarly() {
         session?.stop()
         session = nil
+        clearSavedSession()
         selection.removeCompleted(in: program)
         selection.fillSuggested(from: program)
         screen = .home
@@ -533,6 +632,7 @@ final class AppModel {
         isEnteringWeights = false
         let areas = session?.plan.areas ?? []
         session = nil
+        clearSavedSession()
         selection.clear()
         selection.fillSuggested(from: program)
         if stretchAfter && !areas.isEmpty {

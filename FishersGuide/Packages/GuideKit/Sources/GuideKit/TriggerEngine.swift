@@ -219,6 +219,20 @@ public enum Script {
         "In about \(distanceWords(distance)), \(teaser)"
     }
 
+    /// Where the sentence being spoken at `offset` starts, so a story that was cut off can pick
+    /// up from there. Offsets are UTF-16, as the speech synthesizer reports them.
+    public static func sentenceStart(in script: String, before offset: Int) -> Int {
+        let text = script as NSString
+        guard offset > 0, text.length > 0 else { return 0 }
+        let limit = min(offset, text.length - 1)
+        var start = 0
+        text.enumerateSubstrings(in: NSRange(location: 0, length: text.length),
+                                 options: [.bySentences, .substringNotRequired]) { _, range, _, stop in
+            if range.location <= limit { start = range.location } else { stop.pointee = true }
+        }
+        return start
+    }
+
     /// Spoken distances in US units: "a few hundred feet", "half a mile", "2 miles".
     public static func distanceWords(_ meters: Double) -> String {
         let miles = meters / 1609.344

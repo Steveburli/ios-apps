@@ -286,6 +286,7 @@ struct TowerView: View {
     enum SupportItem {
         case post(Source)
         case block(Claim, Int)
+        case map(Double?, Bool)
         case cloud
     }
 
@@ -293,6 +294,7 @@ struct TowerView: View {
         let dropped = Set(col.result?.droppedSources ?? [])
         var items: [SupportItem] = col.claim.sources.filter { !dropped.contains($0.id) }.prefix(3).map { .post($0) }
         for (i, kid) in map.children(of: col.claim.id).enumerated() { items.append(.block(kid, i)) }
+        if !col.claim.link.isEmpty { items.append(.map(col.result?.linked, col.result?.linkMissing ?? true)) }
         if col.claim.cloud { items.append(.cloud) }
         return items
     }
@@ -348,6 +350,8 @@ struct TowerView: View {
                         .position(x: x, y: S.foot + 12 + (S.ground - S.foot - 12) / 2)
                 case .block(let kid, let k):
                     block(kid, index: k, colIndex: col.index, x: x, gap: gap)
+                case .map(let score, let missing):
+                    linkedMap(score: score, missing: missing, x: x, gap: gap)
                 case .cloud:
                     let gone = scene.cloudsGone.contains(col.claim.id)
                     CloudShape()
@@ -395,6 +399,37 @@ struct TowerView: View {
         .rotationEffect(.degrees(angle), anchor: .bottom)
         .opacity(angle == 0 ? 1 : 0.6)
         .position(x: x, y: S.foot + 14 + h / 2)
+    }
+
+    /// Another map this reason rests on: a small building of its own, labeled with that map's score.
+    func linkedMap(score: Double?, missing: Bool, x: CGFloat, gap: CGFloat) -> some View {
+        let w = max(16, min(gap - 4, 34))
+        let top = S.foot + 26
+        let v = score ?? 0
+        let weak = missing || v < 0.45
+        return Canvas { context, _ in
+            var roof = Path()
+            roof.move(to: CGPoint(x: x - w / 2 - 2, y: top))
+            roof.addLine(to: CGPoint(x: x, y: S.foot + 14))
+            roof.addLine(to: CGPoint(x: x + w / 2 + 2, y: top))
+            roof.closeSubpath()
+            let body = Path(CGRect(x: x - w / 2, y: top, width: w, height: S.ground - top))
+            if missing {
+                let dash = StrokeStyle(lineWidth: 1.5, dash: [4, 3])
+                context.stroke(roof, with: .color(Theme.failing), style: dash)
+                context.stroke(body, with: .color(Theme.failing), style: dash)
+            } else {
+                context.fill(roof, with: .color(Theme.accent))
+                context.stroke(roof, with: .color(Theme.stoneEdge), lineWidth: 1.5)
+                context.fill(body, with: .color(weak ? Theme.failingSoft : Theme.accentSoft))
+                context.stroke(body, with: .color(Theme.stoneEdge), lineWidth: 1.5)
+            }
+            if !compact {
+                context.draw(Text(missing ? "?" : "\(Int((v * 100).rounded()))").font(Theme.mono(10, weight: .bold)).foregroundStyle(Theme.ink),
+                             at: CGPoint(x: x, y: S.ground - 16))
+            }
+        }
+        .frame(width: S.width, height: S.height)
     }
 
     // MARK: Roof

@@ -1,12 +1,12 @@
 import Foundation
 
-/// What goes on the calendar once the group agrees: only Super matches and
+/// What goes on the calendar once the group agrees: only cards everyone loves or
 /// Matches, each at the card's own time or a placeholder time to change.
 public enum CalendarPlan {
     /// How long an event lasts when the card doesn't say.
     public static let length: TimeInterval = 2 * 3600
 
-    /// The cards everyone agreed on, Super matches first. Empty until at
+    /// The cards everyone agreed on, ones everyone loves first. Empty until at
     /// least two people have voted, since one person can't agree with a group.
     public static func matches(in state: DeckState) -> [Card] {
         guard state.participants.count >= 2 else { return [] }

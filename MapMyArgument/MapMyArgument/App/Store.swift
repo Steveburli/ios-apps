@@ -6,42 +6,75 @@ import ArgumentKit
 enum Route: Hashable {
     case map(String)
     case build
+    case edit(String, EditPart)
     case rate
     case compare
     case how
 }
 
-/// A friend's map waiting to be rated: theirs, and my answers so far.
-struct Rating {
+/// What to change about a finished map.
+enum EditPart: Hashable {
+    case position, sources
+}
+
+/// A friend's map I'm partway through rating: theirs, and my answers so far.
+struct Rating: Codable, Identifiable {
     var theirs: ArgumentMap
     var mine: ArgumentMap
+    var step = 0
+    var id: String { theirs.id }
+}
+
+/// An answer to a map that was built somewhere else.
+struct AnswerToAnotherMap: LocalizedError {
+    let author: String
+    var errorDescription: String? {
+        "This is \(author.isEmpty ? "a friend" : author)'s answer to a map that isn't on this phone. Open it where you built the map, like the website."
+    }
 }
 
 /// Two maps side by side. `canAdopt` is true when `mine` is my own map (so their reasons
-/// and agreement can be added to it); `replyCode` is set when I just rated their map.
+/// and agreement can be added to it); `reply` is true when `mine` is my rating of their map, to send back.
 struct Comparison {
     var mine: ArgumentMap
     var theirs: ArgumentMap
     var meLabel = "You"
     var canAdopt = false
-    var replyCode = ""
+    var reply = false
 }
 
 /// Owns the maps and saves them as JSON in UserDefaults (`maps.v1`). Nothing leaves the
 /// phone unless the person shares a code.
 @Observable
 final class Store {
+    /// Mine, including my ratings of friends' maps.
     var maps: [ArgumentMap] = []
+    /// Maps friends sent me. I can test them but not change them.
+    var friends: [ArgumentMap] = []
+    /// Friends' maps I've started rating, kept so they survive the app closing.
+    var ratings: [Rating] = []
     /// The last answers to "which sources do you trust?", used to start each new map.
     var trust: [String: Trust] = [:]
     var name = ""
-    /// The map being built, kept so it survives the app closing.
+    /// The new map being built, kept so it survives the app closing. Changing a finished map never touches it.
     var draft: ArgumentMap?
     var draftStep = 0
 
     var path: [Route] = []
-    var rating: Rating?
+    var ratingID = ""
     var comparison: Comparison?
+    /// Why a link that was just opened didn't work, for an alert.
+    var linkError = ""
+
+    /// The rating on screen.
+    var rating: Rating? {
+        get { ratings.first { $0.id == ratingID } }
+        set {
+            guard let newValue, let i = ratings.firstIndex(where: { $0.id == ratingID }) else { return }
+            ratings[i] = newValue
+            save()
+        }
+    }
 
     private let key = "maps.v1"
     private let saves: Bool
@@ -52,6 +85,8 @@ final class Store {
         var name: String
         var draft: ArgumentMap?
         var draftStep: Int
+        var friends: [ArgumentMap]?
+        var ratings: [Rating]?
     }
 
     init(saves: Bool = true) {
@@ -63,11 +98,14 @@ final class Store {
         name = saved.name
         draft = saved.draft
         draftStep = saved.draftStep
+        friends = saved.friends ?? []
+        ratings = saved.ratings ?? []
     }
 
     func save() {
         guard saves else { return }
-        let saved = Saved(maps: maps, trust: trust, name: name, draft: draft, draftStep: draftStep)
+        let saved = Saved(maps: maps, trust: trust, name: name, draft: draft, draftStep: draftStep,
+                          friends: friends, ratings: ratings)
         if let data = try? JSONEncoder().encode(saved) {
             UserDefaults.standard.set(data, forKey: key)
         }
@@ -77,10 +115,25 @@ final class Store {
 
     func map(_ id: String) -> ArgumentMap? {
         if id == Catalog.example.id { return Catalog.example }
-        return maps.first { $0.id == id }
+        return maps.first { $0.id == id } ?? friends.first { $0.id == id }
     }
 
+    func isFriend(_ id: String) -> Bool { friends.contains { $0.id == id } }
+
+    /// My finished rating of a friend's map, if there is one.
+    func myRating(of id: String) -> ArgumentMap? { maps.first { $0.basedOn == id } }
+
     func isExample(_ id: String) -> Bool { id == Catalog.example.id }
+
+    /// Scores a map, counting the other maps its reasons rest on.
+    func evaluate(_ map: ArgumentMap) -> Evaluation {
+        Engine.evaluate(map, in: maps)
+    }
+
+    /// My maps that have a reason resting on this one.
+    func resting(on id: String) -> [ArgumentMap] {
+        maps.filter { $0.id != id && $0.claims.contains { $0.link == id } }
+    }
 
     func upsert(_ map: ArgumentMap) {
         var map = map
@@ -95,6 +148,7 @@ final class Store {
 
     func delete(_ id: String) {
         maps.removeAll { $0.id == id }
+        friends.removeAll { $0.id == id }
         save()
     }
 
@@ -113,6 +167,12 @@ final class Store {
     }
 
     // MARK: Building
+
+    /// Whether there's an unfinished map worth keeping.
+    var hasDraft: Bool {
+        guard let draft else { return false }
+        return !draft.topic.trimmingCharacters(in: .whitespaces).isEmpty || !draft.claims.isEmpty
+    }
 
     func startDraft(topic: String = "") {
         draft = ArgumentMap(topic: topic, thesis: topic, stance: .for, author: name, trust: trust)
@@ -141,20 +201,22 @@ final class Store {
         return copy.id
     }
 
-    /// Opens a draft that edits an existing map's position and sources.
-    func editPosition(of id: String) {
-        guard let map = map(id) else { return }
-        draft = map
-        draftStep = 1
-        save()
-    }
-
     // MARK: Sharing
 
-    func shareCode(for map: ArgumentMap) -> String {
+    /// The message that sends my map: a friend taps the link to rate it on the website.
+    func mapMessage(_ map: ArgumentMap) -> String {
+        "I mapped my argument about “\(Engine.short(map.topic.isEmpty ? map.thesis : map.topic, 90))”. Open this to see if it stands, and tell me where you disagree: \(mapLink(map))"
+    }
+
+    func mapLink(_ map: ArgumentMap) -> String {
         var copy = map
         if !name.isEmpty { copy.author = name }
-        return ShareCode.encode(copy)
+        return ShareCode.link(copy)
+    }
+
+    /// The message that sends my answers back.
+    func answerMessage(_ cmp: Comparison) -> String {
+        "Here's what I think of your argument about “\(Engine.short(cmp.theirs.topic.isEmpty ? cmp.theirs.thesis : cmp.theirs.topic, 90))”. Open this to see where we agree: \(ShareCode.link(cmp.mine))"
     }
 
     enum Received {
@@ -163,7 +225,7 @@ final class Store {
         case alreadyHave(String)
     }
 
-    /// Opens a code from a friend: their answer to one of my maps (compare), a map I already
+    /// Opens a link or code from a friend: their answer to one of my maps (compare), a map I already
     /// have (open it), or someone else's map (rate it).
     func receive(_ code: String) throws -> Received {
         let theirs = try ShareCode.decode(code)
@@ -171,9 +233,18 @@ final class Store {
             comparison = Comparison(mine: original, theirs: theirs, canAdopt: true)
             return .compare
         }
-        if maps.contains(where: { $0.id == theirs.id }) {
+        if maps.contains(where: { $0.id == theirs.id }) || isFriend(theirs.id) {
             return .alreadyHave(theirs.id)
         }
+        if !theirs.basedOn.isEmpty { throw AnswerToAnotherMap(author: theirs.author) }
+        startRating(theirs)
+        return .rate
+    }
+
+    /// Opens a friend's map to rate, or picks up a rating that was started earlier.
+    func startRating(_ theirs: ArgumentMap) {
+        ratingID = theirs.id
+        guard rating == nil else { return }
         var mine = theirs
         mine.id = Ids.make("map")
         mine.basedOn = theirs.id
@@ -193,11 +264,16 @@ final class Store {
             c.sources = []
             return c
         }
-        rating = Rating(theirs: theirs, mine: mine)
-        return .rate
+        ratings.insert(Rating(theirs: theirs, mine: mine), at: 0)
+        save()
     }
 
-    /// Saves my rating, keeps a copy of their map, and opens the comparison with a code to send back.
+    func dropRating() {
+        ratings.removeAll { $0.id == ratingID }
+        save()
+    }
+
+    /// Saves my rating, keeps their map under From friends, and opens the comparison to send back.
     func finishRating() {
         guard var rating else { return }
         rating.mine.claims.removeAll { $0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -209,12 +285,9 @@ final class Store {
         default: rating.mine.thesis = "Not convinced: " + (theirs.thesis.isEmpty ? theirs.topic : theirs.thesis)
         }
         upsert(rating.mine)
-        if !maps.contains(where: { $0.id == theirs.id }) {
-            maps.append(theirs)
-            save()
-        }
-        comparison = Comparison(mine: rating.mine, theirs: theirs, canAdopt: false, replyCode: ShareCode.encode(rating.mine))
-        self.rating = nil
+        if !isFriend(theirs.id) { friends.insert(theirs, at: 0) }
+        dropRating()
+        comparison = Comparison(mine: rating.mine, theirs: theirs, reply: true)
     }
 
     /// Adds one vote to each of my claims the other person agrees with, once per rating.
