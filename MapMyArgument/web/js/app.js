@@ -1,16 +1,19 @@
 /*
  * Map My Argument: the website.
  *
- * One page, several views picked by the address's #hash: home, build, map,
- * rate, compare and how. Everything is kept in this browser (localStorage);
- * maps travel between people as share codes (MMA1.…), the same codes the iOS
- * app reads and writes.
+ * One page, several views picked by the address's #hash: home, build, edit, map,
+ * rate, answer, compare and how. Everything is kept in this browser (localStorage);
+ * maps travel between people inside links (#m=MMA2.…), with the same codes the
+ * iPhone app reads and writes. The part of an address after # is never sent to
+ * the server.
  */
 (function () {
   "use strict";
 
   const M = window.MMA, C = window.MMA_CATALOG, T = window.Tower, Toon = window.Cartoon;
   const KEY = "mma.v1";
+  /** Where the site lives. Links made on a computer that's only previewing the site point here. */
+  const SITE = "https://steveburli.github.io/ios-apps/map-my-argument/";
   const STEPS = ["Topic", "Sources", "Position", "Reasons", "Support", "Familiarity", "Confidence"];
   const IMPORTANCE = ["", "A little", "Somewhat", "A fair bit", "A lot", "Everything"];
 
@@ -21,27 +24,31 @@
       const raw = JSON.parse(localStorage.getItem(KEY) || "null");
       if (raw && Array.isArray(raw.maps)) {
         return {
-          maps: raw.maps.map(M.normalize), trust: raw.trust || {}, name: raw.name || "",
+          maps: raw.maps.map(M.normalize), friends: (raw.friends || []).map(M.normalize),
+          rates: (raw.rates || []).map((x) => ({ theirs: M.normalize(x.theirs), mine: M.normalize(x.mine), step: x.step || 0 })),
+          trust: raw.trust || {}, name: raw.name || "",
           draft: raw.draft ? M.normalize(raw.draft) : null, draftStep: raw.draftStep || 0, last: raw.last || "",
         };
       }
     } catch (e) { /* private window or blocked storage: start fresh */ }
-    return { maps: [], trust: {}, name: "", draft: null, draftStep: 0, last: "" };
+    return { maps: [], friends: [], rates: [], trust: {}, name: "", draft: null, draftStep: 0, last: "" };
   }
 
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
-        maps: store.maps, trust: store.trust, name: store.name, draft: ui.draft, draftStep: ui.step, last: ui.current || "",
+        maps: store.maps, friends: store.friends, rates: store.rates, trust: store.trust, name: store.name, draft: ui.draft, draftStep: ui.step, last: ui.current || "",
       }));
     } catch (e) { /* storage full or blocked: keep working in memory */ }
   }
 
+  // maps: mine. friends: maps friends sent, which I can test but not change. rates: their maps I'm partway through rating.
   const store = load();
   const ui = {
     view: "home", step: store.draftStep || 0, draft: store.draft, current: store.last,
-    editing: null, confirmDelete: false, testing: false, testNote: null, dialogue: [],
-    compare: null, queueIndex: 0, rate: null, rateStep: 0, codeError: "", homeTest: false,
+    editing: null, editPart: "position", confirmDelete: false, askFresh: false,
+    testing: false, run: 0, testNote: null, dialogue: [],
+    compare: null, queueIndex: 0, rate: store.rates[0] || null, answer: null, codeError: "", linkError: "", homeTest: false,
   };
 
   const example = M.normalize(C.EXAMPLE);
@@ -56,7 +63,7 @@
 
   function mapById(id) {
     if (id === example.id) return example;
-    return store.maps.find((m) => m.id === id) || null;
+    return store.maps.find((m) => m.id === id) || store.friends.find((m) => m.id === id) || null;
   }
 
   function currentMap() {
@@ -64,6 +71,40 @@
   }
 
   function isExample(map) { return map && map.id === example.id; }
+
+  function isFriend(map) { return !!map && store.friends.some((m) => m.id === map.id); }
+
+  /** My finished rating of a friend's map, if there is one. */
+  function myRatingOf(map) { return store.maps.find((m) => m.basedOn === map.id) || null; }
+
+  function hasDraft() { return !!ui.draft && !!(ui.draft.topic.trim() || ui.draft.thesis.trim() || ui.draft.claims.length); }
+
+  /** A link that carries the whole map. */
+  function linkTo(map) {
+    const preview = location.protocol === "file:" || /^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(location.hostname);
+    return (preview ? SITE : location.origin + location.pathname) + "#m=" + M.encodeMap(map);
+  }
+
+  /** The two messages people send: here's my argument, and here are my answers to yours. */
+  function mapMessage(map) {
+    return { text: `I mapped my argument about “${M.short(map.topic || map.thesis, 90)}”. Open this to see if it stands, and tell me where you disagree:`,
+      url: linkTo({ ...map, author: store.name || map.author }) };
+  }
+
+  function answerMessage(cmp) {
+    return { text: `Here's what I think of your argument about “${M.short(cmp.theirs.topic || cmp.theirs.thesis, 90)}”. Open this to see where we agree:`,
+      url: linkTo(cmp.mine) };
+  }
+
+  /** The message, with buttons that open the phone's share sheet (or copy it, where there isn't one). */
+  function sendBox(message, which) {
+    const sheet = !!navigator.share;
+    return `<div class="share-code" tabindex="0" aria-label="The message">${esc(message.text)} ${esc(message.url)}</div>
+      <div class="row"><button class="primary" data-action="send" data-value="${which}">${sheet ? "Send it" : "Copy the message"}</button>
+      <button data-action="copy-link" data-value="${which}">Copy just the link</button></div>`;
+  }
+
+  function outgoing(which) { return which === "answer" ? answerMessage(ui.compare) : mapMessage(currentMap()); }
 
   /** Scores a map, counting the other maps its reasons rest on. */
   function evalOf(map) { return M.evaluateIn(map, store.maps); }
@@ -256,23 +297,27 @@
 
   function viewHome() {
     const ev = M.evaluate(example);
-    let s = `<section class="hero">
+    let s = ui.linkError ? `<div class="notice bad" role="alert"><strong>That link didn't open.</strong><span>${esc(ui.linkError)}</span></div>` : "";
+    s += `<section class="hero">
       <div class="copy">
         <span class="eyebrow">Argument mapping</span>
         <h1>See if your argument can stand.</h1>
         <p class="lede">Build your position like a building. Every reason is a pillar, every source is a support, and anything you only believe floats on a cloud. Then send in a gust of wind, an earthquake or someone who disagrees, and watch what stays standing.</p>
         <div class="row">
-          <button class="primary" data-action="start">Build my argument</button>
+          ${hasDraft() ? `<button class="primary" data-action="start">Finish my argument</button><button data-action="ask-fresh">Start a new one</button>`
+            : `<button class="primary" data-action="start">Build my argument</button>`}
           <button data-action="open-map" data-id="${example.id}">Explore the example</button>
         </div>
-        ${ui.draft ? `<p class="hint">You have an unfinished map about “${esc(M.short(ui.draft.topic || ui.draft.thesis || "a new topic", 50))}”. <button class="quiet" data-action="resume">Pick up where you left off</button></p>` : ""}
+        ${hasDraft() ? (ui.askFresh
+          ? `<div class="notice warn"><strong>Throw away the unfinished one?</strong><span>“${esc(M.short(ui.draft.topic || ui.draft.thesis, 70))}” isn't saved as a map yet.</span><div class="row"><button class="danger" data-action="start-fresh">Throw it away and start new</button><button data-action="keep-draft">Keep it</button></div></div>`
+          : `<p class="hint">Unfinished: “${esc(M.short(ui.draft.topic || ui.draft.thesis || "a new topic", 70))}”.</p>`) : ""}
       </div>
       <figure>
         <div class="tower-frame" id="home-tower">${T.render(example, ev, { id: "home" })}</div>
         <figcaption><strong>Example:</strong> “${esc(example.thesis)}”. <span class="mono">${pct(ev.score)}</span> stable, ${esc(ev.gradeLabel.toLowerCase())}. Pillar 3 rests on one social media post its owner doesn't trust, and pillar 4 floats on a belief cloud.</figcaption>
         <div class="row">
-          <button data-action="home-wind" ${ui.homeTest ? "disabled" : ""}>Send a gust of wind</button>
-          <button data-action="home-quake" ${ui.homeTest ? "disabled" : ""}>Start an earthquake</button>
+          <button data-action="home-wind">Send a gust of wind</button>
+          <button data-action="home-quake">Start an earthquake</button>
           <button class="quiet" data-action="home-reset">Rebuild</button>
         </div>
       </figure>
@@ -294,23 +339,30 @@
       ${step(3, "Lay out your case", "Give your reasons, how much each matters, and the evidence under each one.")}
       ${step(4, "Check yourself", "Say how well you know each point and how sure you are. Mismatches show up as termites.")}
       ${step(5, "Stress-test it", "Wind blows away belief clouds. Earthquakes find the cracks. Opponents throw out the sources they don't trust.")}
-      ${step(6, "Compare with a friend", "Send a code. They rate your claims, and you see exactly where you agree and where to start talking.")}
+      ${step(6, "Compare with a friend", "Send a link. They rate your claims on their own phone, and you see exactly where you agree and where to start talking.")}
     </div></section>`;
 
     if (store.maps.length) {
-      s += `<section class="card"><h2>Your maps</h2><div class="maps-list">` + store.maps.map((m) => {
-        const e = evalOf(m);
-        return `<button class="map-tile" data-action="open-map" data-id="${esc(m.id)}">${T.render(m, e, { id: "tile-" + m.id, compact: true })}<span><strong>${esc(M.short(m.thesis || m.topic || "Untitled", 70))}</strong><span class="muted mono">${m.claims.length ? pct(e.score) + " · " + esc(e.gradeLabel) : "No reasons yet"}${m.basedOn ? " · reply" : ""}${m.author && m.author !== store.name ? " · " + esc(m.author) : ""}</span></span></button>`;
-      }).join("") + `</div></section>`;
+      s += `<section class="card"><h2>Your maps</h2><div class="maps-list">` + store.maps.map((m) => mapTile(m, m.basedOn ? " · your rating" : "")).join("") + `</div></section>`;
+    }
+    if (store.friends.length || store.rates.length) {
+      s += `<section class="card"><h2>From friends</h2><p class="muted">Maps people sent you. You can test them, but only they can change them.</p><div class="maps-list">` +
+        store.rates.map((x) => mapTile(x.theirs, "", { action: "resume-rate", line: "Not finished. Keep rating" })).join("") +
+        store.friends.map((m) => mapTile(m, m.author ? " · " + m.author : "")).join("") + `</div></section>`;
     }
 
-    s += `<section class="card" id="code-card"><h2>Got a code from a friend?</h2>
-      <p class="muted">Paste the code they sent. If it's their map, you'll rate it. If it's their answer to yours, you'll see where you agree.</p>
-      <div class="field"><label for="code-in">Share code</label><textarea id="code-in" placeholder="MMA1.…"></textarea></div>
+    s += `<section class="card" id="code-card"><h2>Got a link from a friend?</h2>
+      <p class="muted">Tapping it is enough. If that doesn't work, paste it here. If it's their map, you'll rate it. If it's their answer to yours, you'll see where you agree.</p>
+      <div class="field"><label for="code-in">Link or code</label><textarea id="code-in" placeholder="Paste the whole message"></textarea></div>
       ${ui.codeError ? `<div class="notice bad" role="alert">${esc(ui.codeError)}</div>` : ""}
       <div class="row"><button class="primary" data-action="open-code">Open</button><button class="quiet" data-action="demo-compare">See an example comparison</button></div>
     </section>`;
     return s;
+  }
+
+  function mapTile(m, after, opts) {
+    const e = evalOf(m), o = opts || {};
+    return `<button class="map-tile" data-action="${o.action || "open-map"}" data-id="${esc(m.id)}">${T.render(m, e, { id: "tile-" + m.id, compact: true })}<span><strong>${esc(M.short(m.thesis || m.topic || "Untitled", 70))}</strong><span class="muted mono">${o.line ? esc(o.line) : (m.claims.length ? pct(e.score) + " · " + esc(e.gradeLabel) : "No reasons yet") + esc(after)}</span></span></button>`;
   }
 
   function legendItem(svgInner, html) {
@@ -358,17 +410,37 @@
   }
 
   function stepTrust(d) {
-    let s = `<div><span class="eyebrow">Step 2 of 7</span><h2>Which sources do you trust?</h2><p class="muted">Your answers decide how much each source holds up. A source you don't trust holds up nothing, even if it agrees with you.</p></div>`;
-    s += `<div class="trust-grid">` + M.SOURCE_KINDS.map((k) =>
+    let s = `<div><span class="eyebrow">Step 2 of 7</span><h2>Which sources do you trust?</h2><p class="muted">${TRUST_HELP}</p></div>`;
+    return s + trustFields(d) + nav(true);
+  }
+
+  const TRUST_HELP = "Your answers decide how much each source holds up. A source you don't trust holds up nothing, even if it agrees with you.";
+
+  function trustFields(d) {
+    return `<div class="trust-grid">` + M.SOURCE_KINDS.map((k) =>
       `<div class="trust-row"><span>${esc(k.label)}</span>${seg("trust", k.id, [["trust", "Trust"], ["unfamiliar", "Not sure"], ["distrust", "Don't trust"]], d.trust[k.id] || "unfamiliar", "trust")}</div>`).join("") + `</div>`;
-    return s + nav(true);
   }
 
   function stepPosition(d) {
     let s = `<div><span class="eyebrow">Step 3 of 7</span><h2>Where do you stand?</h2><p class="muted">Topic: “${esc(d.topic)}”</p></div>`;
-    s += `<div class="field"><label>Are you for or against it?</label>${seg("stance", "draft", [["for", "For"], ["against", "Against"], ["unsure", "Not sure yet"]], d.stance)}</div>`;
+    return s + positionFields(d) + nav(true, "Next", "next-step", !d.thesis.trim());
+  }
+
+  function positionFields(d) {
+    let s = `<div class="field"><label>Are you for or against it?</label>${seg("stance", "draft", [["for", "For"], ["against", "Against"], ["unsure", "Not sure yet"]], d.stance)}</div>`;
     s += `<div class="field"><label for="thesis">Your position, in one sentence</label><textarea id="thesis" data-input="thesis" placeholder="Say it the way you'd say it to a friend">${esc(d.thesis)}</textarea><span class="hint">This is the roof of your tower. Everything else has to hold it up.</span></div>`;
-    return s + nav(true, "Next", "next-step", !d.thesis.trim());
+    return s;
+  }
+
+  /** Changing a finished map's position or sources. It works on the map itself, so an unfinished new map is never touched. */
+  function viewEdit() {
+    const map = currentMap();
+    if (!map || isExample(map) || isFriend(map)) return viewMap();
+    const sources = ui.editPart === "sources";
+    let s = `<div class="sheet"><div><span class="eyebrow">Changing your map</span><h2>${sources ? "Which sources do you trust?" : "Where do you stand?"}</h2>${sources ? `<p class="muted">${TRUST_HELP}</p>` : ""}</div>`;
+    s += sources ? trustFields(map)
+      : positionFields(map) + `<div class="field"><label for="topic-own">Topic</label><input type="text" id="topic-own" data-input="topic" value="${esc(map.topic)}"></div>`;
+    return s + `<div class="row"><span class="hint">Changes save as you make them.</span><span class="spacer"></span><button type="button" class="primary" data-action="done-position">Done</button></div></div>`;
   }
 
   function stepReasons(d) {
@@ -411,7 +483,8 @@
     if (!map) return `<div class="sheet"><h2>No map open</h2><p class="muted">Build one, or open the example.</p><div class="row"><button class="primary" data-action="start">Build my argument</button><button data-action="open-map" data-id="${example.id}">Open the example</button></div></div>`;
     const ev = evalOf(map);
     const lab = labels(map);
-    const readOnly = isExample(map);
+    const friend = isFriend(map), readOnly = isExample(map) || friend;
+    const who = map.author || "your friend";
     const stance = { for: "For", against: "Against", unsure: "Not sure yet" }[map.stance];
 
     let s = `<section class="map-head">
@@ -419,16 +492,17 @@
       <div class="row"><h1>${esc(map.thesis || map.topic)}</h1><span class="pill accent">${stance}</span></div>
       <div class="scorebar"><span class="big mono">${map.claims.length ? pct(ev.score) : "–"}</span><span><strong>${esc(ev.gradeLabel)}.</strong> <span class="muted">${esc(ev.gradeLine)}</span></span>
         <span class="mono muted">LEAN ${ev.lean >= 0 ? "" : "−"}${Math.abs(ev.lean).toFixed(1)}° · LOAD ${ev.weight}</span></div>
-      ${readOnly ? `<div class="notice"><strong>This is the example map.</strong><span>Try the stress tests, then <button class="quiet" data-action="copy-example">make an editable copy</button> or <button class="quiet" data-action="start">build your own</button>.</span></div>` : ""}
+      ${friend ? `<div class="notice"><strong>This is ${esc(who === "your friend" ? "your friend's" : who + "'s")} map.</strong><span>Test it all you like. Only ${esc(who)} can change it.</span></div>` : readOnly ? `<div class="notice"><strong>This is the example map.</strong><span>Try the stress tests, then <button class="quiet" data-action="copy-example">make an editable copy</button> or <button class="quiet" data-action="start">build your own</button>.</span></div>` : ""}
     </section>`;
 
     s += `<div class="map-grid"><div class="tower-panel">
       <div class="tower-frame" id="map-tower">${T.render(map, ev, { id: "map" })}</div>
-      <div class="card tests"><h3>Test it</h3>
-        <div class="row"><button data-action="test-wind" ${ui.testing ? "disabled" : ""}>Gust of wind</button><button data-action="test-quake" ${ui.testing ? "disabled" : ""}>Earthquake</button></div>
-        <div class="field"><label>Send in an opponent</label><div class="chips">${M.PERSPECTIVES.map((p) =>
-          `<button class="chip" data-action="test-combat" data-value="${p.id}" title="${esc(p.blurb)}" ${ui.testing ? "disabled" : ""}>${esc(p.label)}</button>`).join("")}</div></div>
+      <div class="card tests${ui.testing ? " running" : ""}">
         ${ui.testNote ? testNoteHtml(map) : ""}
+        <div class="controls"><h3>${ui.testNote ? "Test it again" : "Test it"}</h3>
+        <div class="row"><button data-action="test-wind">Gust of wind</button><button data-action="test-quake">Earthquake</button></div>
+        <div class="field"><label>Send in an opponent</label><div class="chips">${M.PERSPECTIVES.map((p) =>
+          `<button class="chip" data-action="test-combat" data-value="${p.id}" title="${esc(p.blurb)}">${esc(p.label)}</button>`).join("")}</div></div></div>
         ${ui.dialogue.length ? `<div class="dialogue" aria-live="polite">${ui.dialogue.map(bubble).join("")}</div>` : ""}
       </div>
     </div><div class="outline">`;
@@ -449,12 +523,18 @@
       <p class="muted">Top left is the termite zone: very sure, little research. Bottom right is humble: you know more than you're claiming.</p>
       ${T.knowledgeChart(map, M.knowledgeReport(map), (id) => lab[id] || "")}</section>`;
 
-    if (!readOnly) s += shareCard(map);
+    if (friend) {
+      const mine = myRatingOf(map);
+      s += `<section class="card"><h3>${mine ? "Your answers" : "What do you think?"}</h3><p class="muted">${mine ? `See where you and ${esc(who)} agree, or send your answers again.` : `Rate each claim, and see where you and ${esc(who)} agree.`}</p>
+        <div class="row">${mine ? `<button class="primary" data-action="friend-compare">See where we agree</button>` : `<button class="primary" data-action="friend-rate">Rate it</button>`}<span class="spacer"></span>
+        ${ui.confirmDelete ? `<span>Remove it from this browser?</span><button class="danger" data-action="delete-map">Remove</button><button data-action="cancel-delete">Keep it</button>` : `<button class="quiet danger" data-action="ask-delete">Remove from my list</button>`}</div></section>`;
+    } else if (!readOnly) s += shareCard(map);
     else s += `<section class="card"><h3>See a comparison</h3><p class="muted">Sam rated this example map. See where they agree and where the conversation should start.</p><div class="row"><button data-action="demo-compare">Compare with Sam</button></div></section>`;
 
     if (!readOnly) {
       s += `<section class="card"><h3>This map</h3><div class="row">
-        <button data-action="edit-position">Change the position or sources</button>
+        <button data-action="edit-position">Change my position</button>
+        <button data-action="edit-sources">Change which sources I trust</button>
         ${ui.confirmDelete ? `<span>Delete this map for good?${restingOn(map).length ? ` ${restingOn(map).length} of your maps rest on it.` : ""}</span><button class="danger" data-action="delete-map">Delete</button><button data-action="cancel-delete">Keep it</button>` : `<button class="quiet danger" data-action="ask-delete">Delete this map</button>`}
       </div></section>`;
     }
@@ -469,7 +549,9 @@
     const byId = Object.fromEntries(map.claims.map((c) => [c.id, c]));
     const fell = (n.fallenIds || []).filter((id) => byId[id]);
     let s = `<div class="notice ${n.toppled ? "bad" : fell.length ? "warn" : "good"}" role="status"><strong>${esc(n.title)}</strong><span>${esc(n.body)}</span>`;
-    if (fell.length && isExample(map)) {
+    if (fell.length && isFriend(map)) {
+      s += `<span>Worth asking ${esc(map.author || "your friend")} about.</span>`;
+    } else if (fell.length && isExample(map)) {
       s += `<span>To revise, <button class="quiet" data-action="copy-example">make an editable copy</button>.</span>`;
     } else if (fell.length) {
       s += `<div class="revise"><span class="eyebrow">Revise your position?</span>` + fell.map((id) =>
@@ -542,14 +624,11 @@
   }
 
   function shareCard(map) {
-    let code = "";
-    try { code = M.encodeMap({ ...map, author: store.name || map.author }); } catch (e) { code = ""; }
     return `<section class="card" id="share"><h3>Send it to a friend</h3>
-      <p class="muted">They paste the code into Map My Argument (on the web or the iPhone app), rate each of your claims, and send theirs back. Then you'll see exactly where you agree.</p>
+      <p class="muted">They tap the link on any phone or computer, rate each of your claims, and send a link back. No app, no account. Then you'll see exactly where you agree.</p>
       <div class="field"><label for="your-name">Your name, so they know who it's from</label><input type="text" id="your-name" data-input="name" value="${esc(store.name)}" placeholder="First name is fine"></div>
-      <div class="share-code" tabindex="0" aria-label="Share code">${esc(code)}</div>
-      <div class="row"><button class="primary" data-action="copy-code">Copy the code</button><span class="hint mono">${code.length.toLocaleString()} characters</span></div>
-      <div class="field"><label for="reply-in">Paste their answer</label><textarea id="reply-in" placeholder="MMA1.…"></textarea></div>
+      ${sendBox(mapMessage(map), "map")}
+      <div class="field"><label for="reply-in">Got their answer? Tap their link, or paste it here</label><textarea id="reply-in" placeholder="Paste the whole message"></textarea></div>
       ${ui.codeError ? `<div class="notice bad" role="alert">${esc(ui.codeError)}</div>` : ""}
       <div class="row"><button data-action="open-reply">Compare</button></div>
     </section>`;
@@ -559,24 +638,25 @@
 
   function viewRate() {
     const r = ui.rate;
-    if (!r) return `<div class="sheet"><h2>Nothing to rate</h2><p class="muted">Paste a friend's code on the home page.</p><button data-action="home">Go home</button></div>`;
+    if (!r) return `<div class="sheet"><h2>Nothing to rate</h2><p class="muted">Open a friend's link, or paste it on the home page.</p><button data-action="home">Go home</button></div>`;
     const theirs = r.theirs, mine = r.mine;
     const who = theirs.author || "Your friend";
     let s = `<div class="sheet"><div><span class="eyebrow">Rating ${esc(who)}'s argument</span><h2>“${esc(theirs.thesis || theirs.topic)}”</h2></div>`;
-    if (ui.rateStep === 0) {
-      s += `<p class="muted">First, which sources do you trust? ${esc(who)} will see where your trust differs.</p><div class="trust-grid">` +
+    if (r.step === 0) {
+      const ev = M.evaluate(theirs);
+      s += `<p>${esc(who)} built this argument like a building and wants to know what you think. Each pillar is a reason, and what's under it is the evidence. Right now it's <strong>${pct(ev.score)} stable</strong>.</p>
+        <div class="tower-frame rate-tower">${T.render(theirs, ev, { id: "rate" })}</div>`;
+      s += `<h3>Your turn</h3><p class="muted">First, which sources do you trust? ${esc(who)} will see where your trust differs.</p><div class="trust-grid">` +
         M.SOURCE_KINDS.map((k) => `<div class="trust-row"><span>${esc(k.label)}</span>${seg("rate-trust", k.id, [["trust", "Trust"], ["unfamiliar", "Not sure"], ["distrust", "Don't trust"]], mine.trust[k.id] || "unfamiliar", "trust")}</div>`).join("") + `</div>`;
       s += `<div class="field"><label>Where do you stand on the topic?</label>${seg("rate-stance", "mine", [["for", "For"], ["against", "Against"], ["unsure", "Not sure yet"]], mine.stance)}</div>`;
-      s += `<div class="row"><span class="spacer"></span><button class="primary" data-action="rate-next">Rate their claims</button></div>`;
-    } else if (ui.rateStep === 1) {
+      s += `<div class="row"><button class="quiet danger" data-action="rate-drop">I don't want to rate this</button><span class="spacer"></span><button class="primary" data-action="rate-next">Rate their claims</button></div>`;
+    } else if (r.step === 1) {
       s += `<p class="muted">For each claim: how sure are you it's true, and how much do you know about it?</p>`;
-      const lab = labels(theirs);
       for (const o of ordered(theirs)) {
         const c = mine.claims.find((x) => x.id === o.claim.id);
         s += `<div class="survey-item"><p class="q"><span class="mono">${esc(o.label)}</span> ${esc(o.claim.text)}</p>`;
         if (o.claim.sources.length) s += `<p class="hint">Their sources: ${o.claim.sources.map((x) => esc(x.title || M.kindLabel(x.kind))).join(" · ")}</p>`;
         s += confidenceSlider(c) + spectrum(c) + `</div>`;
-        void lab;
       }
       s += `<div class="row"><button data-action="rate-back">Back</button><span class="spacer"></span><button class="primary" data-action="rate-next">Next</button></div>`;
     } else {
@@ -584,9 +664,23 @@
       s += `<p class="muted">Anything they left out? Add your own reasons (optional).</p>`;
       own.forEach((c, i) => { s += claimEditor(mine, c, "+" + (i + 1), { textOnly: false }) + confidenceSlider(c); });
       s += `<div class="row"><button data-action="rate-add">Add a reason of my own</button></div>`;
+      s += `<div class="field"><label for="your-name">Your name, so ${esc(who === "Your friend" ? "they know" : who + " knows")} who it's from</label><input type="text" id="your-name" data-input="name" value="${esc(store.name)}" placeholder="First name is fine"></div>`;
       s += `<div class="row"><button data-action="rate-back">Back</button><span class="spacer"></span><button class="primary" data-action="rate-finish">See where we agree</button></div>`;
     }
     return s + `</div>`;
+  }
+
+  // ---------------------------------------------------------------- views: an answer to a map that lives somewhere else
+
+  function viewAnswer() {
+    const a = ui.answer;
+    if (!a) return viewHome();
+    const who = a.author && a.author !== "Friend" ? a.author : "Your friend";
+    return `<div class="sheet"><div><span class="eyebrow">An answer from ${esc(who)}</span><h2>Your map isn't in this browser</h2></div>
+      <p>${esc(who)} rated your argument about “${esc(a.topic)}”. To see where you agree, open this where you built the map.</p>
+      <div class="notice"><strong>Built it in the iPhone app?</strong><span>Open it there on the same phone.</span><div class="row"><a class="btn primary" href="mapmyargument://open#m=${esc(M.encodeMap(a))}">Open in the app</a></div></div>
+      <div class="notice"><strong>Built it in another browser or on another computer?</strong><span>Copy the link, open Map My Argument there, and paste it under your map.</span><div class="row"><button data-action="copy-answer">Copy the link</button></div></div>
+      <div class="row"><button class="quiet" data-action="home">Go to the home page</button></div></div>`;
   }
 
   // ---------------------------------------------------------------- views: compare
@@ -657,9 +751,8 @@
       s += `<section class="card"><h3>Count their agreement</h3><p class="muted">Each claim ${esc(them)} agrees with gets one more vote, which makes it a little broader and steadier.</p>
         <div class="row"><button data-action="count-votes" ${counted ? "disabled" : ""}>${counted ? "Already counted" : "Count it"}</button><button class="quiet" data-action="open-map" data-id="${esc(mine.id)}">Back to my map</button></div></section>`;
     }
-    if (cmp.replyCode) {
-      s += `<section class="card"><h3>Send your answers back</h3><p class="muted">Give this code to ${esc(theirs.author || "them")} so they can see the comparison too.</p>
-        <div class="share-code" tabindex="0">${esc(cmp.replyCode)}</div><div class="row"><button class="primary" data-action="copy-reply">Copy the code</button></div></section>`;
+    if (cmp.reply) {
+      s = s.replace("</section>", () => `</section><section class="card"><h3>Send your answers back</h3><p class="muted">${esc(theirs.author || "Your friend")} can't see your answers until you send them.</p>${sendBox(answerMessage(cmp), "answer")}</section>`);
     }
     return s;
   }
@@ -718,14 +811,17 @@
   function route() {
     const h = location.hash.replace(/^#/, "");
     if (h.startsWith("m=")) {
+      history.replaceState(null, "", "#home");
+      ui.linkError = "";
       try {
-        const map = M.decodeMap("MMA1." + h.slice(2).replace(/^MMA1\./, ""));
-        history.replaceState(null, "", "#rate");
-        receive(map);
+        receive(M.decodeMap(h));
         return;
-      } catch (e) { ui.codeError = e.message; }
-    }
-    ui.view = ["build", "map", "rate", "compare", "how"].includes(h) ? h : "home";
+      } catch (e) { ui.linkError = e.message; }
+    } else if (h !== "home" && h !== "") ui.linkError = "";
+    const view = ["build", "edit", "map", "rate", "answer", "compare", "how"].includes(h) ? h : "home";
+    // Leaving a map stops its test, so the tower is whole when you come back.
+    if (view !== ui.view) { ui.run++; ui.testing = false; ui.testNote = null; ui.dialogue = []; ui.askFresh = false; ui.homeTest = false; }
+    ui.view = view;
     render();
   }
 
@@ -734,7 +830,7 @@
     const active = document.activeElement;
     const key = active && active.dataset ? [active.id, active.dataset.action, active.dataset.id, active.dataset.value].join("|") : "";
     const y = window.scrollY;
-    main.innerHTML = { home: viewHome, build: viewBuild, map: viewMap, rate: viewRate, compare: viewCompare, how: viewHow }[ui.view]();
+    main.innerHTML = { home: viewHome, build: viewBuild, edit: viewEdit, map: viewMap, rate: viewRate, answer: viewAnswer, compare: viewCompare, how: viewHow }[ui.view]();
     document.querySelectorAll(".top nav a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + ui.view ? "page" : "false"));
     if (keepScroll) window.scrollTo(0, y);
     if (key && key !== "|||") {
@@ -753,13 +849,13 @@
     if (ui.view === "build") return ui.draft;
     if (ui.view === "rate") return ui.rate && ui.rate.mine;
     const m = currentMap();
-    return m && !isExample(m) ? m : null;
+    return m && !isExample(m) && !isFriend(m) ? m : null;
   }
 
   function persist(map) {
     if (!map) return;
-    if (ui.view === "build") save();
-    else if (ui.view === "map") upsert(map);
+    if (ui.view === "map" || ui.view === "edit") upsert(map);
+    else save();
   }
 
   function findClaim(map, id) { return map && map.claims.find((c) => c.id === id); }
@@ -782,22 +878,38 @@
       openCompare(mineOriginal, map, { canAdopt: true });
       return;
     }
-    if (store.maps.some((m) => m.id === map.id)) {
+    if (store.maps.some((m) => m.id === map.id) || store.friends.some((m) => m.id === map.id)) {
       ui.current = map.id;
       save();
       go("map");
       toast("You already have this map");
       return;
     }
-    // Someone else's map: rate it.
-    const mine = M.normalize({
-      ...map, id: M.newId("map"), basedOn: map.id, author: store.name, trust: { ...store.trust }, stance: "unsure",
-      counted: [], created: now(), updated: now(),
-      claims: map.claims.map((c) => ({ ...c, confidence: 50, familiarity: 3, votes: 0, counters: [], disputedBy: [], cloud: false, sources: [] })),
-    });
-    ui.rate = { theirs: map, mine };
-    ui.rateStep = 0;
+    if (map.basedOn) {
+      // An answer to a map built in the app or another browser.
+      ui.answer = map;
+      go("answer");
+      return;
+    }
+    startRating(map);
+  }
+
+  /** Opens a friend's map to rate, or picks up a rating that was started earlier. */
+  function startRating(map) {
+    let r = store.rates.find((x) => x.theirs.id === map.id);
+    if (!r) {
+      const mine = M.normalize({
+        ...map, id: M.newId("map"), basedOn: map.id, author: store.name, trust: { ...store.trust }, stance: "unsure",
+        counted: [], created: now(), updated: now(),
+        claims: map.claims.map((c) => ({ ...c, confidence: 50, familiarity: 3, votes: 0, counters: [], disputedBy: [], cloud: false, sources: [] })),
+      });
+      r = { theirs: map, mine, step: 0 };
+      store.rates.unshift(r);
+    }
+    ui.rate = r;
+    save();
     go("rate");
+    window.scrollTo(0, 0);
   }
 
   function openCompare(mine, theirs, extra) {
@@ -816,13 +928,29 @@
     }
   }
 
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+  /** Scrolls so the tower is in view before something happens to it. */
+  async function showTower() {
+    const box = $("#map-tower").getBoundingClientRect(), top = $(".top").getBoundingClientRect().bottom;
+    const narrow = matchMedia("(max-width: 860px)").matches;
+    if (!narrow && box.top >= top && box.bottom <= innerHeight) return;
+    const by = box.top - top - 10;
+    window.scrollBy({ top: by, behavior: still() ? "auto" : "smooth" });
+    if (Math.abs(by) > 40) await pause(still() ? 0 : 450);
+  }
+
   async function runTest(kind, value) {
     const map = currentMap();
-    if (!map || ui.testing) return;
+    if (!map || !map.claims.length || ui.testing) return;
+    const run = ++ui.run;
     ui.testing = true;
     ui.dialogue = [];
     ui.testNote = null;
     rerender();
+    await showTower();
+    if (ui.run !== run) return;
     const svg = $("#map-tower svg");
     const lab = labels(map);
     const byId = Object.fromEntries(map.claims.map((c) => [c.id, c]));
@@ -836,9 +964,8 @@
     } else {
       outcome = M.combat(map, value, store.maps);
       const lines = Toon.script(M.combatLines(map, outcome), outcome).map((l) => ({ ...l, label: "The " + outcome.label }));
-      const tests = $("#main .tests");
-      tests.insertAdjacentHTML("beforeend", Toon.render("The " + outcome.label));
-      const stage = $("[data-cartoon]", tests);
+      $("#main .tests .controls").insertAdjacentHTML("beforebegin", Toon.render("The " + outcome.label));
+      const stage = $("#main .tests [data-cartoon]");
       const box = () => {
         let d = $("#main .dialogue");
         if (!d) {
@@ -855,44 +982,54 @@
           box().insertAdjacentHTML("beforeend", bubble(l));
           box().scrollTop = 1e6;
           Toon.play(stage, l);
-          await new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1300));
+          await pause(still() ? 0 : 1300);
+          if (ui.run !== run) return;
         }
         if (phase < 3) await T.animateCombatStep(svg, map, outcome, phase);
+        if (ui.run !== run) return;
       }
     }
+    if (ui.run !== run) return;
     const names = outcome.fallen.map((id) => `${lab[id]} “${M.short(byId[id].text, 40)}”`);
     const title = { wind: "After the wind", quake: "After the earthquake" }[kind] || `After the ${outcome.label.toLowerCase()}`;
+    ui.testing = false;
     ui.testNote = {
       title: outcome.toppled ? `${title}: it toppled` : `${title}: ${pct(outcome.after)} stable (was ${pct(outcome.before)})`,
       body: names.length ? `${names.length === 1 ? "This fell" : "These fell"}: ${names.join("; ")}.` : "Nothing fell.",
       fallen: names.length, toppled: outcome.toppled, fallenIds: outcome.fallen,
     };
-    // Show the note without redrawing the fallen tower.
+    if (!svg.isConnected) { rerender(); return; } // Something else redrew the page during the test.
+    // Show the note without redrawing the fallen tower. The next test rebuilds it first.
     const tests = $("#main .tests");
-    const note = document.createElement("div");
-    note.innerHTML = testNoteHtml(map);
-    tests.insertBefore(note.firstElementChild, $("[data-cartoon]", tests) || $(".dialogue", tests));
-    tests.querySelectorAll("button[data-action^='test-']:not([data-action='test-reset'])").forEach((b) => { b.disabled = true; });
+    tests.insertAdjacentHTML("afterbegin", testNoteHtml(map));
+    tests.classList.remove("running");
+    $(".controls h3", tests).textContent = "Test it again";
   }
 
   async function homeTest(kind) {
     if (ui.homeTest) return;
     ui.homeTest = true;
-    document.querySelectorAll("[data-action='home-wind'], [data-action='home-quake']").forEach((b) => { b.disabled = true; });
+    const buttons = document.querySelectorAll("[data-action='home-wind'], [data-action='home-quake']");
+    $("#home-tower").innerHTML = T.render(example, M.evaluate(example), { id: "home" });
+    buttons.forEach((b) => { b.disabled = true; });
     const svg = $("#home-tower svg");
     if (kind === "wind") await T.animateWind(svg, example, M.windTest(example));
     else await T.animateQuake(svg, example, M.earthquakeTest(example));
+    ui.homeTest = false;
+    buttons.forEach((b) => { b.disabled = false; });
   }
 
   const actions = {
     home: () => go("home"),
+    // Picks up an unfinished map if there is one, so starting never throws work away.
     start: () => {
-      ui.draft = newMap("");
-      ui.step = 0;
+      if (!hasDraft()) { ui.draft = newMap(""); ui.step = 0; }
       save();
       go("build");
     },
-    resume: () => go("build"),
+    "ask-fresh": () => { ui.askFresh = true; rerender(); },
+    "keep-draft": () => { ui.askFresh = false; rerender(); },
+    "start-fresh": () => { ui.draft = newMap(""); ui.step = 0; ui.askFresh = false; save(); go("build"); },
     "open-map": (el) => {
       ui.current = el.dataset.id;
       ui.editing = null; ui.testing = false; ui.testNote = null; ui.dialogue = []; ui.confirmDelete = false; ui.codeError = "";
@@ -925,8 +1062,8 @@
       save(); render(); window.scrollTo(0, 0);
     },
     "prev-step": () => { ui.step = Math.max(0, ui.step - 1); save(); render(); window.scrollTo(0, 0); },
-    trust: (el) => { ui.draft.trust[el.dataset.id] = el.dataset.value; store.trust[el.dataset.id] = el.dataset.value; save(); rerender(); },
-    stance: (el) => { ui.draft.stance = el.dataset.value; save(); rerender(); },
+    trust: (el) => { const map = editingMap(); map.trust[el.dataset.id] = el.dataset.value; store.trust[el.dataset.id] = el.dataset.value; persist(map); rerender(); },
+    stance: (el) => { const map = editingMap(); map.stance = el.dataset.value; persist(map); rerender(); },
     "add-reason": () => {
       const c = newClaim(null);
       ui.draft.claims.push(c);
@@ -997,17 +1134,14 @@
       $(`#text-${CSS.escape(c.id)}`)?.focus();
     },
     "remove-claim-map": (el) => { const map = editingMap(); removeClaimTree(map, el.dataset.id); upsert(map); rerender(); },
-    "edit-position": () => {
-      const map = currentMap();
-      ui.draft = M.normalize(JSON.parse(JSON.stringify(map)));
-      ui.step = 1;
-      save();
-      go("build");
-    },
+    "edit-position": () => { ui.editPart = "position"; go("edit"); window.scrollTo(0, 0); },
+    "edit-sources": () => { ui.editPart = "sources"; go("edit"); window.scrollTo(0, 0); },
+    "done-position": () => { go("map"); window.scrollTo(0, 0); },
     "ask-delete": () => { ui.confirmDelete = true; rerender(); },
     "cancel-delete": () => { ui.confirmDelete = false; rerender(); },
     "delete-map": () => {
       store.maps = store.maps.filter((m) => m.id !== ui.current);
+      store.friends = store.friends.filter((m) => m.id !== ui.current);
       ui.current = "";
       ui.confirmDelete = false;
       save();
@@ -1042,9 +1176,25 @@
     },
     "home-wind": () => homeTest("wind"),
     "home-quake": () => homeTest("quake"),
-    "home-reset": () => { ui.homeTest = false; rerender(); },
-    "copy-code": () => copy(M.encodeMap({ ...currentMap(), author: store.name || currentMap().author }), "Code copied. Send it to a friend."),
-    "copy-reply": () => copy(ui.compare.replyCode, "Code copied"),
+    "home-reset": () => { if (!ui.homeTest) rerender(); },
+    send: async (el) => {
+      const m = outgoing(el.dataset.value);
+      if (!navigator.share) { copy(m.text + " " + m.url, "Copied. Paste it in a text or an email."); return; }
+      try { await navigator.share({ text: m.text, url: m.url }); } catch (e) {
+        if (e.name !== "AbortError") copy(m.text + " " + m.url, "Copied. Paste it in a text or an email.");
+      }
+    },
+    "copy-link": (el) => copy(outgoing(el.dataset.value).url, "Link copied"),
+    "copy-answer": () => copy(linkTo(ui.answer), "Link copied"),
+    "friend-rate": () => startRating(currentMap()),
+    "friend-compare": () => openCompare(myRatingOf(currentMap()), currentMap(), { canAdopt: false, reply: true }),
+    "resume-rate": (el) => { ui.rate = store.rates.find((x) => x.theirs.id === el.dataset.id); go("rate"); window.scrollTo(0, 0); },
+    "rate-drop": () => {
+      store.rates = store.rates.filter((x) => x !== ui.rate);
+      ui.rate = store.rates[0] || null;
+      save();
+      go("home");
+    },
     "open-code": () => {
       const map = readCode($("#code-in").value);
       if (map) receive(map);
@@ -1054,7 +1204,7 @@
       if (!reply) return;
       const mine = currentMap();
       if (reply.basedOn !== mine.id && !M.compare(mine, reply).items.length) {
-        ui.codeError = "That code doesn't seem to be about this map. Ask them to rate this map's code first.";
+        ui.codeError = "That doesn't seem to be about this map. Ask them to open this map's link first.";
         rerender();
         return;
       }
@@ -1084,10 +1234,10 @@
       rerender();
     },
     "rate-trust": (el) => { ui.rate.mine.trust[el.dataset.id] = el.dataset.value; store.trust[el.dataset.id] = el.dataset.value; save(); rerender(); },
-    "rate-stance": (el) => { ui.rate.mine.stance = el.dataset.value; rerender(); },
-    "rate-next": () => { ui.rateStep++; render(); window.scrollTo(0, 0); },
-    "rate-back": () => { ui.rateStep = Math.max(0, ui.rateStep - 1); render(); window.scrollTo(0, 0); },
-    "rate-add": () => { ui.rate.mine.claims.push(newClaim(null, { confidence: 70 })); rerender(); },
+    "rate-stance": (el) => { ui.rate.mine.stance = el.dataset.value; save(); rerender(); },
+    "rate-next": () => { ui.rate.step++; save(); render(); window.scrollTo(0, 0); },
+    "rate-back": () => { ui.rate.step = Math.max(0, ui.rate.step - 1); save(); render(); window.scrollTo(0, 0); },
+    "rate-add": () => { ui.rate.mine.claims.push(newClaim(null, { confidence: 70 })); save(); rerender(); },
     "rate-finish": () => {
       const { theirs } = ui.rate;
       const mine = ui.rate.mine;
@@ -1095,13 +1245,12 @@
       mine.author = store.name || "Friend";
       mine.thesis = mine.stance === theirs.stance ? theirs.thesis : (mine.stance === "unsure" ? "Not sure: " + theirs.topic : "Not convinced: " + (theirs.thesis || theirs.topic));
       upsert(mine);
-      if (!store.maps.some((m) => m.id === theirs.id)) store.maps.push(M.normalize(theirs));
+      if (!store.friends.some((m) => m.id === theirs.id)) store.friends.unshift(M.normalize(theirs));
+      store.rates = store.rates.filter((x) => x !== ui.rate);
+      ui.rate = store.rates[0] || null;
       save();
-      ui.rate = null;
-      const replyCode = M.encodeMap(mine);
-      ui.compare = { mine, theirs, meLabel: "You", canAdopt: false, replyCode };
-      ui.queueIndex = 0;
-      go("compare");
+      openCompare(mine, theirs, { canAdopt: false, reply: true });
+      window.scrollTo(0, 0);
     },
   };
 
@@ -1111,6 +1260,12 @@
     const what = el.dataset.input;
     if (!what) return;
     if (what === "name") { store.name = el.value; save(); return; }
+    if ((what === "topic" || what === "thesis") && ui.view === "edit") {
+      const map = editingMap();
+      map[what] = el.value;
+      upsert(map);
+      return;
+    }
     if (what === "topic") {
       const d = ui.draft;
       if (!d.thesis.trim() || d.thesis === d.topic) d.thesis = el.value;

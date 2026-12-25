@@ -606,43 +606,54 @@
 
   // ---------------------------------------------------------------- share codes
 
-  const CODE_PREFIX = "MMA1.";
+  // MMA2 is what both apps write: the map without its defaults, packed with DEFLATE.
+  // MMA1 (plain JSON, about three times as long) is still read.
+  const CODE_PREFIX = "MMA2.", OLD_PREFIX = "MMA1.";
+  const Deflate = typeof module !== "undefined" && module.exports ? require("./deflate.js") : root.MMADeflate;
 
-  function utf8ToBase64Url(text) {
-    let b64;
-    if (typeof Buffer !== "undefined") b64 = Buffer.from(text, "utf8").toString("base64");
-    else {
-      const bytes = new TextEncoder().encode(text);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-      b64 = btoa(bin);
-    }
-    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  function bytesToBase64Url(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
-  function base64UrlToUtf8(code) {
-    let b64 = code.replace(/-/g, "+").replace(/_/g, "/");
-    while (b64.length % 4) b64 += "=";
-    if (typeof Buffer !== "undefined") return Buffer.from(b64, "base64").toString("utf8");
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
+  function base64UrlToBytes(code) {
+    const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+  }
+
+  /** A map without anything `normalize` would fill back in, or that only matters on its owner's device. */
+  function slim(map) {
+    const m = normalize(map);
+    const keep = (o, defaults) => Object.fromEntries(Object.entries(o).filter(([k, v]) =>
+      k in defaults ? v !== defaults[k] : !(v === "" || v === null || (Array.isArray(v) && !v.length))));
+    const out = keep({ id: m.id, topic: m.topic, thesis: m.thesis, stance: m.stance, author: m.author, basedOn: m.basedOn }, { stance: "unsure" });
+    const trust = keep(m.trust, Object.fromEntries(SOURCE_KINDS.map((k) => [k.id, "unfamiliar"])));
+    if (Object.keys(trust).length) out.trust = trust;
+    out.claims = m.claims.map((c) => keep({
+      ...c,
+      sources: c.sources.map(({ id, ...s }) => keep(s, { kind: "news", lean: "neutral" })),
+      counters: c.counters.map(({ id, ...x }) => keep(x, { strength: 3, answered: false })),
+    }, { importance: 3, confidence: 50, familiarity: 3, cloud: false, votes: 0 }));
+    return out;
   }
 
   /** A map as one line of text, to paste or put in a link. Same format in the iOS app. */
   function encodeMap(map) {
-    return CODE_PREFIX + utf8ToBase64Url(JSON.stringify(normalize(map)));
+    return CODE_PREFIX + bytesToBase64Url(Deflate.deflate(new TextEncoder().encode(JSON.stringify(slim(map)))));
   }
 
+  /** Finds a code anywhere in the text (a message or a link can go around it) and reads it. */
   function decodeMap(code) {
-    const text = String(code || "").trim();
-    const at = text.indexOf(CODE_PREFIX);
-    if (at < 0) throw new Error("That isn't a Map My Argument code. Codes start with MMA1.");
-    const body = text.slice(at + CODE_PREFIX.length).match(/^[A-Za-z0-9_-]+/);
-    if (!body) throw new Error("The code is empty.");
+    const found = String(code || "").match(/(MMA[12]\.)([A-Za-z0-9_-]*)/);
+    if (!found) throw new Error("That isn't a Map My Argument link or code.");
+    if (!found[2]) throw new Error("The code is empty.");
     let parsed;
-    try { parsed = JSON.parse(base64UrlToUtf8(body[0])); } catch (e) { throw new Error("The code is damaged. Copy the whole thing and try again."); }
+    try {
+      const bytes = base64UrlToBytes(found[2]);
+      parsed = JSON.parse(new TextDecoder().decode(found[1] === OLD_PREFIX ? bytes : Deflate.inflate(bytes)));
+      if (!parsed || typeof parsed !== "object") throw new Error("not a map");
+    } catch (e) { throw new Error("Part of the link or code is missing. Copy the whole thing and try again."); }
     return normalize(parsed);
   }
 
