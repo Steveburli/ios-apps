@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(CardioStore.self) private var store
     @State private var confirmingReset = false
+    @State private var confirmingNew = false
     /// Ticks each minute so the pacing card comes and goes with the clock.
     @State private var now = Date()
 
@@ -14,10 +15,20 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 14) {
                 header
-                StatsCard(program: model.program)
-                if !model.recommendedGroups.isEmpty {
+                if model.showsWelcome {
+                    WelcomeCard()
+                }
+                if let unfinished = model.currentUnfinished {
+                    ResumeCard(workout: unfinished)
+                } else if !model.recommendedGroups.isEmpty {
                     JumpInCard()
                 }
+                // The grid and Start come first; everything optional sits below.
+                Card(padding: 6) {
+                    MuscleGrid()
+                }
+                setupCard
+                StatsCard(program: model.program)
                 // Home cards show only when they have something real (App HQ, 2026-12-14).
                 if showsPacing {
                     PacingCard()
@@ -28,10 +39,6 @@ struct HomeView: View {
                 if model.goingUpOn, let line = goingUpLine {
                     CardioHomeCard(line: line)
                 }
-                Card(padding: 6) {
-                    MuscleGrid()
-                }
-                setupCard
             }
             .padding(.horizontal, 12)
             .padding(.top, 8)
@@ -40,11 +47,12 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
-        .alert("Reset the entire program?", isPresented: $confirmingReset) {
-            Button("Reset", role: .destructive) { model.resetProgram() }
+        .resetProgramAlert(isPresented: $confirmingReset)
+        .alert("Start a new workout?", isPresented: $confirmingNew) {
+            Button("Start New", role: .destructive) { model.startWorkout() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This clears all progress, saved weights and reps, the start date, and daily set history.")
+            Text("The workout you didn't finish will be discarded. To pick it up instead, tap Cancel, then Resume at the top.")
         }
         .sheet(item: $model.presetSheet) { sheet in
             PresetEditorView(sheet: sheet)
@@ -76,7 +84,7 @@ struct HomeView: View {
     private var header: some View {
         VStack(spacing: 6) {
             Text("OMM")
-                .font(.system(size: 60, weight: .heavy))
+                .font(.system(size: 48, weight: .heavy))
                 .tracking(6)
                 .shadow(color: .black.opacity(0.18), radius: 7, y: 3)
             Text("Old Man Maintenance")
@@ -120,12 +128,17 @@ struct HomeView: View {
                 .padding(.vertical, 12)
                 .padding(.bottom, 6)
 
-                Button("Start Workout") { model.startWorkout() }
+                if model.program.isComplete {
+                    // Every group is crossed out, so the only way on is a new program.
+                    Button("Start the Program Over") { confirmingReset = true }
+                        .buttonStyle(PrimaryButtonStyle())
+                } else {
+                    Button("Start Workout") {
+                        if model.currentUnfinished == nil { model.startWorkout() } else { confirmingNew = true }
+                    }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!model.canStart)
-                Button("Reset Program") { confirmingReset = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .padding(.top, 10)
+                }
             }
         }
     }

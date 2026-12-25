@@ -146,7 +146,7 @@ final class GuideModel {
         if narrator.isBusy {
             // Hold on to the next arrival so it isn't lost while a story is playing.
             guard upNext == nil,
-                  let next = engine.candidates(stops: allStops, fix: fix).first(where: { $0.kind == .arrival })
+                  let next = engine.candidates(stops: Areas.nearby(allStops, to: fix.point), fix: fix).first(where: { $0.kind == .arrival })
             else { return }
             engine.markPlayed(next.stop.id, at: fix.time)
             upNext = next
@@ -164,7 +164,7 @@ final class GuideModel {
             save()
         }
 
-        if let trigger = engine.next(stops: allStops, fix: fix) {
+        if let trigger = engine.next(stops: Areas.nearby(allStops, to: fix.point), fix: fix) {
             speak(trigger, at: fix.time)
         }
     }

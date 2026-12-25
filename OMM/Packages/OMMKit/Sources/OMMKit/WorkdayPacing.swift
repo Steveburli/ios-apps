@@ -15,7 +15,7 @@ public struct PacingSettings: Codable, Equatable, Sendable {
     public var workStart: TimeOfDay
     /// The workout should be over by then.
     public var workEnd: TimeOfDay
-    /// Never plan a rest shorter than this between sets.
+    /// Never plan a rest shorter than this between supersets.
     public var minRestMinutes: Int
     /// Minutes between the "start now" nudges.
     public var everyMinutes: Int
@@ -79,16 +79,16 @@ public struct PacingReminder: Equatable, Sendable {
     public let body: String
 }
 
-/// The math. A workout is `sets` sets of about `minutesPerSet` each, a rest
-/// between each pair of sets (so one fewer rest than sets), then any cardio.
+/// The math. A workout is `sets` sets of about `minutesPerSet` each, done as
+/// three supersets with a rest between them (so two rests), then any cardio.
 /// Starting now with `m` minutes until work ends, each rest is
 ///
-///     (m − sets × minutesPerSet − cardio) ÷ (sets − 1)
+///     (m − sets × minutesPerSet − cardio) ÷ rests
 ///
-/// 9 sets at 9:00 with work ending at 5:00: (480 − 9) ÷ 8 ≈ 58 minutes.
-/// At 1:00 it's (240 − 9) ÷ 8 ≈ 28. The latest start that still fits is
-/// end − (sets × minutesPerSet + (sets − 1) × minimum rest + cardio):
-/// 9 sets with 20-minute rests need 169 minutes, so start by 2:11.
+/// 9 sets at 9:00 with work ending at 5:00: (480 − 9) ÷ 2 ≈ 235 minutes.
+/// At 1:00 it's (240 − 9) ÷ 2 ≈ 115. The latest start that still fits is
+/// end − (sets × minutesPerSet + rests × minimum rest + cardio):
+/// 9 sets with 20-minute rests need 49 minutes, so start by 4:11.
 public enum WorkdayPacing {
     /// About how long one set takes, getting set up included.
     public static let minutesPerSet = 1
@@ -97,13 +97,18 @@ public enum WorkdayPacing {
     /// Workdays planned ahead, today included, so nudges still come on days the app isn't opened.
     public static let workdaysAhead = 3
 
+    /// Rests in a workout of `sets` sets: one between each pair of supersets.
+    public static func rests(forSets sets: Int) -> Int {
+        max(0, min(sets, WorkoutPlan.setsPerGroup) - 1)
+    }
+
     /// Minutes the whole workout takes at a given rest.
     public static func minutesNeeded(sets: Int, restMinutes: Int, cardioMinutes: Int = 0) -> Int {
         guard sets > 0 else { return 0 }
-        return sets * minutesPerSet + (sets - 1) * restMinutes + cardioMinutes
+        return sets * minutesPerSet + rests(forSets: sets) * restMinutes + cardioMinutes
     }
 
-    /// Rest in seconds between sets so `setsLeft` sets (with `restsLeft` rests
+    /// Rest in seconds between supersets so `setsLeft` sets (with `restsLeft` rests
     /// between and before them) and the cardio end at `end`. Nil when there
     /// are no rests to spread. Never below zero.
     public static func restSeconds(from now: Date, until end: Date, setsLeft: Int, restsLeft: Int,
@@ -113,9 +118,9 @@ public enum WorkdayPacing {
         return max(0, Int(free / Double(restsLeft)))
     }
 
-    /// Whole minutes of rest between sets when starting a fresh workout now.
+    /// Whole minutes of rest between supersets when starting a fresh workout now.
     public static func restMinutesIfStartingNow(_ now: Date, end: Date, sets: Int, cardioMinutes: Int = 0) -> Int? {
-        restSeconds(from: now, until: end, setsLeft: sets, restsLeft: sets - 1, cardioMinutes: cardioMinutes)
+        restSeconds(from: now, until: end, setsLeft: sets, restsLeft: rests(forSets: sets), cardioMinutes: cardioMinutes)
             .map { $0 / 60 }
     }
 
@@ -226,7 +231,7 @@ public enum WorkdayPacing {
             if time > now, let rest = restMinutesIfStartingNow(time, end: end, sets: sets, cardioMinutes: cardioMinutes) {
                 reminders.append(PacingReminder(
                     kind: .nudge, date: time, title: "Time to start your workout?",
-                    body: "\(greeting(settings.name)), if you start your workout now, you can rest about \(durationText(rest)) between each set."))
+                    body: "\(greeting(settings.name)), if you start your workout now, you can rest about \(durationText(rest)) between supersets."))
             }
             time = time.addingTimeInterval(step)
         }
@@ -238,7 +243,7 @@ public enum WorkdayPacing {
         if latest > warningAt, latest > now {
             reminders.append(PacingReminder(
                 kind: .lastCall, date: latest, title: "Last call: start now",
-                body: "Start now and rest \(durationText(settings.minRestMinutes)) between sets to finish by \(endText)."))
+                body: "Start now and rest \(durationText(settings.minRestMinutes)) between supersets to finish by \(endText)."))
         }
         return reminders
     }
@@ -259,6 +264,14 @@ public enum WorkdayPacing {
         if hours == 0 { return unit(rest, "minute") }
         if rest == 0 { return unit(hours, "hour") }
         return "\(unit(hours, "hour")) \(unit(rest, "minute"))"
+    }
+
+    /// "58 min", "1 hr", "1 hr 55 min", for tight spots.
+    public static func shortDurationText(_ minutes: Int) -> String {
+        let hours = minutes / 60
+        let rest = minutes % 60
+        if hours == 0 { return "\(rest) min" }
+        return rest == 0 ? "\(hours) hr" : "\(hours) hr \(rest) min"
     }
 
     /// "2:11", the way people say it (no AM or PM).
