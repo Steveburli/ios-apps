@@ -87,6 +87,8 @@ Shipped: TestFlight run 47976434684 (2026-12-08, 03:17 UTC) signed and uploaded 
 
 2026-12-24, Steve's decisions: keep working on it. Stay in TestFlight until there are about 20 stops. Keep the Klan trial in the courthouse story, with the lead-in for parents. He records his own voice for the best 3 stops after the test drive, and decides then on tying it further into FishersWithKids. The rename to a wider "Indy" name also waits for the drive.
 
+Shipped: build 202612250246 (tag `testflight-FishersGuide-2`, TestFlight run 51711803459, 2026-12-24): interruption handling, the separate demo history, the courthouse lead-in, Around Me and the wider area. 46 GuideKit tests pass. Resuming after calls and Maps prompts has not been tried on a real iPhone; the test drive checks it. Next tag: `testflight-FishersGuide-3`, only with a new yes from Steve.
+
 ## Next tasks, in order
 
 1. Steve drives the route with `TestDrive.md` (City Hall, Allisonville Rd north past Conner Prairie, the Noblesville square, Potter's Bridge, Ruoff, Geist). Use his notes to tune `radius`, `leadSeconds` and the stories.
