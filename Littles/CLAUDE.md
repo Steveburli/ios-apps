@@ -51,7 +51,7 @@ xcodebuild -project Littles.xcodeproj -scheme Littles -destination 'generic/plat
 
 ## Status (2026-12-24)
 
-Steve's decisions: keep working on Littles, but fixes only, with no new features until both parents have used it for a week. It's for the family only, not the App Store. Live iCloud sync only if both parents will log. The save fix (`FamilyStore`) is written; it isn't in TestFlight yet (next tag `testflight-Littles-2`, ask Steve first).
+Steve's decisions: keep working on Littles, new features included (no pause). It's for the family only, not the App Store. Live iCloud sync only if both parents will log. The save fix (`FamilyStore`) is written; it isn't in TestFlight yet (next tag `testflight-Littles-2`, ask Steve first).
 
 ## Status (2026-12-09)
 
