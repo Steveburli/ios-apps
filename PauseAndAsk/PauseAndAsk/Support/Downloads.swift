@@ -144,7 +144,8 @@ extension Downloads: URLSessionDownloadDelegate {
         guard let label = Label(downloadTask) else { return }
         let response = downloadTask.response as? HTTPURLResponse
         let status = response?.statusCode ?? 200
-        let isPage = response?.mimeType?.hasPrefix("text/") == true
+        // A web page instead of audio. Not all text types: some servers label audio "text/plain".
+        let isPage = response?.mimeType?.lowercased() == "text/html"
         guard (200..<300).contains(status), !isPage else {
             Task { @MainActor in self.failed(label.episodeID, "The podcast's server didn't send the episode. It may have been taken down.") }
             return

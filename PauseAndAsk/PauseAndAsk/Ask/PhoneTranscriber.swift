@@ -89,7 +89,13 @@ enum PhoneTranscriber {
         var out: [AVAudioPCMBuffer] = []
         while left > 0 {
             guard let chunk = AVAudioPCMBuffer(pcmFormat: source, frameCapacity: step) else { throw Failure.unreadable }
-            try file.read(into: chunk, frameCount: AVAudioFrameCount(min(AVAudioFramePosition(step), left)))
+            do {
+                try file.read(into: chunk, frameCount: AVAudioFrameCount(min(AVAudioFramePosition(step), left)))
+            } catch {
+                // Some files end a little before they say they do. Use what was read.
+                if out.isEmpty { throw error }
+                break
+            }
             guard chunk.frameLength > 0 else { break }
             left -= AVAudioFramePosition(chunk.frameLength)
             if let converted = try convert(chunk, with: converter, to: format) { out.append(converted) }

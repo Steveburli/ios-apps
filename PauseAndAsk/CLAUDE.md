@@ -50,7 +50,9 @@ xcodebuild -project PauseAndAsk.xcodeproj -scheme PauseAndAsk -destination 'gene
 
 ## Status (2026-12-26)
 
-Version 1 is written and has not run on a phone yet.
+Version 1 is written. The cloud build and Kit tests pass, and the live check searches, reads a real feed, downloads an episode, plays it, skips, and converts a minute of it for the speech model. It has not run on a phone yet, so turning speech into text and the AI answers are untested.
+
+The Simulator's background download service keeps failing, so `Downloads` falls back to a normal download there. The live check therefore proves the fallback, not the background download.
 
 Known limits: a feed's own transcript can be off by the length of any ads added to the audio; each question stands alone (the model doesn't see earlier ones); a word can be cut where two 5-minute pieces meet.
 

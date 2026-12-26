@@ -6,8 +6,8 @@ struct Timeline: View {
     let player: Player
     let moments: [Moment]
 
-    /// Where the finger is, 0 to 1.
-    @State private var dragged: Double?
+    /// Where the finger is, 0 to 1. A gesture state, so it also clears when a scroll takes the touch over.
+    @GestureState private var dragged: Double?
 
     private var fraction: Double {
         if let dragged { return dragged }
@@ -17,6 +17,10 @@ struct Timeline: View {
 
     private var shownTime: Double {
         dragged.map { $0 * player.duration } ?? player.time
+    }
+
+    private static func fraction(_ x: CGFloat, of width: CGFloat) -> Double {
+        min(1, max(0, Double(x / max(1, width))))
     }
 
     var body: some View {
@@ -45,10 +49,10 @@ struct Timeline: View {
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
-                        .onChanged { dragged = min(1, max(0, $0.location.x / max(1, width))) }
-                        .onEnded { _ in
-                            if let dragged, player.duration > 0 { player.seek(to: dragged * player.duration) }
-                            dragged = nil
+                        .updating($dragged) { value, place, _ in place = Timeline.fraction(value.location.x, of: width) }
+                        .onEnded { value in
+                            guard player.duration > 0 else { return }
+                            player.seek(to: Timeline.fraction(value.location.x, of: width) * player.duration)
                         }
                 )
             }

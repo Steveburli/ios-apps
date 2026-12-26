@@ -93,6 +93,7 @@ struct MomentsView: View {
             }
         }
         .padding(.vertical, 2)
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         .swipeActions {
             Button("Delete", systemImage: "trash", role: .destructive) { model.removeMoment(moment.id) }
             if moment.kind == .note {

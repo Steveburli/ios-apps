@@ -205,9 +205,12 @@ struct AnswerCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("AI guess. They didn't say this.", systemImage: "sparkles")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.ask)
+            HStack(spacing: 6) {
+                Image(systemName: "sparkles").accessibilityHidden(true)
+                Text("AI guess. They didn't say this.")
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Theme.ask)
             Text(text)
                 .foregroundStyle(Theme.ink)
                 .lineLimit(lineLimit)
