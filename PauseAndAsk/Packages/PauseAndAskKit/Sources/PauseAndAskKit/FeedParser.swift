@@ -4,6 +4,11 @@ public struct Feed: Equatable, Sendable {
     public var show: Show
     /// In the feed's order, which is nearly always newest first.
     public var episodes: [Episode]
+
+    public init(show: Show, episodes: [Episode]) {
+        self.show = show
+        self.episodes = episodes
+    }
 }
 
 public enum FeedError: Error, Equatable {
