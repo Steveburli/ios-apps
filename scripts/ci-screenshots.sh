@@ -62,11 +62,14 @@ done
 # Dark mode views of the first screen, for apps that support it.
 if [ "$app" != "OMM" ]; then
   xcrun simctl ui "$udid" appearance dark
-  first="${screens%% *}"
-  xcrun simctl launch --terminate-running-process "$udid" "$bundle" -screenshots "$first" > /dev/null || true
-  sleep 6
-  xcrun simctl io "$udid" screenshot "report/screens/$(printf %02d "$i")-$first-dark.png" > /dev/null 2>&1 || true
-  i=$((i + 1))
+  dark="${screens%% *}"
+  if [ "$app" = "PauseAndAsk" ]; then dark="home show player answer moments"; fi
+  for screen in $dark; do
+    xcrun simctl launch --terminate-running-process "$udid" "$bundle" -screenshots "$screen" > /dev/null || true
+    sleep 6
+    xcrun simctl io "$udid" screenshot "report/screens/$(printf %02d "$i")-$screen-dark.png" > /dev/null 2>&1 || true
+    i=$((i + 1))
+  done
 fi
 
 # Do This Now runs on iPad too: photograph its two-column screens there.

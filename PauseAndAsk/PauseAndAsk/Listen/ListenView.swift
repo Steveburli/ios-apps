@@ -179,6 +179,7 @@ struct ShowRow: View {
             }
         }
         .padding(.vertical, 4)
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     }
 }
 
@@ -236,6 +237,7 @@ struct RecentRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         .accessibilityHint("Plays the episode")
     }
 }

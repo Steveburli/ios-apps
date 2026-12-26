@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import os
 import PauseAndAskKit
@@ -150,6 +151,26 @@ enum Screenshots {
 
     private static let log = Logger(subsystem: "com.steveburlison.pauseandask", category: "live")
 
+    /// The Simulator can't turn speech into text, but it can check the step before: reading a
+    /// minute from the middle of a real file and converting it for the speech model.
+    private static func checkAudio(_ file: URL, length: Double) {
+        guard let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true) else { return }
+        let span = TimeSpan(start: min(40, length / 2), end: min(100, length))
+        let began = Date()
+        do {
+            let buffers = try PhoneTranscriber.read(file, span: span, as: format)
+            let frames = buffers.reduce(0) { $0 + Int($1.frameLength) }
+            var loudest = 0
+            for buffer in buffers {
+                guard let samples = buffer.int16ChannelData?[0] else { continue }
+                for index in 0..<Int(buffer.frameLength) { loudest = max(loudest, abs(Int(samples[index]))) }
+            }
+            log.notice("LIVE audio wanted \(span.length)s got \(Double(frames) / 16_000)s loudest \(loudest) took \(Date().timeIntervalSince(began))s")
+        } catch {
+            log.error("LIVE audio failed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
     private static func runLive(_ screen: String, _ model: AppModel) async {
         guard screen != "livesearch" else { return }
         do {
@@ -173,8 +194,14 @@ enum Screenshots {
             guard let episode = timed.min(by: { ($0.duration ?? 0) < ($1.duration ?? 0) }) ?? feed.episodes.first else { return }
             model.play(episode, at: 30)
             model.playerOpen = true
+            var checkedAudio = false
             for second in 1...60 {
                 try await Task.sleep(for: .seconds(1))
+                if model.player.duration > 0, !checkedAudio {
+                    checkedAudio = true
+                    checkAudio(model.downloads.fileURL(for: episode), length: model.player.duration)
+                    model.player.skip(Player.forwardStep)
+                }
                 log.notice("LIVE \(second)s loaded \(model.player.isLoaded) playing \(model.player.isPlaying) time \(model.player.time) of \(model.player.duration) state \(String(describing: model.downloads.states[episode.id]), privacy: .public) problem \(model.player.problem ?? "none", privacy: .public)")
             }
         } catch {

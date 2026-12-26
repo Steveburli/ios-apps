@@ -62,7 +62,7 @@ struct PlayerView: View {
                     DownloadStatus(episode: episode)
                 }
 
-                actions(episode)
+                if model.player.isLoaded, model.player.problem == nil { actions(episode) }
                 momentList(episode)
                 about(episode)
             }
@@ -134,8 +134,6 @@ struct PlayerView: View {
                 }
             }
         }
-        .disabled(!model.player.isLoaded || model.player.problem != nil)
-        .opacity(model.player.isLoaded && model.player.problem == nil ? 1 : 0.45)
     }
 
     private func ask(_ episode: Episode) {

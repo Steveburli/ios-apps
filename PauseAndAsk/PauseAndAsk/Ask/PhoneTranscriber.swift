@@ -71,7 +71,7 @@ enum PhoneTranscriber {
 
     /// Reads a span of the file in the format the speech model wants (16 kHz mono, so five
     /// minutes is about 10 MB).
-    private static func read(_ url: URL, span: TimeSpan, as format: AVAudioFormat) throws -> [AVAudioPCMBuffer] {
+    static func read(_ url: URL, span: TimeSpan, as format: AVAudioFormat) throws -> [AVAudioPCMBuffer] {
         let file = try AVAudioFile(forReading: url)
         let source = file.processingFormat
         let rate = source.sampleRate

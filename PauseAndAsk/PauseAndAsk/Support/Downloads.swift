@@ -19,6 +19,8 @@ final class Downloads: NSObject {
 
     @ObservationIgnored var onFinished: ((String) -> Void)?
     @ObservationIgnored private var session: URLSession!
+    /// For when iOS's background download service isn't working. It only runs while the app is open.
+    @ObservationIgnored private var plainSession: URLSession!
     @ObservationIgnored let folder: URL
 
     /// Handed over by iOS when it wakes the app for a finished download.
@@ -39,6 +41,7 @@ final class Downloads: NSObject {
         configuration.isDiscretionary = false
         configuration.sessionSendsLaunchEvents = true
         session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+        plainSession = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
         session.getAllTasks { [weak self] tasks in
             let ids = tasks.filter { $0.state == .running }.compactMap { Label($0)?.episodeID }
             Task { @MainActor in
@@ -69,12 +72,22 @@ final class Downloads: NSObject {
     }
 
     func delete(_ episode: Episode) {
-        session.getAllTasks { tasks in
-            for task in tasks where Label(task)?.episodeID == episode.id { task.cancel() }
+        for session in [session, plainSession] {
+            session?.getAllTasks { tasks in
+                for task in tasks where Label(task)?.episodeID == episode.id { task.cancel() }
+            }
         }
         states[episode.id] = nil
         files.remove(episode.fileName)
         try? FileManager.default.removeItem(at: fileURL(for: episode))
+    }
+
+    fileprivate func startPlainly(_ label: Label, _ request: URLRequest) {
+        // Not if it was removed in the meantime.
+        guard states[label.episodeID] != nil else { return }
+        let task = plainSession.downloadTask(with: request)
+        task.taskDescription = label.text
+        task.resume()
     }
 
     fileprivate func progressed(_ id: String, _ fraction: Double?) {
@@ -149,7 +162,15 @@ extension Downloads: URLSessionDownloadDelegate {
 
     nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         guard let error, let label = Label(task) else { return }
-        if (error as? URLError)?.code == .cancelled { return }
+        let code = (error as? URLError)?.code
+        if code == .cancelled { return }
+        // The background service itself failed, not the podcast's server: download the normal way.
+        let isServiceProblem = code == nil || code == .unknown || code == .backgroundSessionWasDisconnected
+            || code == .backgroundSessionInUseByAnotherProcess
+        if session.configuration.identifier != nil, isServiceProblem, let request = task.originalRequest {
+            Task { @MainActor in self.startPlainly(label, request) }
+            return
+        }
         let message = Problem.text(for: error, doing: "download this episode")
         Task { @MainActor in self.failed(label.episodeID, message) }
     }
