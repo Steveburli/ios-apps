@@ -10,6 +10,7 @@
 #   ./scripts/ship.sh Thoughts
 #   ./scripts/ship.sh MapMyArgument
 #   ./scripts/ship.sh FishersGuide
+#   ./scripts/ship.sh PauseAndAsk
 #
 # The Team ID comes from the project settings. To use another one, run with
 # TEAM_ID=XXXXXXXXXX, or put it in scripts/team-id.
@@ -17,8 +18,8 @@ set -euo pipefail
 
 app="${1:-}"
 case "$app" in
-  OMM|DoThisNow|MutualSwipe|Littles|Thoughts|MapMyArgument|FishersGuide) ;;
-  *) echo "Usage: ./scripts/ship.sh OMM | DoThisNow | MutualSwipe | Littles | Thoughts | MapMyArgument | FishersGuide"; exit 1 ;;
+  OMM|DoThisNow|MutualSwipe|Littles|Thoughts|MapMyArgument|FishersGuide|PauseAndAsk) ;;
+  *) echo "Usage: ./scripts/ship.sh OMM | DoThisNow | MutualSwipe | Littles | Thoughts | MapMyArgument | FishersGuide | PauseAndAsk"; exit 1 ;;
 esac
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

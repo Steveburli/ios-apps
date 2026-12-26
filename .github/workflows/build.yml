@@ -20,7 +20,7 @@ on:
       app:
         description: Which app to check
         type: choice
-        options: [OMM, DoThisNow, MutualSwipe, Littles, Thoughts, MapMyArgument, FishersGuide]
+        options: [OMM, DoThisNow, MutualSwipe, Littles, Thoughts, MapMyArgument, FishersGuide, PauseAndAsk]
         required: true
       screenshots:
         description: Take screenshots too (slower)
