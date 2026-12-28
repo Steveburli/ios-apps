@@ -15,7 +15,7 @@ struct PacingSettingsView: View {
                     Toggle("Pace my workout across the workday", isOn: $model.pacing.enabled)
                         .tint(Theme.primary)
                 } footer: {
-                    Text("OMM nudges you during work hours with how long you could rest between sets if you started now, and warns you before it's too late to finish by the end of work. Nudges stop for the day once you start a workout.")
+                    Text("OMM nudges you during work hours with how long you could rest between supersets if you started now, and warns you before it's too late to finish by the end of work. Nudges stop for the day once you start a workout.")
                 }
 
                 if model.pacing.enabled {

@@ -1,13 +1,13 @@
 import Foundation
 
 /// The Overlap tab: each circle is one option (a card), and each person sits
-/// inside every circle they liked or super liked. Up to three circles show at
+/// inside every circle they liked or loved. Up to three circles show at
 /// once, since more can't overlap cleanly on a phone.
 public enum Overlap {
     /// The most circles shown at once.
     public static let maxCircles = 3
 
-    /// True for a like or a super like.
+    /// True for a like or a Love.
     public static func isFan(_ vote: Vote?) -> Bool {
         vote == .like || vote == .love
     }
@@ -17,13 +17,13 @@ public enum Overlap {
         state.cards.filter { !$0.isRetired }
     }
 
-    /// People who liked or super liked a card, in the order they joined.
+    /// People who liked or loved a card, in the order they joined.
     public static func fans(of cardID: String, in state: DeckState) -> [String] {
         state.participants.filter { isFan(state.vote(of: $0, on: cardID)) }
     }
 
     /// The circles the picture starts with: the most-liked cards, ties going
-    /// to more super likes, then swipe order. Cards nobody liked are left out.
+    /// to more Loves, then swipe order. Cards nobody liked are left out.
     public static func startingCards(_ state: DeckState, count: Int = maxCircles) -> [String] {
         let ranked = options(state).enumerated().map { index, card -> (card: Card, fans: Int, loves: Int, index: Int) in
             let fans = fans(of: card.id, in: state).count
@@ -69,7 +69,7 @@ public enum Overlap {
         }
     }
 
-    /// Cards this person super liked that nobody else liked or super liked.
+    /// Cards this person loved that nobody else liked or loved.
     public static func onlyLovedBy(_ person: String, in state: DeckState) -> [Card] {
         options(state).filter { card in
             state.vote(of: person, on: card.id) == .love

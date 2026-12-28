@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var quake = 0
     @State private var gust = 0
     @State private var demoRan = false
+    @State private var confirmFresh = false
 
     var body: some View {
         let example = Catalog.example
@@ -48,32 +49,68 @@ struct HomeView: View {
                 }
 
                 VStack(spacing: 10) {
-                    Button("Build my argument") {
-                        if store.draft == nil { store.startDraft() }
-                        store.path.append(.build)
+                    if store.hasDraft {
+                        Button("Finish my argument") { store.path.append(.build) }
+                            .buttonStyle(PrimaryButtonStyle())
+                        Text("Unfinished: “\(Engine.short(store.draft?.topic ?? "", 60))”")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                        Button("Start a new one") { confirmFresh = true }
+                            .buttonStyle(SecondaryButtonStyle())
+                            .confirmationDialog("Throw away the unfinished one? It isn't saved as a map yet.",
+                                                isPresented: $confirmFresh, titleVisibility: .visible) {
+                                Button("Throw it away and start new", role: .destructive) {
+                                    store.startDraft()
+                                    store.path.append(.build)
+                                }
+                                Button("Keep it", role: .cancel) {}
+                            }
+                    } else {
+                        Button("Build my argument") {
+                            store.startDraft()
+                            store.path.append(.build)
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
                     }
-                    .buttonStyle(PrimaryButtonStyle())
                     Button("Explore the example") { store.path.append(.map(example.id)) }
                         .buttonStyle(SecondaryButtonStyle())
-                    if let draft = store.draft, !draft.topic.isEmpty {
-                        Button("Finish “\(Engine.short(draft.topic, 40))”") { store.path.append(.build) }
-                            .font(.subheadline.weight(.semibold))
-                    }
                 }
 
                 if !store.maps.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Your maps").font(Theme.display(20))
                         ForEach(store.maps) { map in
-                            Button { store.path.append(.map(map.id)) } label: { MapRow(map: map, me: store.name) }
+                            Button { store.path.append(.map(map.id)) } label: { MapRow(map: map, me: store.name, evaluation: store.evaluate(map)) }
+                                .buttonStyle(.plain)
+                        }
+                    }
+                }
+
+                if !store.friends.isEmpty || !store.ratings.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("From friends").font(Theme.display(20))
+                        Text("Maps people sent you. You can test them, but only they can change them.")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.muted)
+                        ForEach(store.ratings) { rating in
+                            Button {
+                                store.ratingID = rating.id
+                                store.path.append(.rate)
+                            } label: {
+                                MapRow(map: rating.theirs, me: store.name, evaluation: store.evaluate(rating.theirs), note: "Not finished. Keep rating")
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        ForEach(store.friends) { map in
+                            Button { store.path.append(.map(map.id)) } label: { MapRow(map: map, me: store.name, evaluation: store.evaluate(map)) }
                                 .buttonStyle(.plain)
                         }
                     }
                 }
 
                 Card {
-                    Text("Got a code from a friend?").font(.headline)
-                    Text("If it's their map, you'll rate it. If it's their answer to yours, you'll see where you agree.")
+                    Text("Got a link from a friend?").font(.headline)
+                    Text("Copy their whole message and paste it here. If it's their map, you'll rate it. If it's their answer to yours, you'll see where you agree.")
                         .font(.subheadline)
                         .foregroundStyle(Theme.muted)
                     HStack {
@@ -81,7 +118,7 @@ struct HomeView: View {
                             code = strings.first ?? ""
                             open()
                         }
-                        TextField("MMA1.…", text: $code)
+                        TextField("Link or code", text: $code)
                             .textFieldStyle(.roundedBorder)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -158,9 +195,12 @@ struct HomeView: View {
 struct MapRow: View {
     let map: ArgumentMap
     let me: String
+    let evaluation: Evaluation
+    /// Shown instead of the score.
+    var note = ""
 
     var body: some View {
-        let e = Engine.evaluate(map)
+        let e = evaluation
         HStack(spacing: 12) {
             TowerView(map: map, evaluation: e, compact: true)
                 .frame(width: 84)
@@ -170,7 +210,7 @@ struct MapRow: View {
                     .foregroundStyle(Theme.ink)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
-                Text(subtitle(e))
+                Text(note.isEmpty ? subtitle(e) : note)
                     .font(Theme.mono(11))
                     .foregroundStyle(Theme.muted)
             }
@@ -184,7 +224,7 @@ struct MapRow: View {
 
     func subtitle(_ e: Evaluation) -> String {
         var parts = [map.claims.isEmpty ? "No reasons yet" : "\(e.score.percent) · \(e.grade.label)"]
-        if !map.basedOn.isEmpty { parts.append("rating") }
+        if !map.basedOn.isEmpty { parts.append("your rating") }
         if !map.author.isEmpty && map.author != me { parts.append(map.author) }
         return parts.joined(separator: " · ")
     }
@@ -199,6 +239,7 @@ struct Legend: View {
             row("chart.bar", "Posts", "are sources. One is weak (I), two moderate (II), three independent ones are braced (IXI).")
             row("cloud", "Belief clouds", "hold up what you believe without evidence. Too many and your head is in the clouds.")
             row("ant", "Termites", "eat claims you're very sure of but haven't looked into.")
+            row("building.2", "Little buildings", "are other maps a reason rests on. Stack maps to build a whole belief system.")
             row("arrow.left", "Red arrows", "are counter-arguments you haven't answered yet.")
             row("house", "The roof", "is your conclusion. Its load is how much weight your reasons carry.")
         }

@@ -3,8 +3,9 @@ import OMMKit
 
 /// The cloud build launches the app with `-screenshots <screen>` to photograph
 /// each screen with sample data: home, quicklog, preset, workout, howto, weights,
-/// cardio, cardiotab, stretch, stretchtab, routine, complete, settings, pacedworkout
-/// or pacingsettings. Nothing here runs in normal use.
+/// cardio, cardiotab, stretch, stretchtab, routine, complete, settings, pacedworkout,
+/// pacingsettings, extras (home with Quick Log, Going up and pacing on), welcome,
+/// resume or nextset. Nothing here runs in normal use.
 enum Screenshots {
     static let screen: String? = {
         let arguments = ProcessInfo.processInfo.arguments
@@ -14,6 +15,12 @@ enum Screenshots {
 
     static var isActive: Bool {
         screen != nil
+    }
+
+    /// Screens that show the features that start off. Everywhere else pacing is off,
+    /// so the workout screenshot shows a normal rest.
+    static var showsExtras: Bool {
+        ["extras", "quicklog", "preset", "settings", "pacedworkout", "pacingsettings"].contains(screen ?? "")
     }
 
     /// Twelve days in: some groups crossed out, a few trained this week, and
@@ -34,8 +41,9 @@ enum Screenshots {
         for days in [1, 3, 5, 7, 9, 12] {
             state.dailySets[DayKey.string(for: daysAgo(days))] = 9
         }
+        // Shoulders is the least recent row, so Up next matches the sample picks.
         let trained: [(String, Int)] = [("Biceps", 1), ("Standing", 1), ("Transversal", 1),
-                                        ("Lats", 3), ("Hams", 3), ("Lower Abs", 3),
+                                        ("Mid", 4), ("Lats", 3), ("Hams", 3), ("Lower Abs", 3),
                                         ("Quads", 5), ("Seated", 5)]
         for (key, days) in trained {
             state.lastTrained[key] = daysAgo(days)

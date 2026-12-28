@@ -9,6 +9,7 @@ struct RootView: View {
     @State private var showStops = Screenshots.screen == "stops"
     @State private var showSettings = Screenshots.screen == "settings"
     @State private var showList = Screenshots.screen == "mylist"
+    @State private var showAround = Screenshots.screen == "around"
 
     var body: some View {
         ZStack {
@@ -32,6 +33,9 @@ struct RootView: View {
         }
         .sheet(isPresented: $showList) {
             MyListView()
+        }
+        .fullScreenCover(isPresented: $showAround) {
+            AroundView()
         }
         .sheet(item: selectedStop) { stop in
             StopDetailView(stop: stop)
@@ -61,6 +65,7 @@ struct RootView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 10) {
                 HStack(spacing: 10) {
+                    CircleButton(symbol: "safari.fill", label: "Around Me") { showAround = true }
                     CircleButton(symbol: "star.fill", label: "My List") { showList = true }
                     CircleButton(symbol: "list.bullet", label: "All stops") { showStops = true }
                     CircleButton(symbol: "gearshape.fill", label: "Settings") { showSettings = true }
@@ -77,8 +82,11 @@ struct RootView: View {
         if model.isTouring {
             HStack(spacing: 6) {
                 Circle().fill(model.source == .demo ? Color.orange : Color.green).frame(width: 8, height: 8)
-                Text(model.source == .demo ? "Demo drive" : "Listening for stops")
+                (Text(model.source == .demo ? "Demo drive" : "Listening for stops")
+                    + Text(model.lastFix.flatMap { Areas.name(at: $0.point) }.map { " · \($0)" } ?? ""))
                     .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)

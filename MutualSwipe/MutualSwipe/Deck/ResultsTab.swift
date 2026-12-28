@@ -1,7 +1,7 @@
 import SwiftUI
 import MutualKit
 
-/// What everyone agrees on, from super matches down to trash.
+/// What everyone agrees on, from All love it down to Out.
 struct ResultsTab: View {
     @Environment(CloudStore.self) private var store
     @Environment(Session.self) private var session
@@ -228,7 +228,7 @@ struct ResultsTab: View {
         }
     }
 
-    /// Every Super match and Match onto one calendar, in one tap.
+    /// Every card everyone loves or likes onto one calendar, in one tap.
     @ViewBuilder
     private var calendarBar: some View {
         let matches = CalendarPlan.matches(in: state)
@@ -330,7 +330,7 @@ struct ResultsTab: View {
                 .foregroundStyle(Theme.muted)
         }
         let rows = VStack(alignment: .leading, spacing: 8) {
-            Text(verdict.note).font(.footnote).foregroundStyle(Theme.muted)
+            Text(verdict.note(round: inRound)).font(.footnote).foregroundStyle(Theme.muted)
             ForEach(cards) { card in
                 ResultRow(card: card, state: state, round: inRound)
             }
@@ -402,7 +402,7 @@ private struct ResultRow: View {
                             .padding(.vertical, 2)
                             .background(vote.soft, in: Capsule())
                             .accessibilityElement(children: .ignore)
-                            .accessibilityLabel("\(store.players[id]?.name ?? "Someone"): \(vote.long(round: round))")
+                            .accessibilityLabel("\(store.players[id]?.name ?? "Someone"): \(vote.label(round: round))")
                         }
                     }
                 }

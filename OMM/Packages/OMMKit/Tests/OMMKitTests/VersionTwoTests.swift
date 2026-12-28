@@ -116,11 +116,11 @@ final class VersionTwoTests: XCTestCase {
 
     func testCardioComesOutOfTheTotal() {
         let keys = ["Mid", "Quads", "Rectus"]
-        // 27 minutes with 9 of cardio leaves 18 for 9 sets: 120 s each, so 90 s rest.
+        // 27 minutes with 9 of cardio leaves 18 for 9 sets: 13:30 for two rests.
         let plan = WorkoutPlan(groupKeys: keys, durationMinutes: 27, cardioMinutes: 9)
         XCTAssertEqual(plan.cardioMinutes, 9)
-        XCTAssertEqual(plan.restSeconds, 90)
-        XCTAssertEqual(WorkoutPlan(groupKeys: keys, durationMinutes: 27).restSeconds, 150)
+        XCTAssertEqual(plan.restSeconds, 405)
+        XCTAssertEqual(WorkoutPlan(groupKeys: keys, durationMinutes: 27).restSeconds, 675)
         XCTAssertEqual(WorkoutPlan(groupKeys: keys, durationMinutes: 27).cardioMinutes, 0)
     }
 

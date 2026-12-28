@@ -1,5 +1,7 @@
 import AVFoundation
+import CallKit
 import Foundation
+import GuideKit
 import MediaPlayer
 import Observation
 
@@ -20,11 +22,31 @@ final class Narrator: NSObject {
 
     /// Called on the main actor when a narration ends on its own (not when stopped).
     var onFinish: ((Narration) -> Void)?
+    /// Called when a call (or anything else that took the audio) lasted so long that the story
+    /// was dropped before most of it was heard.
+    var onCutOff: ((Narration) -> Void)?
 
     private let synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
     /// The utterance or clip now playing, so a late callback from an old one is ignored.
     private var playingID: ObjectIdentifier?
+
+    /// How long an interrupted story waits to carry on before it's dropped.
+    private static let interruptionPatience = 20
+    @ObservationIgnored private let calls = CXCallObserver()
+    /// Something else took the audio and iOS hasn't said it's over.
+    @ObservationIgnored private var audioTaken = false
+    /// The current story was cut into, so it needs a fresh start from the last sentence.
+    @ObservationIgnored private var needsRestart = false
+    /// The interruption paused the story (not the person), so it should carry on by itself.
+    @ObservationIgnored private var waitingToResume = false
+    /// iOS said the interruption is over and playing again is fine.
+    @ObservationIgnored private var mayResume = false
+    @ObservationIgnored private var resumeTask: Task<Void, Never>?
+    /// Where the utterance now playing starts in the full script (UTF-16).
+    @ObservationIgnored private var scriptOffset = 0
+    /// The word being spoken, as a place in the full script (UTF-16).
+    @ObservationIgnored private var spokenOffset = 0
 
     struct Narration: Equatable, Identifiable {
         let id = UUID()
@@ -51,9 +73,23 @@ final class Narrator: NSObject {
 
     var isBusy: Bool { state != .idle }
 
+    /// False during a phone call, or while something else still holds the audio. A story
+    /// started then would go unheard.
+    func canStartStory() -> Bool {
+        if calls.calls.contains(where: { !$0.hasEnded }) { return false }
+        if audioTaken {
+            // iOS doesn't always say when an interruption ends, so ask by trying.
+            guard activateSession() else { return false }
+            deactivateSession()
+            audioTaken = false
+        }
+        return true
+    }
+
     func play(_ narration: Narration) {
         stopAll(notify: false)
         current = narration
+        spokenOffset = 0
         activateSession()
         if let file = narration.audioFile, let url = Self.bundledAudio(file),
            let player = try? AVAudioPlayer(contentsOf: url) {
@@ -62,20 +98,26 @@ final class Narrator: NSObject {
             playingID = ObjectIdentifier(player)
             player.play()
         } else {
-            let utterance = AVSpeechUtterance(string: narration.script)
-            utterance.rate = rate
-            utterance.prefersAssistiveTechnologySettings = false
-            utterance.postUtteranceDelay = 0.4
-            if let voiceIdentifier, let voice = AVSpeechSynthesisVoice(identifier: voiceIdentifier) {
-                utterance.voice = voice
-            } else {
-                utterance.voice = Self.bestDefaultVoice
-            }
-            playingID = ObjectIdentifier(utterance)
-            synthesizer.speak(utterance)
+            speak(narration.script, from: 0)
         }
         state = .speaking
         updateNowPlaying()
+    }
+
+    /// Speaks the script from a sentence start (a UTF-16 offset).
+    private func speak(_ script: String, from offset: Int) {
+        let utterance = AVSpeechUtterance(string: (script as NSString).substring(from: offset))
+        utterance.rate = rate
+        utterance.prefersAssistiveTechnologySettings = false
+        utterance.postUtteranceDelay = 0.4
+        if let voiceIdentifier, let voice = AVSpeechSynthesisVoice(identifier: voiceIdentifier) {
+            utterance.voice = voice
+        } else {
+            utterance.voice = Self.bestDefaultVoice
+        }
+        scriptOffset = offset
+        playingID = ObjectIdentifier(utterance)
+        synthesizer.speak(utterance)
     }
 
     func togglePause() {
@@ -84,6 +126,8 @@ final class Narrator: NSObject {
             if let player { player.pause() } else { synthesizer.pauseSpeaking(at: .word) }
             state = .paused
             updateNowPlaying()
+        case .paused where needsRestart:
+            restartFromLastSentence()
         case .paused:
             if let player { player.play() } else { synthesizer.continueSpeaking() }
             state = .speaking
@@ -100,6 +144,8 @@ final class Narrator: NSObject {
 
     private func stopAll(notify: Bool) {
         let ending = current
+        endWait()
+        needsRestart = false
         player?.stop()
         player = nil
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
@@ -116,13 +162,95 @@ final class Narrator: NSObject {
         stopAll(notify: true)
     }
 
+    // MARK: - Interruptions (calls, Siri, spoken directions)
+
+    private func interruptionBegan() {
+        audioTaken = true
+        guard current != nil else { return }
+        needsRestart = true
+        guard state == .speaking else { return } // paused by hand: stays that way
+        if let player { player.pause() } else { synthesizer.pauseSpeaking(at: .immediate) }
+        state = .paused
+        updateNowPlaying()
+        waitingToResume = true
+        mayResume = false
+        resumeTask?.cancel()
+        resumeTask = Task { [weak self] in
+            for _ in 0..<Self.interruptionPatience {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self, self.waitingToResume else { return }
+                if self.mayResume { self.restartFromLastSentence() }
+                if !self.waitingToResume { return }
+            }
+            self?.giveUp()
+        }
+    }
+
+    private func interruptionEnded(shouldResume: Bool) {
+        audioTaken = false
+        guard waitingToResume, shouldResume else { return }
+        mayResume = true
+        restartFromLastSentence()
+    }
+
+    /// Carries on with the sentence that was cut off. Stays paused if the audio isn't free yet.
+    private func restartFromLastSentence() {
+        guard let current, state == .paused, activateSession() else { return }
+        endWait()
+        audioTaken = false
+        needsRestart = false
+        if let player {
+            player.currentTime = max(0, player.currentTime - 2)
+            player.play()
+        } else {
+            let offset = Script.sentenceStart(in: current.script, before: spokenOffset)
+            playingID = nil // ignore callbacks from the old utterance
+            synthesizer.stopSpeaking(at: .immediate)
+            speak(current.script, from: offset)
+        }
+        state = .speaking
+        updateNowPlaying()
+    }
+
+    /// The place is behind you by now: drop the story so the next one can play.
+    private func giveUp() {
+        guard waitingToResume, let ending = current else { return }
+        let heard: Double
+        if let player {
+            heard = player.duration > 0 ? player.currentTime / player.duration : 0
+        } else {
+            heard = Double(spokenOffset) / Double(max(1, ending.script.utf16.count))
+        }
+        stopAll(notify: false)
+        if heard < 0.7 { onCutOff?(ending) }
+    }
+
+    private func endWait() {
+        waitingToResume = false
+        mayResume = false
+        resumeTask?.cancel()
+        resumeTask = nil
+    }
+
+    fileprivate func willSpeak(_ location: Int, of id: ObjectIdentifier) {
+        guard id == playingID else { return }
+        spokenOffset = scriptOffset + location
+    }
+
     // MARK: - Audio session
 
-    private func activateSession() {
+    /// False when something with priority, like a phone call, holds the audio.
+    @discardableResult
+    private func activateSession() -> Bool {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio,
                                  options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
-        try? session.setActive(true)
+        do {
+            try session.setActive(true)
+            return true
+        } catch {
+            return false
+        }
     }
 
     private func deactivateSession() {
@@ -132,8 +260,14 @@ final class Narrator: NSObject {
     @objc nonisolated private func audioInterrupted(_ note: Notification) {
         guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+        let options = AVAudioSession.InterruptionOptions(
+            rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
         Task { @MainActor in
-            if type == .began, self.state == .speaking { self.togglePause() }
+            switch type {
+            case .began: self.interruptionBegan()
+            case .ended: self.interruptionEnded(shouldResume: options.contains(.shouldResume))
+            @unknown default: break
+            }
         }
     }
 
@@ -156,7 +290,12 @@ final class Narrator: NSObject {
             return .success
         }
         center.pauseCommand.addTarget { [weak self] _ in
-            guard let self, self.state == .speaking else { return .commandFailed }
+            guard let self else { return .commandFailed }
+            if self.waitingToResume {
+                self.endWait() // pressed during a call: stay paused afterwards
+                return .success
+            }
+            guard self.state == .speaking else { return .commandFailed }
             self.togglePause()
             return .success
         }
@@ -202,6 +341,14 @@ extension Narrator: AVSpeechSynthesizerDelegate {
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         let id = ObjectIdentifier(utterance)
         Task { @MainActor in self.finishedNaturally(id) }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       willSpeakRangeOfSpeechString characterRange: NSRange,
+                                       utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        let location = characterRange.location
+        Task { @MainActor in self.willSpeak(location, of: id) }
     }
 }
 

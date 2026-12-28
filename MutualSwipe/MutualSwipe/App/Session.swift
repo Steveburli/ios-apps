@@ -102,12 +102,18 @@ final class Session {
     private var players: [String: String] {
         didSet { UserDefaults.standard.set(players, forKey: Keys.players) }
     }
+    /// Names this phone added or confirmed. Picking any other name in a shared
+    /// group asks first, because swipes count as that person's.
+    private var knownPlayers: Set<String> = [] {
+        didSet { UserDefaults.standard.set(Array(knownPlayers), forKey: Keys.knownPlayers) }
+    }
     @ObservationIgnored private var undoStacks: [String: [String]] = [:]
     private(set) var undoRevision = 0
 
     private enum Keys {
         static let group = "mutual.group"
         static let players = "mutual.players"
+        static let knownPlayers = "mutual.knownPlayers"
         static let seenDecided = "mutual.seenDecided"
         static let hiddenCategories = "mutual.hiddenCategories"
         static let previewAsPlayer = "mutual.previewAsPlayer"
@@ -123,6 +129,7 @@ final class Session {
         }
         currentGroupID = UserDefaults.standard.string(forKey: Keys.group)
         players = UserDefaults.standard.dictionary(forKey: Keys.players) as? [String: String] ?? [:]
+        knownPlayers = Set(UserDefaults.standard.stringArray(forKey: Keys.knownPlayers) ?? Array(players.values))
         seenDecided = UserDefaults.standard.dictionary(forKey: Keys.seenDecided) as? [String: Double] ?? [:]
         hiddenCategories = Set((UserDefaults.standard.stringArray(forKey: Keys.hiddenCategories) ?? []).compactMap(DeckCategory.init(rawValue:)))
         previewAsPlayer = UserDefaults.standard.bool(forKey: Keys.previewAsPlayer)
@@ -187,6 +194,14 @@ final class Session {
         case "player":
             previewAsPlayer = true
             path = [Screenshots.dinnerDeckID]
+        case "opengroup":
+            // A deck nobody has swiped yet: no rounds, only "Open to the group".
+            path = [Screenshots.starterDeckID]
+            sheet = .startRound(Screenshots.starterDeckID)
+        case "newname":
+            // Someone who just joined the group and hasn't said who they are.
+            players = [:]
+            sheet = .player(Screenshots.groupID)
         case "emptytab":
             homeCategory = .purchases
         case "starter":
@@ -243,6 +258,12 @@ final class Session {
 
     func setMe(_ playerID: String, in groupID: String) {
         players[groupID] = playerID
+        knownPlayers.insert(playerID)
+    }
+
+    /// Whether this name is already used on this phone.
+    func knows(_ playerID: String) -> Bool {
+        knownPlayers.contains(playerID)
     }
 
     func show(_ message: String) {

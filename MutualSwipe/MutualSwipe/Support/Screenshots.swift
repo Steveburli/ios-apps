@@ -1,10 +1,10 @@
-import Foundation
+import SwiftUI
 import MutualKit
 
 /// The cloud build launches the app with `-screenshots <screen>` to photograph
 /// each screen with sample decks: home, swipe, results, overlap, card, import, spin,
 /// round, roundresults, startround, starter, starterpreview, starterswipe,
-/// questions, answer, allanswers, cardphotos, plan, plancard, planedit or journey. Nothing here
+/// questions, answer, allanswers, cardphotos, newname, opengroup, plan, plancard, planedit or journey. Nothing here
 /// runs in normal use, and it never touches iCloud.
 enum Screenshots {
     static let screen: String? = {
@@ -24,7 +24,7 @@ enum Screenshots {
     static let picnicCardID = "card-picnic"
     static let dinnerDeckID = "deck-dinners"
     static let roundID = "round-sample"
-    /// A deck copied from the ready-made Indy date nights, so its cards show photos.
+    /// A deck copied from the ready-made Indy date nights, so it looks like a real one.
     static let starterDeckID = "deck-indy"
     /// The trip deck, which has the ready-made Trip questions on the
     /// "questions", "answer" and "allanswers" screens.
@@ -52,7 +52,21 @@ enum Screenshots {
         return (alex, forSam)
     }
     /// The card in that deck that gets sample photos on the "cardphotos" screen.
-    static let photoCardID = "indy-" + (Starter.dates.cards.first { $0.hasPhoto }?.id ?? "")
+    static let photoCardID = "indy-" + (starterCards.first?.id ?? "")
+    static var starterCards: [StarterCard] { Array(Starter.dates.cards.filter { $0.plan == nil }.prefix(6)) }
+
+    /// A plain colored picture standing in for a photo someone took.
+    @MainActor
+    static func standInPhoto(_ index: Int) -> UIImage {
+        let size = CGSize(width: 750, height: 500)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            UIColor(Theme.cardColor("photo-\(index)")).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            UIColor.white.withAlphaComponent(0.25).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: 90 + index * 90, y: 110, width: 280, height: 280))
+        }
+    }
+
     /// Planned nights (itinerary cards) for the "plan", "plancard" and "planedit" screens.
     static let planDeckID = "deck-plans"
     static let planCardID = "plan-p-fountainsquare"

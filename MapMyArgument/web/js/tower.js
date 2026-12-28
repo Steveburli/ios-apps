@@ -5,6 +5,7 @@
  *   pillars                 top-level reasons; width = strength, the beam sags over weak ones
  *   footings and posts      sources (one post each: I, II, IXI with a cross-brace)
  *   blocks under a footing  sub-claims, colored by how well they stand
+ *   little buildings        other maps a reason rests on, labeled with their score
  *   clouds under a footing  belief clouds: holding it up with nothing but belief
  *   holes                   termites: very sure, but hasn't looked into it
  *   red arrows              counter-arguments you haven't answered
@@ -91,6 +92,7 @@
     const srcs = (c.sources || []).filter((s) => !(r.droppedSources || []).includes(s.id));
     srcs.slice(0, 3).forEach((s) => { counted.add(s.id); items.push({ type: "post", source: s }); });
     for (const k of kids) items.push({ type: "block", claim: k, r: ev.claims[k.id] });
+    if (c.link) items.push({ type: "map", linked: r.linked, missing: r.linkMissing });
     if (c.cloud) items.push({ type: "cloud" });
     const ghost = (c.sources || []).filter((s) => !counted.has(s.id));
 
@@ -114,6 +116,16 @@
         out += `<g class="block st-${kr.status}${kr.termites ? " termites" : ""}" data-claim="${esc(it.claim.id)}">` +
           `<rect x="${(x - bw / 2).toFixed(1)}" y="${FOOT + 14}" width="${bw.toFixed(1)}" height="${GROUND - FOOT - 14}" rx="2"/>` +
           `<text x="${x.toFixed(1)}" y="${(FOOT + 50).toFixed(1)}">${label}</text></g>`;
+      } else if (it.type === "map") {
+        // Another map this reason rests on: a small building of its own, as strong as that map's score.
+        const w = Math.max(16, Math.min(gap - 4, 34));
+        const v = it.missing ? 0 : it.linked || 0;
+        const st = it.missing ? "failing" : v >= 0.85 ? "solid" : v >= 0.45 ? "strained" : v >= 0.25 ? "sagging" : "failing";
+        const top = FOOT + 26;
+        out += `<g class="linked st-${st}${it.missing ? " missing" : ""}" data-claim="${esc(c.id)}">` +
+          `<path d="M${(x - w / 2 - 2).toFixed(1)},${top} L${x.toFixed(1)},${FOOT + 14} L${(x + w / 2 + 2).toFixed(1)},${top} Z"/>` +
+          `<rect x="${(x - w / 2).toFixed(1)}" y="${top}" width="${w.toFixed(1)}" height="${GROUND - top}"/>` +
+          `<text x="${x.toFixed(1)}" y="${(GROUND - 16).toFixed(1)}">${it.missing ? "?" : Math.round(v * 100)}</text></g>`;
       } else {
         out += `<g class="belief" data-claim="${esc(c.id)}"><path d="${cloudPath(x, GROUND - 26, Math.min(gap + 14, 56))}"/></g>`;
       }

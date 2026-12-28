@@ -175,44 +175,102 @@ public enum Compare {
     }
 }
 
-/// A map as one line of text: "MMA1." and the map's JSON in URL-safe base64. Same format as the website.
+/// A map as one line of text: "MMA2." and the map's JSON, without its defaults, packed with
+/// DEFLATE in URL-safe base64. Same format as the website, which also carries it inside links.
+/// "MMA1." codes (plain JSON, about three times as long) are still read.
 public enum ShareCode {
-    public static let prefix = "MMA1."
+    public static let prefix = "MMA2."
+    static let oldPrefix = "MMA1."
+
+    /// Where the website lives. A link to it carries a whole map after the #.
+    public static let site = "https://steveburli.github.io/ios-apps/map-my-argument/"
 
     public enum Failure: LocalizedError {
         case notACode, empty, damaged
 
         public var errorDescription: String? {
             switch self {
-            case .notACode: return "That isn't a Map My Argument code. Codes start with MMA1."
+            case .notACode: return "That isn't a Map My Argument link or code."
             case .empty: return "The code is empty."
-            case .damaged: return "The code is damaged. Copy the whole thing and try again."
+            case .damaged: return "Part of the link or code is missing. Copy the whole thing and try again."
             }
         }
     }
 
+    public static func link(_ map: ArgumentMap) -> String {
+        site + "#m=" + encode(map)
+    }
+
     public static func encode(_ map: ArgumentMap) -> String {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.withoutEscapingSlashes]
-        let data = (try? encoder.encode(map)) ?? Data()
-        let b64 = data.base64EncodedString()
+        let json = (try? JSONSerialization.data(withJSONObject: slim(map), options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data()
+        let packed = (try? (json as NSData).compressed(using: .zlib) as Data) ?? Data()
+        return prefix + packed.base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
-        return prefix + b64
     }
 
-    /// Finds a code anywhere in the text (a message can have words around it) and reads it.
+    /// Finds a code anywhere in the text (a message or a link can go around it) and reads it.
     public static func decode(_ text: String) throws -> ArgumentMap {
-        guard let range = text.range(of: prefix) else { throw Failure.notACode }
+        guard let range = text.range(of: prefix) ?? text.range(of: oldPrefix) else { throw Failure.notACode }
+        let packed = text[range] == prefix
         let allowed = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
         let body = String(text[range.upperBound...].prefix { allowed.contains($0) })
         guard !body.isEmpty else { throw Failure.empty }
         var b64 = body.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         while b64.count % 4 != 0 { b64 += "=" }
-        guard let data = Data(base64Encoded: b64), let map = try? JSONDecoder().decode(ArgumentMap.self, from: data) else {
-            throw Failure.damaged
+        guard var data = Data(base64Encoded: b64) else { throw Failure.damaged }
+        if packed {
+            guard let json = try? (data as NSData).decompressed(using: .zlib) as Data else { throw Failure.damaged }
+            data = json
         }
+        guard let map = try? JSONDecoder().decode(ArgumentMap.self, from: data) else { throw Failure.damaged }
         return map
+    }
+
+    /// A map without anything decoding would fill back in, or that only matters on its owner's phone.
+    static func slim(_ map: ArgumentMap) -> [String: Any] {
+        var out: [String: Any] = ["id": map.id]
+        func put(_ key: String, _ value: String, unless normal: String = "") {
+            if value != normal { out[key] = value }
+        }
+        put("topic", map.topic)
+        put("thesis", map.thesis)
+        put("author", map.author)
+        put("basedOn", map.basedOn)
+        put("stance", map.stance.rawValue, unless: Stance.unsure.rawValue)
+        let trust = map.trust.filter { $0.value != .unfamiliar }.mapValues(\.rawValue)
+        if !trust.isEmpty { out["trust"] = trust }
+        out["claims"] = map.claims.map { c -> [String: Any] in
+            var claim: [String: Any] = ["id": c.id, "text": c.text]
+            if let parent = c.parent { claim["parent"] = parent }
+            if c.importance != 3 { claim["importance"] = c.importance }
+            if c.confidence != 50 { claim["confidence"] = c.confidence }
+            if c.familiarity != 3 { claim["familiarity"] = c.familiarity }
+            if c.cloud { claim["cloud"] = true }
+            if c.votes != 0 { claim["votes"] = c.votes }
+            if !c.disputedBy.isEmpty { claim["disputedBy"] = c.disputedBy }
+            if !c.link.isEmpty { claim["link"] = c.link }
+            if !c.sources.isEmpty {
+                claim["sources"] = c.sources.map { s -> [String: Any] in
+                    var source: [String: Any] = [:]
+                    if !s.title.isEmpty { source["title"] = s.title }
+                    if !s.url.isEmpty { source["url"] = s.url }
+                    if s.kind != .news { source["kind"] = s.kind.rawValue }
+                    if s.lean != .neutral { source["lean"] = s.lean.rawValue }
+                    return source
+                }
+            }
+            if !c.counters.isEmpty {
+                claim["counters"] = c.counters.map { x -> [String: Any] in
+                    var counter: [String: Any] = ["text": x.text]
+                    if x.strength != 3 { counter["strength"] = x.strength }
+                    if x.answered { counter["answered"] = true }
+                    return counter
+                }
+            }
+            return claim
+        }
+        return out
     }
 }

@@ -28,6 +28,7 @@ enum AppTab: Hashable {
 
 struct RootView: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab: AppTab = Screenshots.tab
     @State private var showWelcome = false
     @State private var minute = Dates.minutes(Date())
@@ -74,12 +75,38 @@ struct RootView: View {
         }
         .onReceive(clock) { _ in minute = Dates.minutes(Date()) }
         .onAppear {
-            showWelcome = Screenshots.shows("welcome") || (!Screenshots.isActive && !model.state.onboarded)
+            model.openIfLocked()
+            updateWelcome()
             if !Screenshots.isActive { Notifier.requestPermission() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            model.openIfLocked()
+            updateWelcome()
+        }
+        .alert("Your saved family", isPresented: Binding(get: { model.storageNotice != nil },
+                                                         set: { if !$0 { model.storageNotice = nil } })) {
+            Button("OK") { model.storageNotice = nil }
+        } message: {
+            Text(model.storageNotice ?? "")
+        }
+        .onChange(of: model.storageNotice) { _, notice in
+            guard notice == nil else { return }
+            Task {
+                // Let the alert finish closing before the welcome opens.
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                updateWelcome()
+            }
         }
         .fullScreenCover(isPresented: $showWelcome) {
             WelcomeView { showWelcome = false }
                 .environmentObject(model)
         }
+    }
+
+    /// The welcome is for a new family, never for one whose saved file hasn't been opened yet.
+    private func updateWelcome() {
+        showWelcome = Screenshots.shows("welcome")
+            || (!Screenshots.isActive && !model.isLocked && model.storageNotice == nil && !model.state.onboarded)
     }
 }

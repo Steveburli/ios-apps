@@ -112,6 +112,16 @@ enum PlanPhotos {
         }
     }
 
+    /// A plan's photos, leaving out ready-made ones that no longer ship with
+    /// the app, so older plans don't show an empty frame.
+    @MainActor
+    static func showable(_ plan: Itinerary) -> [String] {
+        plan.photos.filter { raw in
+            if case .starter? = PhotoRef(raw) { return immediate(raw) != nil }
+            return true
+        }
+    }
+
     /// The first photo that's ready without the network, for small thumbnails.
     @MainActor
     static func cover(of plan: Itinerary?) -> UIImage? {

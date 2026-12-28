@@ -1,5 +1,7 @@
 # Mutual: App Store listing
 
+> **Draft, December 24, 2026.** The wording matches the app as of today. The screenshots in section 12 still show the October app. Check the wording once more and retake them after the two-phone test, before submitting.
+
 > **Steve, here's where each part goes** (appstoreconnect.apple.com → Apps → Mutual):
 > **App Information** (left sidebar) holds the name, subtitle, categories and age rating. **App Privacy** (left sidebar) holds the privacy answers and the privacy policy URL.
 > **1.0 Prepare for Submission** (left sidebar, under iOS App) holds the promotional text, description, keywords, support URL and screenshots. For **What to Test**, open the **TestFlight** tab and click the build.
@@ -42,49 +44,44 @@ Swipe ideas, see what matches
 *Where: 1.0 Prepare for Submission → Promotional Text. You can change this any time without sending a new version for review.*
 
 ```text
-Can't agree on dinner, a movie or a weekend away? Make a deck, everyone swipes on their own iPhone, and Mutual shows you what you all agree on.
+For couples and families who can't agree on dinner, a movie or a weekend away. Make a deck, everyone swipes, and Mutual shows you what you all like.
 ```
 
-**143 / 170 characters**
+**148 / 170 characters**
 
 ## 4. Description
 
 *Where: 1.0 Prepare for Submission → Description*
 
 ```text
-Can't agree on where to eat, what to watch or where to go? Mutual turns it into a quick swipe. Make a deck of options, everyone swipes on their own iPhone, and Mutual shows you what you agree on.
+Mutual is for couples and families who can't agree on where to eat, what to watch or where to go. Make a deck of options, everyone swipes on their own iPhone, and Mutual shows you what you agree on.
 
 HOW IT WORKS
-Make a deck for anything you're deciding together: date nights, recipes, movies, restaurants, trips or anything else. Add cards one at a time, with quick facts, details, tags and a link if you like, or paste in a whole list at once.
+Start from a ready-made deck of streaming movies or dinners, or make your own for anything you're deciding together: date nights, recipes, restaurants, day outings, trips, chores or things to buy. Add cards one at a time, paste a whole list, take a photo of a menu, or copy a prompt into any AI app and paste its answer back.
 
 Then everyone swipes:
-• Right to like it
-• Left for nope
-• Up to love it
-• Down for never, which also takes the card out of everyone else's stack
+• Right for Like
+• Left for Nope
+• Up for Love
+• Down for Never
 
-Prefer tapping? There are buttons for all four. You can undo a swipe if you change your mind.
+Prefer tapping? There are buttons for all four, and you can undo a swipe.
 
 SEE WHAT YOU AGREE ON
-Results sort every card into groups. Super match means everyone loved it, so start there. Match means every vote was a like or a love. Worth a pitch means someone loved it and someone said nope, so hear them out. Split and Trash are folded away at the bottom. You can also see who still has cards left to swipe.
+Results sort every card into groups. All love it is the place to start. All like it means nobody said no. Worth a pitch means someone loves it and someone said Nope, so hear them out. Split and Out are folded away at the bottom. You can also see who still has cards left to swipe.
+
+Still stuck between two? Spin the wheel and let it decide. Then mark the winner as decided and add it to your calendar.
 
 SWIPE TOGETHER OR PASS THE PHONE
-Make a group for each set of people, like family or friends. Invite people with an iCloud link, and everyone in the group sees the same decks on their own iPhone. They'll need Mutual and an iCloud account. Sharing one phone? Add everyone's name and switch who's swiping between turns.
+Make a group for each set of people and invite them with an iCloud link. They get a simple view with only the decks you open to them. They'll need an iPhone with Mutual and an iCloud account. Sharing one phone? Add everyone's name and switch who's swiping between turns.
 
 NO ACCOUNT TO CREATE
-Mutual has no sign-up, no ads and no server of its own. Each group is stored in the iCloud account of the person who made it, and shared only with the people they invite. If you're not signed in to iCloud, your decks stay on your iPhone.
+Mutual has no sign-up, no ads and no server of its own. Each group is stored in the iCloud account of the person who made it, and shared only with the people who join it. If you're not signed in to iCloud, your decks stay on your iPhone.
 
-FEATURES
-• Decks for date nights, recipes, movies, restaurants, trips and more
-• Add cards one by one or paste a list
-• Four swipes: like, nope, love it and never
-• Results sorted from Super match to Trash
-• Groups shared through iCloud
-• Pass-the-phone mode, with a name for each person
-• Light and dark mode
+The ready-made places are around Indianapolis. Everything else works anywhere.
 ```
 
-**1,909 / 4,000 characters**
+**1,770 / 4,000 characters**
 
 ## 5. Keywords
 
@@ -174,19 +171,19 @@ One shared help page for all the apps, with a section for each app and a way to 
 Thanks for testing Mutual! Please make sure you're signed in to iCloud first (Settings app, then your name at the top). Mutual saves and shares everything through iCloud.
 
 ON ONE PHONE
-1. Tap New deck, give it a name and choose what kind it is.
+1. Tap Make your own deck, give it a name and choose what kind it is.
 2. On the Cards tab, add a card or two one at a time. Then use "Paste a list" to add several at once, one per line, for example:
    Tacos | Mexican, 20 min | Quick weeknight dinner
 3. Tap "Who's swiping?" at the top and add two names, such as yours and a friend's.
 4. Swipe the cards as the first person: right to like, left for nope, up to love it, down for never. Try the buttons under the cards too, and Undo.
 5. Switch to the second name and swipe through again.
-6. Open Results. Check that each card lands where you'd expect: Super match, Match, Worth a pitch, Split or Trash.
+6. Open Results. Check that each card lands where you'd expect: All love it, All like it, Worth a pitch, Split or Out.
 7. On the Cards tab, under Deck settings, try "Clear my swipes", and then "Delete deck".
 
 WITH A SECOND PHONE (if you can)
 8. On the first phone, tap the two-people icon at the top, then Invite people. Send the invite to the other phone (Messages works well).
-9. On the second phone, tap the link. Mutual should open and join the group. That person needs Mutual installed from TestFlight and must be signed in to iCloud.
-10. Both people swipe the same deck. Results should update on both phones within about half a minute. Pull down on the deck list to refresh if needed.
+9. On the second phone, tap the link. Mutual should open and join the group. That person needs Mutual installed from TestFlight and must be signed in to iCloud. They add their own name when asked who's swiping.
+10. On the first phone, open a deck and tap Open to the group. Both people swipe it. Results should update on both phones within about half a minute. Pull down on the deck list to refresh if needed.
 
 Please let me know about:
 - anything that crashes or freezes
@@ -197,7 +194,7 @@ Please let me know about:
 - anything that's confusing
 ```
 
-**1,718 / 4,000 characters**
+**1,830 / 4,000 characters**
 
 ## 12. Screenshots (6.9-inch, 1320 × 2868)
 
@@ -208,7 +205,7 @@ The cloud build saves them in the `report-MutualSwipe` artifact under `screens/`
 | Order | File | What it shows | Caption idea |
 |---|---|---|---|
 | 1 | `02-swipe.png` | The "Date nights" deck mid-swipe, with the four swipe buttons | Everyone swipes on their own iPhone |
-| 2 | `03-results.png` | Results for that deck, from Super match down | See what you all agree on |
+| 2 | `03-results.png` | Results for that deck, from All love it down | See what you all agree on |
 | 3 | `01-home.png` | The deck list: date nights, dinners and a weekend trip | A deck for anything you're deciding |
 | 4 | `04-card.png` | The "Sunset picnic" card opened, with its details and everyone's votes | Tap a card for the details |
 | 5 (optional) | `05-home-dark.png` | The deck list in dark mode | Dark mode too |

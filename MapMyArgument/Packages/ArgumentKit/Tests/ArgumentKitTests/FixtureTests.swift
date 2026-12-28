@@ -16,6 +16,10 @@ final class FixtureTests: XCTestCase {
         return try JSONDecoder().decode(ArgumentMap.self, from: data)
     }
 
+    func world(_ c: [String: Any]) throws -> [ArgumentMap] {
+        try (c["world"] as? [Any] ?? []).map { try decodeMap($0) }
+    }
+
     func num(_ any: Any?) -> Double { (any as? NSNumber)?.doubleValue ?? .nan }
 
     func close(_ a: Double, _ b: Double, _ message: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -30,8 +34,13 @@ final class FixtureTests: XCTestCase {
         for case let c as [String: Any] in Self.cases["maps"] as? [Any] ?? [] {
             let name = c["name"] as? String ?? "?"
             let map = try decodeMap(c["map"])
+            let maps = try world(c)
             let expect = (c["expect"] as? [String: Any])?["evaluate"] as? [String: Any] ?? [:]
-            let e = Engine.evaluate(map)
+            let e = Engine.evaluate(map, in: maps)
+            let links = (c["expect"] as? [String: Any])?["links"] as? [String: Any] ?? [:]
+            let scores = Engine.linkScores(map, in: maps)
+            XCTAssertEqual(Set(scores.keys), Set(links.keys), "\(name) linked maps")
+            for (id, value) in links { close(scores[id] ?? .nan, num(value), "\(name) link \(id)") }
             close(e.score, num(expect["score"]), "\(name) score")
             XCTAssertEqual(e.grade.id, expect["grade"] as? String, name)
             close(e.lean, num(expect["lean"]), "\(name) lean")
@@ -70,8 +79,9 @@ final class FixtureTests: XCTestCase {
         for case let c as [String: Any] in Self.cases["maps"] as? [Any] ?? [] {
             let name = c["name"] as? String ?? "?"
             let map = try decodeMap(c["map"])
+            let maps = try world(c)
             let expect = c["expect"] as? [String: Any] ?? [:]
-            for (key, outcome) in [("wind", Engine.wind(map)), ("earthquake", Engine.earthquake(map))] {
+            for (key, outcome) in [("wind", Engine.wind(map, in: maps)), ("earthquake", Engine.earthquake(map, in: maps))] {
                 let x = expect[key] as? [String: Any] ?? [:]
                 close(outcome.after, num(x["after"]), "\(name) \(key)")
                 XCTAssertEqual(outcome.fallen, x["fallen"] as? [String], "\(name) \(key) fallen")
@@ -80,7 +90,7 @@ final class FixtureTests: XCTestCase {
             let combat = expect["combat"] as? [String: Any] ?? [:]
             for p in Perspective.all {
                 let x = combat[p.id] as? [String: Any] ?? [:]
-                let o = Engine.combat(map, p)
+                let o = Engine.combat(map, p, in: maps)
                 close(o.after, num(x["after"]), "\(name) vs \(p.id)")
                 XCTAssertEqual(o.fallen, x["fallen"] as? [String], "\(name) vs \(p.id) fallen")
                 XCTAssertEqual(o.toppled, x["toppled"] as? Bool, "\(name) vs \(p.id) toppled")

@@ -4,12 +4,12 @@ import Foundation
 /// Burlison's Pantry's "Paste results from Mutual".
 public enum ResultsExport {
     /// A CSV with a `title,result` header and one row per card, in swipe
-    /// order. `result` is the tier label (Super match, Match, Worth a pitch,
+    /// order. `result` is `Verdict.exportName` (Super match, Match, Worth a pitch,
     /// Split, Trash, or Waiting on votes).
     public static func csv(_ state: DeckState) -> String {
         var lines = ["title,result"]
         for card in state.cards {
-            lines.append(cell(card.title) + "," + cell(state.verdict(for: card).label))
+            lines.append(cell(card.title) + "," + cell(state.verdict(for: card).exportName))
         }
         return lines.joined(separator: "\n") + "\n"
     }

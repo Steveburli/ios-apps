@@ -77,6 +77,7 @@
     trustWeight: { trust: 1, unfamiliar: 0.7, distrust: 0 },
     tierValue: [0, 0.45, 0.75, 1],          // 0, I, II, IXI independent sources
     cloudSupport: 0.35,                      // a belief cloud holds a claim up a little
+    linkShare: 1,                            // a claim resting on another map gets that map's score
     childShare: 0.5,                         // a sub-claim passes on half its strength × importance / 5
     voteStep: 0.05, voteCap: 0.15,           // agreement from other people
     counterUnanswered: 0.05, counterAnswered: 0.01, // per point of counter-argument strength
@@ -202,6 +203,8 @@
    *   lowConvictionPressure         claims under 50% confidence are multiplied by this
    *   fall                          claims whose stability drops below 0.35 fall,
    *                                 and fallen sub-claims hold nothing up
+   *   linkedScores                  { mapId: score } for claims that rest on another map
+   *                                 (see linkScores); a missing map holds nothing up
    */
   function evaluate(map, opts) {
     opts = opts || {};
@@ -216,11 +219,13 @@
 
       const src = sourceSupport(map, claim, opts);
       const cloud = claim.cloud && !opts.removeClouds ? K.cloudSupport : 0;
+      const linkScore = claim.link ? ((opts.linkedScores || {})[claim.link] ?? null) : null;
+      const fromLink = linkScore === null ? 0 : linkScore * K.linkShare;
       let fromChildren = 0;
       for (const r of children) {
         if (!r.fallen) fromChildren += r.strength * (clamp(r.importance, 1, 5) / 5) * K.childShare;
       }
-      const raw = src.value + cloud + fromChildren + voteBonus(claim.votes) - counterLoad(claim);
+      const raw = src.value + cloud + fromLink + fromChildren + voteBonus(claim.votes) - counterLoad(claim);
       const confidence = clamp(claim.confidence ?? 50, 0, 100);
       const termites = hasTermites(claim);
       let strength = clamp01(raw) * (K.confidenceFloor + (1 - K.confidenceFloor) * confidence / 100);
@@ -242,7 +247,8 @@
         tier: src.tier, sourceCount: src.count, droppedSources: src.dropped,
         cloud: !!claim.cloud && !opts.removeClouds,
         termites, humble: isHumble(claim),
-        unsupported: src.count === 0 && !cloud && fromChildren === 0,
+        unsupported: src.count === 0 && !cloud && fromChildren === 0 && fromLink === 0,
+        link: claim.link || "", linked: linkScore, linkMissing: !!claim.link && linkScore === null,
         unansweredCounters: (claim.counters || []).filter((c) => !c.answered).length,
         fallen,
         children: children.map((c) => c.id),
@@ -301,6 +307,57 @@
     return { termites: [], humble: [], unsupported: [], headInClouds: false, clouds: 0, cherryPicking: false, unansweredCounters: 0 };
   }
 
+  // ---------------------------------------------------------------- belief systems (maps built on maps)
+
+  /**
+   * The conditions a test puts a map under. Modes: { kind: "plain" }, { kind: "wind" },
+   * { kind: "quake" } and { kind: "combat", perspective }.
+   */
+  function modeConditions(map, mode) {
+    switch (mode && mode.kind) {
+      case "wind": return { removeClouds: true, fall: true };
+      case "quake": return { shake: K.quakeShake, collapseTermites: true, fall: true };
+      case "combat": {
+        const p = PERSPECTIVES.find((x) => x.id === mode.perspective);
+        return {
+          ...perspectiveBase(p), fall: true, lowConvictionPressure: K.convictionPressure,
+          removed: map.claims.filter((c) => (c.disputedBy || []).includes(p.id)).map((c) => c.id),
+        };
+      }
+      default: return {};
+    }
+  }
+
+  function perspectiveBase(p) {
+    return {
+      distrustKinds: p.distrustKinds, distrustLeans: p.distrustLeans,
+      singleSourceCountsZero: !!p.singleSourceCountsZero, removeClouds: !!p.removeClouds,
+    };
+  }
+
+  /**
+   * Scores of the maps this map's claims rest on, under the same test, all the way
+   * down. A map that isn't in `maps`, or that would loop back, is left out (it holds nothing up).
+   */
+  function linkScores(map, maps, mode, seen) {
+    const out = {};
+    if (!maps || !maps.length) return out;
+    seen = new Set(seen || []).add(map.id);
+    for (const c of map.claims) {
+      if (!c.link || c.link in out || seen.has(c.link)) continue;
+      const sub = maps.find((m) => m.id === c.link);
+      if (!sub) continue;
+      const below = linkScores(sub, maps, mode, seen);
+      out[c.link] = evaluate(sub, { ...modeConditions(sub, mode), linkedScores: below }).score;
+    }
+    return out;
+  }
+
+  /** evaluate() for a map that may rest on other maps in `maps`. */
+  function evaluateIn(map, maps) {
+    return evaluate(map, { linkedScores: linkScores(map, maps, { kind: "plain" }) });
+  }
+
   // ---------------------------------------------------------------- stress tests
 
   function fallenIds(result) {
@@ -308,9 +365,9 @@
   }
 
   /** A gust of wind: belief clouds blow away, and whatever they held up may fall. */
-  function windTest(map) {
-    const before = evaluate(map);
-    const after = evaluate(map, { removeClouds: true, fall: true });
+  function windTest(map, maps) {
+    const before = evaluateIn(map, maps);
+    const after = evaluate(map, { removeClouds: true, fall: true, linkedScores: linkScores(map, maps, { kind: "wind" }) });
     return {
       kind: "wind", before: before.score, after: after.score, result: after,
       fallen: fallenIds(after), toppled: after.toppled,
@@ -319,9 +376,11 @@
   }
 
   /** An earthquake: everything shakes, termite-eaten claims collapse, weak ones fall. */
-  function earthquakeTest(map) {
-    const before = evaluate(map);
-    const after = evaluate(map, { shake: K.quakeShake, collapseTermites: true, fall: true });
+  function earthquakeTest(map, maps) {
+    const before = evaluateIn(map, maps);
+    const after = evaluate(map, {
+      shake: K.quakeShake, collapseTermites: true, fall: true, linkedScores: linkScores(map, maps, { kind: "quake" }),
+    });
     return {
       kind: "earthquake", before: before.score, after: after.score, result: after,
       fallen: fallenIds(after), toppled: after.toppled,
@@ -334,14 +393,12 @@
    * leans on everything you aren't sure of. Each step is recorded so the
    * apps can play it back.
    */
-  function combat(map, perspectiveId) {
+  function combat(map, perspectiveId, maps) {
     const p = PERSPECTIVES.find((x) => x.id === perspectiveId);
     if (!p) throw new Error("Unknown perspective " + perspectiveId);
-    const base = {
-      distrustKinds: p.distrustKinds, distrustLeans: p.distrustLeans,
-      singleSourceCountsZero: !!p.singleSourceCountsZero, removeClouds: !!p.removeClouds,
-    };
-    const before = evaluate(map);
+    const base = perspectiveBase(p);
+    const before = evaluateIn(map, maps);
+    const underAttack = linkScores(map, maps, { kind: "combat", perspective: p.id });
 
     const sourcesOut = [];
     const afterSources = evaluate(map, base);
@@ -365,7 +422,7 @@
       .map((c) => c.id);
 
     const after = evaluate(map, {
-      ...base, removed: rejected, lowConvictionPressure: K.convictionPressure, fall: true,
+      ...base, removed: rejected, lowConvictionPressure: K.convictionPressure, fall: true, linkedScores: underAttack,
     });
     const fallen = fallenIds(after);
     return {
@@ -549,43 +606,54 @@
 
   // ---------------------------------------------------------------- share codes
 
-  const CODE_PREFIX = "MMA1.";
+  // MMA2 is what both apps write: the map without its defaults, packed with DEFLATE.
+  // MMA1 (plain JSON, about three times as long) is still read.
+  const CODE_PREFIX = "MMA2.", OLD_PREFIX = "MMA1.";
+  const Deflate = typeof module !== "undefined" && module.exports ? require("./deflate.js") : root.MMADeflate;
 
-  function utf8ToBase64Url(text) {
-    let b64;
-    if (typeof Buffer !== "undefined") b64 = Buffer.from(text, "utf8").toString("base64");
-    else {
-      const bytes = new TextEncoder().encode(text);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-      b64 = btoa(bin);
-    }
-    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  function bytesToBase64Url(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
-  function base64UrlToUtf8(code) {
-    let b64 = code.replace(/-/g, "+").replace(/_/g, "/");
-    while (b64.length % 4) b64 += "=";
-    if (typeof Buffer !== "undefined") return Buffer.from(b64, "base64").toString("utf8");
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
+  function base64UrlToBytes(code) {
+    const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+  }
+
+  /** A map without anything `normalize` would fill back in, or that only matters on its owner's device. */
+  function slim(map) {
+    const m = normalize(map);
+    const keep = (o, defaults) => Object.fromEntries(Object.entries(o).filter(([k, v]) =>
+      k in defaults ? v !== defaults[k] : !(v === "" || v === null || (Array.isArray(v) && !v.length))));
+    const out = keep({ id: m.id, topic: m.topic, thesis: m.thesis, stance: m.stance, author: m.author, basedOn: m.basedOn }, { stance: "unsure" });
+    const trust = keep(m.trust, Object.fromEntries(SOURCE_KINDS.map((k) => [k.id, "unfamiliar"])));
+    if (Object.keys(trust).length) out.trust = trust;
+    out.claims = m.claims.map((c) => keep({
+      ...c,
+      sources: c.sources.map(({ id, ...s }) => keep(s, { kind: "news", lean: "neutral" })),
+      counters: c.counters.map(({ id, ...x }) => keep(x, { strength: 3, answered: false })),
+    }, { importance: 3, confidence: 50, familiarity: 3, cloud: false, votes: 0 }));
+    return out;
   }
 
   /** A map as one line of text, to paste or put in a link. Same format in the iOS app. */
   function encodeMap(map) {
-    return CODE_PREFIX + utf8ToBase64Url(JSON.stringify(normalize(map)));
+    return CODE_PREFIX + bytesToBase64Url(Deflate.deflate(new TextEncoder().encode(JSON.stringify(slim(map)))));
   }
 
+  /** Finds a code anywhere in the text (a message or a link can go around it) and reads it. */
   function decodeMap(code) {
-    const text = String(code || "").trim();
-    const at = text.indexOf(CODE_PREFIX);
-    if (at < 0) throw new Error("That isn't a Map My Argument code. Codes start with MMA1.");
-    const body = text.slice(at + CODE_PREFIX.length).match(/^[A-Za-z0-9_-]+/);
-    if (!body) throw new Error("The code is empty.");
+    const found = String(code || "").match(/(MMA[12]\.)([A-Za-z0-9_-]*)/);
+    if (!found) throw new Error("That isn't a Map My Argument link or code.");
+    if (!found[2]) throw new Error("The code is empty.");
     let parsed;
-    try { parsed = JSON.parse(base64UrlToUtf8(body[0])); } catch (e) { throw new Error("The code is damaged. Copy the whole thing and try again."); }
+    try {
+      const bytes = base64UrlToBytes(found[2]);
+      parsed = JSON.parse(new TextDecoder().decode(found[1] === OLD_PREFIX ? bytes : Deflate.inflate(bytes)));
+      if (!parsed || typeof parsed !== "object") throw new Error("not a map");
+    } catch (e) { throw new Error("Part of the link or code is missing. Copy the whole thing and try again."); }
     return normalize(parsed);
   }
 
@@ -631,6 +699,7 @@
           answered: !!x.answered,
         })),
         disputedBy: (Array.isArray(c.disputedBy) ? c.disputedBy : []).filter((p) => PERSPECTIVES.some((q) => q.id === p)),
+        link: str(c.link, ""),
       })),
     };
   }
@@ -643,7 +712,7 @@
 
   const MMA = {
     SOURCE_KINDS, LEANS, TRUST, FAMILIARITY, PERSPECTIVES, STATUS, GRADES, K,
-    evaluate, windTest, earthquakeTest, combat, combatLines, knowledgeReport,
+    evaluate, evaluateIn, linkScores, windTest, earthquakeTest, combat, combatLines, knowledgeReport,
     compare, similarity, encodeMap, decodeMap, normalize, newId, demand, kindLabel, short,
   };
 

@@ -10,9 +10,12 @@ struct MapScreen: View {
     @State private var scene = TowerScene()
     @State private var quake = 0
     @State private var gust = 0
+    /// A test is playing. The buttons make room for it and come back when it's done.
     @State private var testing = false
+    /// Bump to scroll the tower into view.
+    @State private var towerCue = 0
     @State private var testNote: TestNote?
-    @State private var dialogue: [Engine.Line] = []
+    @State private var dialogue: [ToonLine] = []
     @State private var dialogueLabel = ""
     @State private var editing: EditTarget?
     @State private var confirmDelete = false
@@ -25,6 +28,8 @@ struct MapScreen: View {
         let body: String
         let fell: Bool
         let toppled: Bool
+        /// The claims that fell, for "Revise your position?".
+        let fallenIDs: [String]
     }
 
     struct EditTarget: Identifiable {
@@ -32,20 +37,27 @@ struct MapScreen: View {
     }
 
     var map: ArgumentMap { store.map(mapID) ?? ArgumentMap(id: mapID) }
-    var readOnly: Bool { store.isExample(mapID) }
+    var isFriend: Bool { store.isFriend(mapID) }
+    var readOnly: Bool { store.isExample(mapID) || isFriend }
+    var who: String { map.author.isEmpty ? "your friend" : map.author }
 
     var body: some View {
         let map = self.map
-        let evaluation = Engine.evaluate(map)
+        let evaluation = store.evaluate(map)
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header(map, evaluation)
                 TowerView(map: map, evaluation: evaluation, scene: scene, quake: quake, gust: gust)
+                    .id("tower")
                 testPanel(map)
+                beliefSystem(map)
                 diagnostics(map, evaluation)
                 outline(map, evaluation)
                 knowledge(map)
-                if readOnly {
+                if isFriend {
+                    friendCard(map)
+                } else if readOnly {
                     exampleCompare
                 } else {
                     share(map)
@@ -53,6 +65,10 @@ struct MapScreen: View {
                 }
             }
             .padding(16)
+        }
+        .onChange(of: towerCue) {
+            withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("tower", anchor: .top) }
+        }
         }
         .background(Theme.bg)
         .navigationTitle("")
@@ -67,7 +83,8 @@ struct MapScreen: View {
 
     func header(_ map: ArgumentMap, _ e: Evaluation) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Eyebrow(map.topic != map.thesis && !map.topic.isEmpty ? "Topic: " + map.topic : "Your argument")
+            Eyebrow(map.topic != map.thesis && !map.topic.isEmpty ? "Topic: " + map.topic
+                    : !isFriend ? "Your argument" : map.author.isEmpty ? "A friend's argument" : map.author + "'s argument")
             HStack(alignment: .top) {
                 Text(map.thesis.isEmpty ? map.topic : map.thesis)
                     .font(Theme.display(26))
@@ -88,7 +105,10 @@ struct MapScreen: View {
             Text("LEAN \(String(format: "%.1f", e.lean))° · LOAD \(e.weight)")
                 .font(Theme.mono(12))
                 .foregroundStyle(Theme.muted)
-            if readOnly {
+            if isFriend {
+                Notice(title: "This is \(map.author.isEmpty ? "your friend's" : map.author + "'s") map.",
+                       text: "Test it all you like. Only \(who) can change it.")
+            } else if readOnly {
                 Notice(title: "This is the example map.",
                        text: "Try the stress tests, then make an editable copy to change it.")
                 Button("Make an editable copy") {
@@ -103,54 +123,115 @@ struct MapScreen: View {
 
     // MARK: Tests
 
+    @ViewBuilder
     func testPanel(_ map: ArgumentMap) -> some View {
-        Card {
-            Text("Test it").font(.headline)
-            HStack {
-                Button("Gust of wind") { Task { await runWind() } }
-                    .buttonStyle(SecondaryButtonStyle())
-                Button("Earthquake") { Task { await runQuake() } }
-                    .buttonStyle(SecondaryButtonStyle())
-            }
-            .disabled(testing || map.claims.isEmpty)
-            Text("Send in an opponent").font(.subheadline.weight(.semibold))
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
-                    ForEach(Perspective.all) { p in
-                        Button(p.label) { Task { await runCombat(p) } }
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(Theme.surface, in: Capsule())
-                            .overlay(Capsule().stroke(Theme.line))
-                            .foregroundStyle(Theme.ink)
-                            .accessibilityHint(p.blurb)
-                    }
+        if !testing || !dialogue.isEmpty {
+            Card {
+                if let note = testNote {
+                    Notice(title: note.title, text: note.body, tone: note.toppled ? .bad : note.fell ? .warn : .good)
+                    revise(map, note)
+                    Button("Rebuild the tower") { reset() }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
+                if !dialogue.isEmpty {
+                    ArguingScene(label: dialogueLabel, lines: dialogue)
+                }
+                if !testing {
+                    testButtons(map)
+                }
+                if !dialogue.isEmpty {
+                    transcript
                 }
             }
-            .disabled(testing || map.claims.isEmpty)
-            if let note = testNote {
-                Notice(title: note.title, text: note.body, tone: note.toppled ? .bad : note.fell ? .warn : .good)
-                Button("Rebuild the tower") { reset() }
-                    .buttonStyle(SecondaryButtonStyle())
+        }
+    }
+
+    @ViewBuilder
+    func testButtons(_ map: ArgumentMap) -> some View {
+        Text(testNote == nil ? "Test it" : "Test it again").font(.headline)
+        HStack {
+            Button("Gust of wind") { Task { await runWind() } }
+                .buttonStyle(SecondaryButtonStyle())
+            Button("Earthquake") { Task { await runQuake() } }
+                .buttonStyle(SecondaryButtonStyle())
+        }
+        .disabled(map.claims.isEmpty)
+        Text("Send in an opponent").font(.subheadline.weight(.semibold))
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack {
+                ForEach(Perspective.all) { p in
+                    Button(p.label) { Task { await runCombat(p) } }
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(Theme.surface, in: Capsule())
+                        .overlay(Capsule().stroke(Theme.line))
+                        .foregroundStyle(Theme.ink)
+                        .accessibilityHint(p.blurb)
+                }
             }
-            if !dialogue.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(dialogue.enumerated()), id: \.offset) { _, line in
-                        if line.who == .them {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(dialogueLabel.uppercased()).font(Theme.mono(10)).foregroundStyle(Theme.muted)
-                                Text(line.text).font(.subheadline)
+        }
+        .disabled(map.claims.isEmpty)
+    }
+
+    var transcript: some View {
+        DisclosureGroup("Everything that was said") {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(dialogue.enumerated()), id: \.offset) { _, line in
+                    Text((line.who == .you ? "You: " : line.who == .them ? dialogueLabel + ": " : "") + line.text)
+                        .font(line.who == .narrator ? .footnote.italic() : .footnote)
+                        .foregroundStyle(line.who == .narrator ? Theme.muted : Theme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(.top, 6)
+        }
+        .font(.subheadline.weight(.semibold))
+        .tint(Theme.accent)
+    }
+
+    /// "Revise your position?": quick ways to deal with each claim that fell.
+    @ViewBuilder
+    func revise(_ map: ArgumentMap, _ note: TestNote) -> some View {
+        let labels = map.labels
+        let fell = note.fallenIDs.compactMap { id in map.claims.first { $0.id == id } }
+        if !fell.isEmpty && readOnly {
+            Text(isFriend ? "Worth asking \(who) about." : "Make an editable copy of the example to revise it.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        } else if !fell.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Eyebrow("Revise your position?")
+                ForEach(fell) { claim in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("\(labels[claim.id] ?? "")  \(claim.text)  ·  \(claim.confidence)% sure")
+                            .font(.subheadline)
+                        HStack(spacing: 14) {
+                            Button("Shore it up") { editing = EditTarget(id: claim.id) }
+                            Button("I'm less sure now") {
+                                var copy = map
+                                if let i = copy.index(of: claim.id) {
+                                    copy.claims[i].confidence = max(0, copy.claims[i].confidence - 20)
+                                    store.upsert(copy)
+                                }
                             }
-                            .padding(10)
-                            .background(Theme.sunk, in: RoundedRectangle(cornerRadius: 12))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        } else {
-                            Text(line.text).font(.subheadline.italic()).foregroundStyle(Theme.muted)
-                                .frame(maxWidth: .infinity)
-                                .multilineTextAlignment(.center)
+                            .disabled(claim.confidence <= 0)
+                            Button("Drop it", role: .destructive) {
+                                var copy = map
+                                copy.removeClaim(claim.id)
+                                store.upsert(copy)
+                            }
                         }
+                        .font(.footnote.weight(.semibold))
+                        .buttonStyle(.borderless)
                     }
+                    Divider()
+                }
+                if note.toppled {
+                    Button("Rethink my position") {
+                        store.path.append(.edit(mapID, .position))
+                    }
+                    .font(.footnote.weight(.semibold))
                 }
             }
         }
@@ -165,11 +246,27 @@ struct MapScreen: View {
         }
     }
 
+    /// Clears the last test and brings the tower into view for the next one.
+    func start() async {
+        reset()
+        testing = true
+        towerCue += 1
+        await pause(0.4)
+    }
+
+    /// Shows what happened and brings the buttons back.
+    func done(_ note: TestNote) {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            testNote = note
+            testing = false
+        }
+    }
+
     func pause(_ seconds: Double) async {
         try? await Task.sleep(for: .milliseconds(Int(seconds * 1000)))
     }
 
-    func finish(title: String, map: ArgumentMap, fallen: [String], before: Double, after: Double, toppled: Bool, lean: Double) async {
+    func finish(title: String, map: ArgumentMap, fallen: [String], before: Double, after: Double, toppled: Bool, lean: Double) async -> TestNote {
         withAnimation(.easeIn(duration: 0.9)) { scene.fallen = fallen }
         await pause(0.9)
         withAnimation(.spring(duration: 0.9)) {
@@ -178,46 +275,44 @@ struct MapScreen: View {
         }
         let labels = map.labels
         let names = fallen.compactMap { id in map.claims.first { $0.id == id }.map { "\(labels[id] ?? "") “\(Engine.short($0.text, 40))”" } }
-        testNote = TestNote(
+        return TestNote(
             title: toppled ? "\(title): it toppled" : "\(title): \(after.percent) stable (was \(before.percent))",
             body: names.isEmpty ? "Nothing fell." : "\(names.count == 1 ? "This fell" : "These fell"): \(names.joined(separator: "; ")).",
-            fell: !names.isEmpty, toppled: toppled)
+            fell: !names.isEmpty, toppled: toppled, fallenIDs: fallen)
     }
 
     func runWind() async {
         let map = self.map
-        reset()
-        testing = true
-        let outcome = Engine.wind(map)
+        await start()
+        let outcome = Engine.wind(map, in: store.maps)
         gust += 1
         withAnimation(.easeIn(duration: 1.1)) { scene.cloudsGone = Set(map.claims.filter(\.cloud).map(\.id)) }
         await pause(1.0)
-        await finish(title: "After the wind", map: map, fallen: outcome.fallen, before: outcome.before, after: outcome.after,
-                     toppled: outcome.toppled, lean: outcome.result.lean)
+        done(await finish(title: "After the wind", map: map, fallen: outcome.fallen, before: outcome.before, after: outcome.after,
+                          toppled: outcome.toppled, lean: outcome.result.lean))
     }
 
     func runQuake() async {
         let map = self.map
-        reset()
-        testing = true
-        let outcome = Engine.earthquake(map)
+        await start()
+        let outcome = Engine.earthquake(map, in: store.maps)
         quake += 1
         await pause(0.8)
-        await finish(title: "After the earthquake", map: map, fallen: outcome.fallen, before: outcome.before, after: outcome.after,
-                     toppled: outcome.toppled, lean: outcome.result.lean)
+        done(await finish(title: "After the earthquake", map: map, fallen: outcome.fallen, before: outcome.before, after: outcome.after,
+                          toppled: outcome.toppled, lean: outcome.result.lean))
     }
 
     func runCombat(_ p: Perspective) async {
         let map = self.map
-        reset()
-        testing = true
+        await start()
         dialogueLabel = "The " + p.label
-        let outcome = Engine.combat(map, p)
-        let lines = Engine.lines(map, outcome)
+        let outcome = Engine.combat(map, p, in: store.maps)
+        let lines = ToonLine.script(Engine.lines(map, outcome), toppled: outcome.toppled)
+        var note: TestNote?
         for phase in 0...3 {
             for line in lines where line.phase == phase {
                 withAnimation { dialogue.append(line) }
-                await pause(0.6)
+                await pause(Screenshots.isActive ? 0.3 : 1.2)
             }
             switch phase {
             case 0:
@@ -233,12 +328,13 @@ struct MapScreen: View {
                 withAnimation { scene.pressed = true }
                 await pause(0.5)
                 withAnimation { scene.pressed = false }
-                await finish(title: "After the \(p.label.lowercased())", map: map, fallen: outcome.rejected + outcome.attackFallen,
+                note = await finish(title: "After the \(p.label.lowercased())", map: map, fallen: outcome.rejected + outcome.attackFallen,
                              before: outcome.before, after: outcome.after, toppled: outcome.toppled, lean: outcome.result.lean)
             default:
                 break
             }
         }
+        if let note { done(note) }
     }
 
     /// The cloud build's "test" and "combat" screenshots show a stress test that has already run.
@@ -247,6 +343,36 @@ struct MapScreen: View {
         case "test": Task { await runQuake() }
         case "combat": Task { await runCombat(Perspective.find("progressive")!) }
         default: break
+        }
+    }
+
+    // MARK: Belief system
+
+    @ViewBuilder
+    func beliefSystem(_ map: ArgumentMap) -> some View {
+        let below = Set(map.claims.map(\.link).filter { !$0.isEmpty })
+        let above = store.resting(on: map.id)
+        if !below.isEmpty || !above.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Part of a belief system").font(.subheadline.weight(.bold))
+                if !below.isEmpty {
+                    Text("This map rests on \(below.count) other map\(below.count == 1 ? "" : "s"). Wind, earthquakes and opponents shake \(below.count == 1 ? "it" : "them") too.")
+                        .font(.subheadline)
+                }
+                if !above.isEmpty {
+                    Text("It holds up \(above.count == 1 ? "another map" : "\(above.count) other maps"). If it weakens, so \(above.count == 1 ? "does that map" : "do they"):")
+                        .font(.subheadline)
+                    ForEach(above) { other in
+                        Button("“\(Engine.short(other.thesis.isEmpty ? other.topic : other.thesis, 60))”") {
+                            store.path.append(.map(other.id))
+                        }
+                        .font(.subheadline.weight(.semibold))
+                    }
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.sunk, in: RoundedRectangle(cornerRadius: Theme.radius))
         }
     }
 
@@ -310,7 +436,8 @@ struct MapScreen: View {
                 }
             }
             ForEach(map.outline) { item in
-                ClaimCard(map: map, claim: item.claim, label: item.label, depth: item.depth, result: e.claims[item.claim.id])
+                ClaimCard(map: map, claim: item.claim, label: item.label, depth: item.depth, result: e.claims[item.claim.id],
+                          linkedTitle: store.map(item.claim.link).map { $0.thesis.isEmpty ? $0.topic : $0.thesis })
                     .contentShape(Rectangle())
                     .onTapGesture { if !readOnly { editing = EditTarget(id: item.claim.id) } }
                     .contextMenu {
@@ -406,28 +533,59 @@ struct MapScreen: View {
         }
     }
 
+    /// A friend's map: my answers to it, and taking it off the list.
+    func friendCard(_ map: ArgumentMap) -> some View {
+        let mine = store.myRating(of: map.id)
+        return Card {
+            Text(mine == nil ? "What do you think?" : "Your answers").font(.headline)
+            Text(mine == nil ? "Rate each claim, and see where you and \(who) agree." : "See where you and \(who) agree, or send your answers again.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.muted)
+            Button(mine == nil ? "Rate it" : "See where we agree") {
+                if let mine {
+                    store.comparison = Comparison(mine: mine, theirs: map, reply: true)
+                    store.path.append(.compare)
+                } else {
+                    store.startRating(map)
+                    store.path.append(.rate)
+                }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            Button("Remove from my list", role: .destructive) { confirmDelete = true }
+                .frame(maxWidth: .infinity)
+                .confirmationDialog("Remove it from this phone?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                    Button("Remove", role: .destructive) {
+                        if !store.path.isEmpty { store.path.removeLast() }
+                        store.delete(mapID)
+                    }
+                }
+        }
+    }
+
     func share(_ map: ArgumentMap) -> some View {
         @Bindable var store = store
-        let code = store.shareCode(for: map)
         return Card {
             Text("Send it to a friend").font(.headline)
-            Text("They paste the code into Map My Argument, on the web or the iPhone app, rate each of your claims, and send theirs back. Then you'll see exactly where you agree.")
+            Text("They tap the link on any phone or computer, rate each of your claims, and send a link back. No app, no account. Then you'll see exactly where you agree.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
             TextField("Your name, so they know who it's from", text: $store.name)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit { store.save() }
-            ShareLink(item: "Here's my argument on Map My Argument. Paste this code into the app to rate it:\n\n\(code)") {
-                Label("Share the code", systemImage: "square.and.arrow.up")
+            ShareLink(item: store.mapMessage(map)) {
+                Label("Send it", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(PrimaryButtonStyle())
-            Button(copied ? "Copied" : "Copy the code") {
-                UIPasteboard.general.string = code
+            Button(copied ? "Copied" : "Copy just the link") {
+                UIPasteboard.general.string = store.mapLink(map)
                 copied = true
             }
             .buttonStyle(SecondaryButtonStyle())
             Divider()
             Text("Got their answer?").font(.subheadline.weight(.semibold))
+            Text("Copy their whole message, then paste it here.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
             HStack {
                 PasteButton(payloadType: String.self) { strings in
                     replyText = strings.first ?? ""
@@ -448,7 +606,7 @@ struct MapScreen: View {
         do {
             let reply = try ShareCode.decode(replyText)
             if reply.basedOn != map.id && Compare.run(map, reply).items.isEmpty {
-                replyError = "That code doesn't seem to be about this map. Ask them to rate this map's code first."
+                replyError = "That doesn't seem to be about this map. Ask them to open this map's link first."
                 return
             }
             replyError = ""
@@ -462,14 +620,15 @@ struct MapScreen: View {
     var manage: some View {
         Card {
             Text("This map").font(.headline)
-            Button("Change the position or sources") {
-                store.editPosition(of: mapID)
-                store.path.append(.build)
-            }
-            .buttonStyle(SecondaryButtonStyle())
+            Button("Change my position") { store.path.append(.edit(mapID, .position)) }
+                .buttonStyle(SecondaryButtonStyle())
+            Button("Change which sources I trust") { store.path.append(.edit(mapID, .sources)) }
+                .buttonStyle(SecondaryButtonStyle())
             Button("Delete this map", role: .destructive) { confirmDelete = true }
                 .frame(maxWidth: .infinity)
-                .confirmationDialog("Delete this map for good?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                .confirmationDialog(store.resting(on: mapID).isEmpty ? "Delete this map for good?"
+                                    : "Delete this map for good? \(store.resting(on: mapID).count) of your maps rest on it.",
+                                    isPresented: $confirmDelete, titleVisibility: .visible) {
                     Button("Delete", role: .destructive) {
                         store.delete(mapID)
                         if !store.path.isEmpty { store.path.removeLast() }
@@ -486,6 +645,8 @@ struct ClaimCard: View {
     let label: String
     let depth: Int
     let result: ClaimResult?
+    /// The title of the map this claim rests on, when it's on this phone.
+    var linkedTitle: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -510,6 +671,17 @@ struct ClaimCard: View {
             .frame(height: 6)
             .accessibilityLabel("Stability \((result?.stability ?? 0).percent)")
             FlowText(parts: meta)
+            if !claim.link.isEmpty {
+                if let linkedTitle {
+                    Text("Rests on your map “\(Engine.short(linkedTitle, 60))”\(result?.linked.map { " · \($0.percent)" } ?? "")")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                } else {
+                    Text("Rests on a map that isn't on this phone, so it holds nothing up here.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                }
+            }
             ForEach(claim.sources) { source in
                 let distrusted = map.trust(source.kind) == .distrust
                 Text("• \(source.title.isEmpty ? "Untitled source" : source.title) · \(source.kind.label.lowercased())\(source.lean == .neutral ? "" : ", \(source.lean.rawValue)-leaning")\(distrusted ? " · you don't trust these" : "")")

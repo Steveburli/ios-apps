@@ -96,10 +96,15 @@ struct FamilyView: View {
                             Label("Export everything (JSON)", systemImage: "doc.badge.arrow.up")
                         }
                     }
+                    if let damaged = model.damagedFile {
+                        ShareLink(item: damaged) {
+                            Label("Share the damaged file", systemImage: "doc.badge.ellipsis")
+                        }
+                    }
                 } header: {
                     Text("Your data")
                 } footer: {
-                    Text("Everything stays on this iPhone. Export makes a file you can save to Files or send to the pediatrician.")
+                    Text("Everything stays on this iPhone. Export makes a file you can save to Files or send to the pediatrician. Littles also keeps a copy from each of the last 7 days you used it, in case the saved file gets damaged.")
                 }
                 Section("About") {
                     Text("Littles brings a baby log, a first-foods guide, things to do, the preschool schedule and milestones together for the whole family. Food and milestone guidance is general information, not medical advice.")

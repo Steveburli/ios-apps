@@ -87,6 +87,15 @@ struct SettingsView: View {
                     Text("A story won't repeat for six hours, so you won't hear the same one on the way back. Reset to hear them all again now.")
                 }
 
+                Section {
+                    LabeledContent("Stories on this phone", value: "\(model.pointsOfInterest.count)")
+                    LabeledContent("Space they use", value: tourSize)
+                } header: {
+                    Text("Offline")
+                } footer: {
+                    Text("The tour is built into the app, so it works with no signal.")
+                }
+
                 Section("Demo drive") {
                     Picker("Speed", selection: $model.settings.demoSpeed) {
                         Text("30 mph").tag(13.4)
@@ -115,6 +124,11 @@ struct SettingsView: View {
                 Button("Reset Heard Stories", role: .destructive) { model.resetHistory() }
             }
         }
+    }
+
+    private var tourSize: String {
+        let bytes = (try? JSONEncoder().encode(model.tour))?.count ?? 0
+        return ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
     }
 
     private func categoryBinding(_ category: StopCategory) -> Binding<Bool> {

@@ -12,17 +12,39 @@ final class ProgramTests: XCTestCase {
         Catalog.group(key)!
     }
 
-    func testRestSecondsMatchTheWebApp() {
+    /// Rest comes only after a full superset, so three rounds have two rests.
+    func testRestFillsTheTimeBetweenSupersets() {
         let full = WorkoutPlan(groupKeys: ["Mid", "Quads", "Rectus"], durationMinutes: 27)
         XCTAssertEqual(full.steps.count, 9)
-        XCTAssertEqual(full.restSeconds, 150)
+        // (27 min − 9 × 30 s) ÷ 2.
+        XCTAssertEqual(full.restSeconds, 675)
 
-        XCTAssertEqual(WorkoutPlan(groupKeys: ["Mid"], durationMinutes: 9).restSeconds, 150)
-        XCTAssertEqual(WorkoutPlan(groupKeys: ["Mid", "Quads", "Rectus"], durationMinutes: 9).restSeconds, 30)
-        XCTAssertEqual(WorkoutPlan(groupKeys: ["Mid"], durationMinutes: 90).restSeconds, 1770)
-        // 30 minutes over 9 sets is 200 seconds.
-        XCTAssertEqual(WorkoutPlan(groupKeys: ["Mid", "Quads", "Rectus"], durationMinutes: 30).restSeconds, 170)
+        XCTAssertEqual(WorkoutPlan(groupKeys: ["Mid"], durationMinutes: 9).restSeconds, 225)
+        XCTAssertEqual(WorkoutPlan(groupKeys: ["Mid", "Quads", "Rectus"], durationMinutes: 9).restSeconds, 135)
+        XCTAssertEqual(WorkoutPlan(groupKeys: ["Mid"], durationMinutes: 90).restSeconds, 2655)
+        XCTAssertEqual(WorkoutPlan(groupKeys: ["Mid", "Quads", "Rectus"], durationMinutes: WorkoutPlan.defaultDuration).restSeconds, 225)
         XCTAssertEqual(WorkoutPlan(groupKeys: [], durationMinutes: 27).restSeconds, 0)
+    }
+
+    func testWorkoutFitsTheTimeItWasGiven() {
+        for keys in [["Mid"], ["Mid", "Quads"], ["Mid", "Quads", "Rectus"]] {
+            for minutes in stride(from: 9, through: 90, by: 3) {
+                let plan = WorkoutPlan(groupKeys: keys, durationMinutes: minutes)
+                let total = plan.steps.count * WorkoutPlan.secondsPerSet + plan.restsAfter(0) * plan.restSeconds
+                XCTAssertEqual(total, minutes * 60, "\(keys.count) groups, \(minutes) min")
+            }
+        }
+    }
+
+    func testRestsComeOnlyAfterFullSupersets() {
+        let plan = WorkoutPlan(groupKeys: ["Mid", "Quads", "Rectus"], durationMinutes: 12)
+        XCTAssertEqual((0..<9).filter(plan.endsSuperset), [2, 5, 8])
+        XCTAssertEqual((0..<9).map(plan.restsAfter), [2, 2, 2, 1, 1, 1, 0, 0, 0])
+        XCTAssertEqual((0..<9).map(plan.setsToSupersetEnd), [3, 2, 1, 3, 2, 1, 3, 2, 1])
+        // One group alone rests after every set but the last.
+        let single = WorkoutPlan(groupKeys: ["Mid"], durationMinutes: 12)
+        XCTAssertEqual((0..<3).filter(single.endsSuperset), [0, 1, 2])
+        XCTAssertEqual((0..<3).map(single.restsAfter), [2, 1, 0])
     }
 
     func testStepsCycleThroughGroupsThreeTimes() {

@@ -1,3 +1,4 @@
+import BackgroundTasks
 import Foundation
 import UIKit
 import CloudKit
@@ -31,6 +32,11 @@ final class CloudStore: CKSyncEngineDelegate {
     var notice: String?
     /// The group just joined from an invitation, so the UI can switch to it.
     var joinedGroupID: String?
+    /// A group whose join code has been on for its full 24 hours, but people
+    /// joined with it, so turning it off is the owner's call.
+    var expiredCodeGroupID: String?
+    /// Groups already asked about since the app opened.
+    @ObservationIgnored private var askedAboutCode: Set<String> = []
 
     @ObservationIgnored private var cachedContainer: CKContainer?
     @ObservationIgnored private var privateEngine: CKSyncEngine?
@@ -601,8 +607,16 @@ final class CloudStore: CKSyncEngineDelegate {
 
     /// Lets anyone with the group's link (or its QR code) join and swipe, or
     /// goes back to invited people only. Returns the link.
+    ///
+    /// A code turns itself off after `joinCodeHours`. Turning it off also
+    /// removes everyone who joined with it: iCloud drops all public
+    /// participants once a share's public permission is `.none`.
+    @discardableResult
     func setOpenToAnyone(_ open: Bool, groupID: String) async throws -> URL {
-        let share = try await share(for: groupID)
+        try await setOpenToAnyone(open, share: self.share(for: groupID), groupID: groupID)
+    }
+
+    private func setOpenToAnyone(_ open: Bool, share: CKShare, groupID: String) async throws -> URL {
         let wanted: CKShare.ParticipantPermission = open ? .readWrite : .none
         var current = share
         if share.publicPermission != wanted {
@@ -613,8 +627,55 @@ final class CloudStore: CKSyncEngineDelegate {
         }
         guard let url = current.url else { throw ShareError.failed }
         groups[groupID]?.openToAnyone = open
+        groups[groupID]?.joinedByCode = Self.joinedByCode(current)
+        if !open {
+            groups[groupID]?.openUntil = nil
+        } else if groups[groupID]?.openUntil == nil {
+            startJoinCodeClock(groupID)
+        }
         scheduleSave()
         return url
+    }
+
+    static let joinCodeHours = 24.0
+    static let joinCodeTaskID = "com.steveburlison.mutualswipe.joincode"
+
+    /// Gives a group's join code a fresh 24 hours, and asks iOS for a moment in
+    /// the background once they're up in case Mutual isn't opened.
+    func startJoinCodeClock(_ groupID: String) {
+        let until = Date().addingTimeInterval(Self.joinCodeHours * 3_600)
+        groups[groupID]?.openUntil = until
+        askedAboutCode.remove(groupID)
+        scheduleSave()
+        let request = BGAppRefreshTaskRequest(identifier: Self.joinCodeTaskID)
+        request.earliestBeginDate = until
+        try? BGTaskScheduler.shared.submit(request)
+    }
+
+    /// Turns off join codes whose 24 hours are up. If people joined with the
+    /// code, turning it off would remove them, so it asks the owner instead.
+    func closeExpiredJoinCodes() async {
+        guard !Screenshots.isActive else { return }
+        for group in Array(groups.values) where group.isOwned && group.openToAnyone == true {
+            guard let until = group.openUntil else {
+                // Turned on by an older version or another phone: count from now.
+                startJoinCodeClock(group.id)
+                continue
+            }
+            guard until <= Date(), !askedAboutCode.contains(group.id), let share = try? await self.share(for: group.id) else { continue }
+            let joined = Self.joinedByCode(share)
+            if joined > 0 {
+                groups[group.id]?.joinedByCode = joined
+                askedAboutCode.insert(group.id)
+                expiredCodeGroupID = group.id
+            } else if (try? await setOpenToAnyone(false, share: share, groupID: group.id)) != nil {
+                notice = "The join code for “\(group.name)” turned off after 24 hours."
+            }
+        }
+    }
+
+    private static func joinedByCode(_ share: CKShare) -> Int {
+        share.participants.filter { $0.role == .publicUser && $0.acceptanceStatus == .accepted }.count
     }
 
     /// Joins a group from an iCloud invitation link.
@@ -650,6 +711,7 @@ final class CloudStore: CKSyncEngineDelegate {
         try? await sharedEngine?.fetchChanges()
         try? await privateEngine?.sendChanges()
         try? await sharedEngine?.sendChanges()
+        await closeExpiredJoinCodes()
     }
 
     func refreshAccountStatus() async {
@@ -824,6 +886,8 @@ final class CloudStore: CKSyncEngineDelegate {
         guard var group = groups[groupID] else { return }
         group.isShared = true
         group.openToAnyone = share.publicPermission != .none
+        group.joinedByCode = Self.joinedByCode(share)
+        if share.publicPermission == .none { group.openUntil = nil }
         group.participants = share.participants
             .filter { $0.role != .owner && $0.acceptanceStatus == .accepted }
             .compactMap { participant in
@@ -1052,20 +1116,20 @@ final class CloudStore: CKSyncEngineDelegate {
             }
         }
 
-        if Screenshots.screen == "starterswipe" || Screenshots.screen == "cardphotos" {
+        if Screenshots.screen == "opengroup" || Screenshots.screen == "starterswipe" || Screenshots.screen == "cardphotos" {
             let deck = Deck(id: Screenshots.starterDeckID, groupID: group.id, title: Starter.dates.title, kind: Starter.dates.kind,
                             blurb: Starter.dates.blurb, createdAt: now)
             decks[deck.id] = deck
-            let starters = Starter.dates.cards.filter({ $0.hasPhoto }).prefix(6)
+            let starters = Screenshots.starterCards
             for (index, starter) in starters.enumerated() {
                 let card = Card(id: "indy-" + starter.id, groupID: group.id, deckID: deck.id, draft: starter.draft,
                                 order: Double(index), createdAt: now)
                 cards[card.id] = card
             }
-            // Stand-in "vibe" photos on the first card, borrowed from the bundled ones.
+            // Stand-in "vibe" photos on the first card.
             if Screenshots.screen == "cardphotos", let first = starters.first {
-                for (index, starter) in starters.enumerated() {
-                    guard index < 5, let image = StarterPhoto.image(named: starter.photoName) else { continue }
+                for index in 0..<5 {
+                    let image = Screenshots.standInPhoto(index)
                     let photo = CardPhoto(id: "photo_sample\(index)", groupID: group.id, deckID: deck.id, cardID: "indy-" + first.id,
                                           order: Double(index), addedBy: "Sam", createdAt: now)
                     if PhotoFiles.save(image, as: photo.id) { photos[photo.id] = photo }

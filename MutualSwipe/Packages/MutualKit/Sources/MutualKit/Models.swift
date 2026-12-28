@@ -145,13 +145,13 @@ public enum DeckCategory: String, Codable, CaseIterable, Identifiable, Sendable 
 
 /// The four swipes.
 public enum Vote: String, Codable, CaseIterable, Identifiable, Sendable {
-    /// Swipe up: super like.
+    /// Swipe up.
     case love = "super"
     /// Swipe right.
     case like
-    /// Swipe left: reject.
+    /// Swipe left.
     case nope
-    /// Swipe down: super reject. It also takes the card out of everyone else's stack.
+    /// Swipe down. It also takes the card out of everyone else's stack.
     case never = "veto"
 
     public var id: Self { self }
@@ -167,19 +167,10 @@ public enum Vote: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var stamp: String {
         switch self {
-        case .love: return "LOVE IT"
+        case .love: return "LOVE"
         case .like: return "LIKE"
         case .nope: return "NOPE"
         case .never: return "NEVER"
-        }
-    }
-
-    public var long: String {
-        switch self {
-        case .love: return "Super like"
-        case .like: return "Like"
-        case .nope: return "Reject"
-        case .never: return "Super reject"
         }
     }
 
@@ -192,10 +183,6 @@ public enum Vote: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public func stamp(round: Bool) -> String {
         round && self == .never ? "NOT TONIGHT" : stamp
-    }
-
-    public func long(round: Bool) -> String {
-        round && self == .never ? "Not tonight" : long
     }
 }
 
@@ -215,6 +202,10 @@ public struct SwipeGroup: Identifiable, Codable, Equatable, Sendable {
     public var readOnly = false
     /// Anyone with the link or QR code can join. Optional so older saved files still load.
     public var openToAnyone: Bool?
+    /// When the join code turns itself off. Kept on the owner's phone only.
+    public var openUntil: Date?
+    /// How many people joined with the code. iCloud removes them when it's turned off.
+    public var joinedByCode: Int?
     public var createdAt: Date
     /// CloudKit's archived system fields for the group record.
     public var systemFields: Data?

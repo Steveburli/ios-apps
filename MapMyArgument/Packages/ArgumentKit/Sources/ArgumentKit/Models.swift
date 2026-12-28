@@ -153,10 +153,12 @@ public struct Claim: Codable, Hashable, Identifiable, Sendable {
     public var counters: [Counter]
     /// Perspective ids that would reject this outright.
     public var disputedBy: [String]
+    /// The id of another map this claim rests on ("" for none). That map's score holds it up.
+    public var link: String
 
     public init(id: String = Ids.make("c"), parent: String? = nil, text: String = "", importance: Int = 3,
                 confidence: Int = 60, familiarity: Int = 3, cloud: Bool = false, votes: Int = 0,
-                sources: [Source] = [], counters: [Counter] = [], disputedBy: [String] = []) {
+                sources: [Source] = [], counters: [Counter] = [], disputedBy: [String] = [], link: String = "") {
         self.id = id
         self.parent = parent
         self.text = text
@@ -168,10 +170,11 @@ public struct Claim: Codable, Hashable, Identifiable, Sendable {
         self.sources = sources
         self.counters = counters
         self.disputedBy = disputedBy
+        self.link = link
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, parent, text, importance, confidence, familiarity, cloud, votes, sources, counters, disputedBy
+        case id, parent, text, importance, confidence, familiarity, cloud, votes, sources, counters, disputedBy, link
     }
 
     public init(from decoder: Decoder) throws {
@@ -189,6 +192,7 @@ public struct Claim: Codable, Hashable, Identifiable, Sendable {
         counters = (try? c.decodeIfPresent([Counter].self, forKey: .counters)) ?? []
         let disputed = (try? c.decodeIfPresent([String].self, forKey: .disputedBy)) ?? []
         disputedBy = disputed.filter { id in Perspective.all.contains { $0.id == id } }
+        link = (try? c.decodeIfPresent(String.self, forKey: .link)) ?? ""
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -204,6 +208,7 @@ public struct Claim: Codable, Hashable, Identifiable, Sendable {
         try c.encode(sources, forKey: .sources)
         try c.encode(counters, forKey: .counters)
         try c.encode(disputedBy, forKey: .disputedBy)
+        try c.encode(link, forKey: .link)
     }
 }
 

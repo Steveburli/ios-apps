@@ -31,6 +31,21 @@ final class RoundsTests: XCTestCase {
         XCTAssertEqual(Vote.never.label(round: false), "Never")
     }
 
+    func testRoundsWaitForOneFullSwipe() {
+        let deck = Deck(id: "d", groupID: "g", title: "Dinners", kind: .recipes, blurb: "", createdAt: start)
+        func unlocked(_ deck: Deck, _ picks: [Pick]) -> Bool {
+            let state = DeckState(cards: cards, players: players, picks: picks, me: nil)
+            return Rounds.unlocked(deck: deck, vetting: Vetting(state: state, players: players.map(\.id)))
+        }
+        XCTAssertFalse(unlocked(deck, []))
+        XCTAssertFalse(unlocked(deck, [pick("tacos", "al", .like)]))
+        XCTAssertTrue(unlocked(deck, cards.map { pick($0.id, "al", .like) }))
+
+        var played = deck
+        played.roundHistory = [RoundResult(roundID: "r1", question: "Tonight?", cardID: "pho", title: "pho", at: start)]
+        XCTAssertTrue(unlocked(played, []), "a deck that has had a round keeps them")
+    }
+
     func testVettingShares() {
         // Al swiped everything; Bea swiped one card; Cy never opened the deck.
         let picks = cards.map { pick($0.id, "al", .like) } + [pick("tacos", "bea", .love)]

@@ -156,44 +156,15 @@ struct BuildFlow: View {
 
     var trustStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            heading("Which sources do you trust?",
-                    "Your answers decide how much each source holds up. A source you don't trust holds up nothing, even if it agrees with you.")
-            ForEach(SourceKind.allCases) { kind in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(kind.label).font(.subheadline.weight(.semibold))
-                    Picker(kind.label, selection: Binding(
-                        get: { draft.wrappedValue.trust(kind) },
-                        set: { value in
-                            draft.wrappedValue.trust[kind.rawValue] = value
-                            store.trust[kind.rawValue] = value
-                            store.save()
-                        })) {
-                        ForEach(Trust.allCases, id: \.self) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                }
-                .padding(.vertical, 4)
-            }
+            heading("Which sources do you trust?", TrustPickers.help)
+            TrustPickers(map: draft)
         }
     }
 
     var positionStep: some View {
         VStack(alignment: .leading, spacing: 16) {
             heading("Where do you stand?", "Topic: “\(draft.wrappedValue.topic)”")
-            Picker("Stance", selection: draft.stance) {
-                ForEach(Stance.allCases, id: \.self) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Your position, in one sentence").font(.subheadline.weight(.semibold))
-                TextField("Say it the way you'd say it to a friend", text: draft.thesis, axis: .vertical)
-                    .lineLimit(2...5)
-                    .textFieldStyle(.roundedBorder)
-                    .focused($focused, equals: "thesis")
-                Text("This is the roof of your tower. Everything else has to hold it up.")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted)
-            }
+            PositionFields(map: draft)
         }
     }
 
@@ -247,14 +218,15 @@ struct BuildFlow: View {
 
     var supportStep: some View {
         let map = draft.wrappedValue
-        let evaluation = Engine.evaluate(map)
+        let evaluation = store.evaluate(map)
         return VStack(alignment: .leading, spacing: 14) {
             heading("What holds each reason up?",
                     "Add your sources, the points underneath, and the best argument against each one. Be honest: a belief cloud is allowed, it just doesn't hold much.")
             TowerView(map: map, evaluation: evaluation)
             ForEach(map.outline) { item in
                 Button { editing = ClaimTarget(id: item.claim.id) } label: {
-                    ClaimCard(map: map, claim: item.claim, label: item.label, depth: item.depth, result: evaluation.claims[item.claim.id])
+                    ClaimCard(map: map, claim: item.claim, label: item.label, depth: item.depth, result: evaluation.claims[item.claim.id],
+                              linkedTitle: store.map(item.claim.link).map { $0.thesis.isEmpty ? $0.topic : $0.thesis })
                 }
                 .buttonStyle(.plain)
             }

@@ -15,7 +15,7 @@ Seven native iPhone apps (SwiftUI, iOS 18+), each an Xcode project plus a small 
 ## How it's built
 
 - **Code** is written and fixed on a Windows PC.
-- **GitHub Actions** (`.github/workflows/build.yml`) checks every push to `main` on a cloud Mac. It runs each app's logic tests and builds the app for the iPhone Simulator. Those builds are unsigned. Each run leaves a `report-<App>` artifact whose `errors.txt` lists the compiler errors.
+- **GitHub Actions** (`.github/workflows/build.yml`) checks one app on a cloud Mac when it's started, with `gh workflow run build.yml --ref <branch> -f app=OMM` or **Run workflow** on the Actions tab (tick screenshots after a UI change). It runs that app's logic tests and builds it for the iPhone Simulator. Those builds are unsigned. Each run leaves a `report-<App>` artifact whose `errors.txt` lists the compiler errors.
 - **TestFlight uploads** also run on a cloud Mac (`.github/workflows/testflight.yml`). Push a tag named `testflight-<App>-<number>`, for example `testflight-OMM-1`, or use **Run workflow** on the Actions tab. It signs with an App Store Connect API key and a certificate key kept as encrypted repository secrets, never in the code. The secrets are the same four as in the say-it-back repo.
 - **A Mac** is only a fallback, with `scripts/ship.sh` (below).
 

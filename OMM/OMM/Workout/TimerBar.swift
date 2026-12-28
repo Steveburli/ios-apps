@@ -2,7 +2,8 @@ import SwiftUI
 import OMMKit
 
 /// The bar pinned to the bottom of a set: progress, the clock with its plus
-/// and minus buttons, and the two buttons.
+/// and minus buttons, and what to do next. Inside a superset that's Next Set;
+/// after its last exercise, Start Rest. The last superset has no rest, so no clock.
 struct TimerBar: View {
     @Environment(AppModel.self) private var model
     let session: WorkoutSession
@@ -12,24 +13,28 @@ struct TimerBar: View {
             let status = RestStatus(session: session, now: context.date)
             BottomPanel {
                 ProgressBar(fraction: status.fraction)
-                HStack(spacing: 16) {
-                    adjustButton(-session.adjustStep, systemImage: "minus", label: "\(stepLabel) less rest")
-                        .disabled(session.restSeconds == 0)
-                    Text(status.clock)
-                        .font(.system(size: 46, weight: .heavy).monospacedDigit())
-                        .foregroundStyle(status.clockColor)
-                        .frame(minWidth: 130)
-                        .accessibilityLabel(status.accessibleClock)
-                    adjustButton(session.adjustStep, systemImage: "plus", label: "\(stepLabel) more rest")
+                if session.hasRest {
+                    HStack(spacing: 16) {
+                        adjustButton(-session.adjustStep, systemImage: "minus", label: "\(stepLabel) less rest")
+                            .disabled(session.restSeconds == 0)
+                        Text(status.clock)
+                            .font(.system(size: 46, weight: .heavy).monospacedDigit())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .foregroundStyle(status.clockColor)
+                            .frame(minWidth: 130)
+                            .accessibilityLabel(status.accessibleClock)
+                        adjustButton(session.adjustStep, systemImage: "plus", label: "\(stepLabel) more rest")
+                    }
+                    .padding(.top, 8)
                 }
-                .padding(.top, 8)
                 Text(status.info)
                     .font(.subheadline.weight(status.tone == .done ? .bold : .regular))
                     .foregroundStyle(status.tone == .done ? Theme.success : Theme.muted)
                     .multilineTextAlignment(.center)
                     .frame(minHeight: 18)
                     .padding(.top, 4)
-                if session.restAdjustment != 0 {
+                if session.restAdjustment != 0 && session.hasRest {
                     adjustedLine(now: context.date)
                         .padding(.top, 6)
                 }
@@ -37,16 +42,29 @@ struct TimerBar: View {
                     pacingLine(pacing, now: context.date)
                         .padding(.top, 6)
                 }
-                HStack(spacing: 10) {
-                    if !session.isResting {
-                        Button("Start Timer") { model.startRest() }
-                            .buttonStyle(PrimaryButtonStyle())
-                    }
-                    Button("Next Workout") { model.skipToNext() }
-                        .buttonStyle(SecondaryButtonStyle())
-                }
-                .padding(.top, 12)
+                buttons
+                    .padding(.top, 12)
             }
+        }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if session.isResting {
+            Button("Skip Rest") { session.skipRest() }
+                .buttonStyle(SecondaryButtonStyle())
+        } else if session.isLastStep {
+            Button("Finish") { model.nextSet() }
+                .buttonStyle(PrimaryButtonStyle())
+        } else if session.isRestNext {
+            HStack(spacing: 10) {
+                Button("Start Rest") { model.startRest() }
+                    .buttonStyle(PrimaryButtonStyle())
+                Button("Skip Rest") { model.nextSet() }
+                    .buttonStyle(SecondaryButtonStyle())
+            }
+        } else {
+            Button("Next Set") { model.nextSet() }
+                .buttonStyle(PrimaryButtonStyle())
         }
     }
 
@@ -156,19 +174,29 @@ private struct RestStatus {
             let seconds = session.rest.secondsLeft(now: now) ?? 0
             clock = Clock.string(seconds)
             accessibleClock = "\(seconds) seconds of rest left"
-            info = "Rest time — Get ready for next exercise"
+            info = "Rest. Next up: \(Self.name(session.group))"
             tone = .running
         case .done:
             clock = "0:00"
             accessibleClock = "Rest is over"
-            info = "Ready for next set!"
+            info = "Rest is over. Start your next \(session.roundWord)!"
             tone = .done
         case .idle:
             clock = Clock.string(session.restSeconds)
-            accessibleClock = "Rest timer, \(session.restSeconds) seconds"
-            info = session.isLastStep ? "Last set! Tap either button when you finish" : "Finish this set, then tap Start Timer"
+            accessibleClock = "Next rest, \(session.restSeconds) seconds"
+            if session.isLastStep {
+                info = "Last set! Tap Finish when you're done."
+            } else if session.isRestNext {
+                info = "Finish this set, then rest."
+            } else {
+                info = "No rest yet. Go straight to \(Self.name(session.nextGroup))."
+            }
             tone = .idle
         }
+    }
+
+    private static func name(_ group: MuscleGroup?) -> String {
+        group.map { "\($0.area) · \($0.name)" } ?? "your next set"
     }
 
     var clockColor: Color {

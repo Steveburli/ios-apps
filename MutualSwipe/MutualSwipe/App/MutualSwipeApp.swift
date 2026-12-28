@@ -15,6 +15,10 @@ struct MutualSwipeApp: App {
                 .environment(store)
                 .environment(session)
         }
+        // Closes a join code after its 24 hours even if Mutual isn't opened.
+        .backgroundTask(.appRefresh(CloudStore.joinCodeTaskID)) {
+            await CloudStore.shared.closeExpiredJoinCodes()
+        }
     }
 }
 
@@ -150,6 +154,24 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: session.toast)
+        .alert("Turn off the join code?", isPresented: Binding(get: { store.expiredCodeGroupID != nil && session.sheet == nil },
+                                                               set: { if !$0 { store.expiredCodeGroupID = nil } }),
+               presenting: store.expiredCodeGroupID.flatMap { store.groups[$0] }) { group in
+            Button("Keep it on 24 more hours") { store.startJoinCodeClock(group.id) }
+            Button("Turn it off", role: .destructive) {
+                Task {
+                    do {
+                        try await store.setOpenToAnyone(false, groupID: group.id)
+                        session.show("The join code is off")
+                    } catch {
+                        session.show(error.localizedDescription)
+                    }
+                }
+            }
+            Button("Not now", role: .cancel) {}
+        } message: { group in
+            Text("The code for “\(group.name)” has been on for 24 hours. " + JoinCodeWords.removes(group.joinedByCode ?? 0))
+        }
         .onOpenURL { url in IncomingFiles.receive(url) }
         .onAppear {
             IncomingFiles.handler = { url in

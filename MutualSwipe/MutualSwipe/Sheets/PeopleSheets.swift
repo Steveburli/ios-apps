@@ -9,19 +9,28 @@ struct PlayerSheet: View {
     @Environment(\.dismiss) private var dismiss
     let groupID: String
     @State private var name = ""
+    /// A name someone else may be using, until this person says it's right.
+    @State private var checking: Player?
+    @FocusState private var nameFocused: Bool
 
     var body: some View {
         let me = session.me(in: groupID, store: store)
         let players = store.players(in: groupID)
+        // Someone who just joined adds their own name first. The names already
+        // here belong to other people, and swiping as one replaces their votes.
+        let isNew = me == nil && !players.isEmpty && store.groups[groupID]?.isShared == true
         NavigationStack {
             List {
+                if isNew {
+                    newPerson(title: "Add your name", footer: "Your swipes count under this name. This phone remembers it.")
+                }
                 Section {
                     if players.isEmpty {
                         Text("No one yet. Add your name to start.").foregroundStyle(Theme.muted)
                     }
                     ForEach(players) { player in
                         Button {
-                            choose(player)
+                            pick(player)
                         } label: {
                             HStack(spacing: 12) {
                                 PlayerDot(player: player, size: 34)
@@ -34,21 +43,16 @@ struct PlayerSheet: View {
                         }
                         .accessibilityAddTraits(player.id == me ? .isSelected : [])
                     }
+                } header: {
+                    if isNew { Text("Already in the group") }
                 } footer: {
-                    Text("Pick your name. This phone remembers it. Passing the phone around? Switch here between turns.")
+                    Text(isNew
+                         ? "Only pick one of these if it’s you, or if that person is swiping on this phone."
+                         : "Pick your name. This phone remembers it. Passing the phone around? Switch here between turns.")
                 }
 
-                if store.canWrite(groupID) || store.groups[groupID] == nil {
-                    Section("New person") {
-                        HStack {
-                            TextField("Add your name", text: $name)
-                                .textContentType(.givenName)
-                                .submitLabel(.done)
-                                .onSubmit(add)
-                            Button("Add", action: add)
-                                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                        }
-                    }
+                if !isNew {
+                    newPerson(title: "New person", footer: nil)
                 }
             }
             .navigationTitle("Who’s swiping?")
@@ -58,8 +62,45 @@ struct PlayerSheet: View {
                     Button("Done") { dismiss() }
                 }
             }
+            .alert("Swipe as \(checking?.name ?? "")?", isPresented: Binding(get: { checking != nil }, set: { if !$0 { checking = nil } }),
+                   presenting: checking) { player in
+                Button("Yes, swipe as \(player.name)") { choose(player) }
+                Button("Cancel", role: .cancel) { nameFocused = isNew }
+            } message: { player in
+                Text("\(player.name) is already in this group. Your swipes will replace \(player.name)’s votes. If that’s not you, add your own name instead.")
+            }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    @ViewBuilder
+    private func newPerson(title: String, footer: String?) -> some View {
+        if store.canWrite(groupID) || store.groups[groupID] == nil {
+            Section {
+                HStack {
+                    TextField("Add your name", text: $name)
+                        .textContentType(.givenName)
+                        .submitLabel(.done)
+                        .focused($nameFocused)
+                        .onSubmit(add)
+                    Button("Add", action: add)
+                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            } header: {
+                Text(title)
+            } footer: {
+                if let footer { Text(footer) }
+            }
+        }
+    }
+
+    /// Asks first when the name isn't one this phone has used in a shared group.
+    private func pick(_ player: Player) {
+        if store.groups[groupID]?.isShared == true && !session.knows(player.id) {
+            checking = player
+        } else {
+            choose(player)
+        }
     }
 
     private func choose(_ player: Player) {
@@ -69,10 +110,11 @@ struct PlayerSheet: View {
     }
 
     private func add() {
-        if let player = store.addPlayer(named: name, to: groupID) {
-            name = ""
-            choose(player)
-        }
+        // Typing a name that's already here is the same as picking it.
+        let taken = Set(store.players(in: groupID).map(\.id))
+        guard let player = store.addPlayer(named: name, to: groupID) else { return }
+        name = ""
+        if taken.contains(player.id) { pick(player) } else { choose(player) }
     }
 }
 

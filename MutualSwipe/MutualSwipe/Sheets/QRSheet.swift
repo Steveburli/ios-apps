@@ -2,8 +2,15 @@ import SwiftUI
 import CoreImage.CIFilterBuiltins
 import MutualKit
 
+/// What turning a join code off does to the people who used it.
+enum JoinCodeWords {
+    static func removes(_ count: Int) -> String {
+        "\(count == 1 ? "1 person" : "\(count) people") joined with it. Turning it off takes them out of the group. Their votes stay, and you can bring them back with Invite people."
+    }
+}
+
 /// A big QR code for the group's iCloud link, so friends at the same table
-/// can join by pointing their Camera at it.
+/// can join by pointing their Camera at it. It turns itself off after 24 hours.
 struct QRSheet: View {
     @Environment(CloudStore.self) private var store
     @Environment(Session.self) private var session
@@ -13,6 +20,7 @@ struct QRSheet: View {
     @State private var url: URL?
     @State private var working = false
     @State private var problem: String?
+    @State private var confirmingOff = false
 
     var body: some View {
         NavigationStack {
@@ -47,6 +55,12 @@ struct QRSheet: View {
             .task {
                 if store.groups[groupID]?.openToAnyone == true { await setOpen(true) }
             }
+            .alert("Turn off the join code?", isPresented: $confirmingOff) {
+                Button("Turn it off", role: .destructive) { Task { await setOpen(false) } }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(JoinCodeWords.removes(store.groups[groupID]?.joinedByCode ?? 0))
+            }
         }
     }
 
@@ -65,6 +79,11 @@ struct QRSheet: View {
             Text("Scan with the Camera app to join.")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Theme.ink)
+            if let until = store.groups[groupID]?.openUntil {
+                Text("Turns off \(until.formatted(date: .abbreviated, time: .shortened))")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+            }
             Text("If they don’t have Mutual yet, the link sends them to get it first. They need to be signed in to iCloud.")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
@@ -75,7 +94,11 @@ struct QRSheet: View {
                 }
                 .buttonStyle(.mutual(.quiet))
                 Button("Turn off the code", role: .destructive) {
-                    Task { await setOpen(false) }
+                    if (store.groups[groupID]?.joinedByCode ?? 0) > 0 {
+                        confirmingOff = true
+                    } else {
+                        Task { await setOpen(false) }
+                    }
                 }
                 .buttonStyle(.mutual(.danger))
                 .disabled(working)
@@ -88,7 +111,7 @@ struct QRSheet: View {
             Image(systemName: "qrcode")
                 .font(.system(size: 70))
                 .foregroundStyle(Theme.muted)
-            Text("Turn on a join code and anyone who scans it, or gets the link, can join “\(group.name)” and swipe. You can turn it off any time, and people you invited stay in.")
+            Text("Turn on a join code and anyone who scans it, or gets the link, can join “\(group.name)” and swipe. It turns off by itself after 24 hours. Turning it off takes out people who joined with it, so if anyone did, Mutual asks you first. For people who should stay, use Invite people instead.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
