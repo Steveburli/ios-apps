@@ -13,6 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const M = require(join(here, "../js/engine.js"));
 const C = require(join(here, "../js/catalog.js"));
 const D = require(join(here, "../js/deflate.js"));
+const Move = require(join(here, "../js/move.js"));
 const cases = JSON.parse(readFileSync(join(here, "../../Packages/ArgumentKit/Tests/ArgumentKitTests/Fixtures/engine-cases.json"), "utf8"));
 
 const close = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} vs ${b}`);
@@ -238,4 +239,48 @@ test("maps that rest on each other in a loop hold nothing up through the loop", 
   const scores = M.linkScores(a, [a, b], { kind: "plain" });
   assert.deepEqual(Object.keys(scores), ["b"]);
   assert.equal(M.evaluateIn(b, [a, b]).claims.b1.linked, 0);
+});
+
+// ---------------------------------------------------------------- the move to mapmyargument.com
+
+const empty = { maps: [], friends: [], rates: [], trust: {}, name: "", draft: null, draftStep: 0, last: "" };
+const hashOf = (url) => url.slice(url.indexOf("#") + 1);
+
+test("every place that names the site's address agrees", () => {
+  const read = (p) => readFileSync(join(here, p), "utf8");
+  assert.ok(read("../../Packages/ArgumentKit/Sources/ArgumentKit/Compare.swift").includes(`site = "${Move.SITE}"`));
+  assert.ok(read("../index.html").includes(`${Move.SITE}img/share.png`));
+  assert.ok(read("../../web-old/index.html").includes(`href="${Move.SITE}"`));
+});
+
+test("an old link with nothing saved goes to the new address with its map intact", () => {
+  const link = "#m=" + M.encodeMap(C.EXAMPLE);
+  assert.equal(Move.leaving(null, link), Move.SITE + link);
+  assert.equal(Move.leaving(JSON.stringify(empty), link), Move.SITE + link);
+  assert.equal(Move.leaving("{broken", link), Move.SITE + link);
+  assert.equal(Move.leaving(null, ""), Move.SITE);
+});
+
+test("saved maps and the opened link both survive the move", () => {
+  const saved = { ...empty, maps: [M.normalize(C.EXAMPLE)], name: "Zoë 🏛️", trust: { news: "trust" } };
+  const link = "m=" + M.encodeMap(C.EXAMPLE_FRIEND);
+  const got = Move.arriving(hashOf(Move.leaving(JSON.stringify(saved), "#" + link)));
+  assert.deepEqual(got.store, JSON.parse(JSON.stringify(saved)));
+  assert.equal(got.then, link);
+  assert.equal(Move.arriving(link), null);
+  assert.equal(Move.arriving("moved=AAAA&then=map").store, null, "damaged codes carry nothing");
+  assert.equal(Move.arriving("moved=AAAA&then=map").then, "map");
+});
+
+test("moving in keeps what's already here", () => {
+  const a = { id: "a", topic: "here" }, b = { id: "b", topic: "old" };
+  const draft = { id: "d", topic: "mine" };
+  const out = Move.merge({ ...empty, maps: [a], name: "New", draft, draftStep: 2, trust: { news: "trust" } },
+    { ...empty, maps: [{ id: "a", topic: "older" }, b], name: "Old", draft: { id: "e" }, draftStep: 5, trust: { news: "distrust", blog: "trust" } });
+  assert.deepEqual(out.maps, [a, b]);
+  assert.equal(out.name, "New");
+  assert.equal(out.draft, draft);
+  assert.equal(out.draftStep, 2);
+  assert.deepEqual(out.trust, { news: "trust", blog: "trust" });
+  assert.deepEqual(Move.merge({ ...empty }, { maps: [null, b] }).maps, [b], "a store from an early version, or a damaged one");
 });

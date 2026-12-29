@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Map My Argument has moved</title>
+<meta name="description" content="Build your argument like a building, then stress-test it.">
+<link rel="canonical" href="https://mapmyargument.com/">
+<!-- Links people already sent still show their preview card in a text message. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Map My Argument">
+<meta property="og:title" content="See if this argument can stand">
+<meta property="og:description" content="An argument built like a building. Open it, shake it, and say where you disagree. No app, no account.">
+<meta property="og:image" content="https://mapmyargument.com/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 18vh auto 0; padding: 0 20px; }
+</style>
+</head>
+<body>
+<h1>Map My Argument has moved</h1>
+<p><a id="on" href="https://mapmyargument.com/">Open mapmyargument.com</a></p>
+<p>Maps you saved here come along.</p>
+<!-- If the next two files don't load, the link still carries the map that was sent. -->
+<script>document.getElementById("on").href = "https://mapmyargument.com/" + location.hash;</script>
+<script src="js/deflate.js"></script>
+<script src="js/move.js"></script>
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("mma.v1"); } catch (e) { /* blocked storage: nothing to carry */ }
+    var to = MMAMove.leaving(saved, location.hash);
+    document.getElementById("on").href = to;
+    location.replace(to);
+  })();
+</script>
+</body>
+</html>
