@@ -5,6 +5,7 @@ An iPhone app and a website that turn an argument into a building and stress-tes
 ## Layout
 
 - `web/`: the website, plain HTML/CSS/JS with no build step and no server. `js/engine.js` (scoring, the reference), `js/catalog.js` (topics and the example maps, the single source for both apps), `js/tower.js` (the SVG building and its animations), `js/cartoon.js` (the two arguing figures), `js/app.js` (screens: home, build, map, rate, compare, how; picked by `#hash`). Maps are kept in localStorage (`mma.v1`).
+- `web-old/`: the forwarding page at the old GitHub address.
 - `Packages/ArgumentKit`: Foundation-only Swift logic plus XCTest. `Models.swift` (the same JSON shape as the website, decoded leniently), `Engine.swift`, `Compare.swift` (also `ShareCode`), `Catalog.swift` (generated).
 - `MapMyArgument.xcodeproj` is an Xcode 16 synchronized-folder project (objectVersion 77). Files added under `MapMyArgument/` join the app target automatically; never edit `project.pbxproj` just to add a file. On Windows, new files under `MapMyArgument/Build` need `git add -f`: the repo's `build/` ignore rule matches that folder there.
 - `MapMyArgument/App`: `Store` (@Observable; saves maps, source trust, name and the unfinished draft as JSON in UserDefaults under `maps.v1`; owns the navigation path, the map being rated and the open comparison).
@@ -61,9 +62,13 @@ From the Dec 10 committee review's top fixes 1 to 3, plus Steve's picks (website
 - **From friends.** Friends' maps live in their own list (`friends`), read-only. Ratings in progress (`rates` / `ratings`) are saved as you go.
 - **Checked:** 18 Swift tests, 24 website tests, the cloud build and all its screenshots, and a two-person click-through of the website at phone size. Not yet on a real iPhone.
 
-## The live website (since 2026-12-24)
+## The website's address (moving to mapmyargument.com, 2026-12-28)
 
-https://steveburli.github.io/ios-apps/map-my-argument/ on GitHub Pages, which is `ShareCode.site` / `SITE` in `app.js`. Changes in `web/` do not go live by themselves: run the workflow `.github/workflows/mapmyargument-site.yml` ("Map My Argument site") by hand, after Steve says yes. Links people have already sent point at this address, and maps are kept per web address, so moving to mapmyargument.com later would leave saved maps behind.
+- **New home:** https://mapmyargument.com on Steve's Bluehost account (site id 19260621, "Empty Environment", folder `~/public_html/website_2f716bca`, server IP 50.6.253.4). The domain is registered at Namecheap and needs nameservers `ns1.bluehost.com` and `ns2.bluehost.com`. `Move.SITE` in `web/js/move.js` and `ShareCode.site` in `Compare.swift` name it; a website test checks that they agree.
+- **State on 2026-12-28:** the files are uploaded and pass the two-person test on Bluehost's server. Waiting on Steve's nameserver change; then the certificate (AutoSSL), then the forwarding page below. Until that page is published, the old address still serves the full old site.
+- **Old address:** https://steveburli.github.io/ios-apps/map-my-argument/ must keep working: links already sent and the first iPhone build (202612290253) use it. `web-old/` is a forwarding page for it, published by hand with `.github/workflows/mapmyargument-site.yml` ("Map My Argument old address"), only once the new address works over https. It needs the repo to stay public (free GitHub plan).
+- **Saved maps** are kept per web address, so the forwarding page sends them along: `#moved=<packed store>&then=<old hash>`. `web/js/move.js` packs, reads and merges; `moveIn` in `app.js` saves them once (`moved` in the store), so a map deleted at the new address doesn't come back. They're added by themselves only when the browser says the visitor came from the old site; otherwise the home page asks.
+- **Uploading a change** (after Steve says yes): commit, `git archive --format=zip HEAD:MapMyArgument/web . ':(exclude)tests'`, then Bluehost → Websites → Map My Argument → Files & Access → File Manager: upload to `~/mma-upload` and extract into the folder above.
 
 ## Next up (planned 2026-12-03, not started)
 
