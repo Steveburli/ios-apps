@@ -183,7 +183,7 @@ public enum ShareCode {
     static let oldPrefix = "MMA1."
 
     /// Where the website lives. A link to it carries a whole map after the #.
-    public static let site = "https://steveburli.github.io/ios-apps/map-my-argument/"
+    public static let site = "https://mapmyargument.com/"
 
     public enum Failure: LocalizedError {
         case notACode, empty, damaged

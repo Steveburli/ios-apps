@@ -1,13 +1,16 @@
-# Puts Map My Argument's website (MapMyArgument/web) on GitHub Pages at
-# https://steveburli.github.io/ios-apps/map-my-argument/
+# Map My Argument's old web address, https://steveburli.github.io/ios-apps/map-my-argument/
 #
-# It only runs when someone starts it by hand (Actions → Map My Argument site →
-# Run workflow), because publishing is Steve's call each time. Pages has to be on
-# first: Settings → Pages → Source: GitHub Actions.
+# The website itself is at https://mapmyargument.com on Bluehost (upload steps in
+# MapMyArgument/CLAUDE.md). This puts a small forwarding page (MapMyArgument/web-old)
+# at the old address, on GitHub Pages, so links already sent and maps already saved
+# there keep working. Don't take it down: the first iPhone build's links use it.
+#
+# It only runs when someone starts it by hand (Actions → Map My Argument old address →
+# Run workflow), because publishing is Steve's call each time.
 #
 # GitHub Pages holds one site per repo. If another app here ever needs a page, add
 # its folder to the "Collect" step rather than deploying a second site over this one.
-name: Map My Argument site
+name: Map My Argument old address
 
 on:
   workflow_dispatch:
@@ -33,13 +36,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Engine tests
+      - name: Website tests
         run: node --test MapMyArgument/web/tests/*.test.mjs
       - name: Collect
         run: |
-          mkdir -p site
-          cp -R MapMyArgument/web site/map-my-argument
-          rm -r site/map-my-argument/tests
+          mkdir -p site/map-my-argument/js
+          cp MapMyArgument/web-old/*.html site/map-my-argument/
+          cp MapMyArgument/web/js/deflate.js MapMyArgument/web/js/move.js site/map-my-argument/js/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

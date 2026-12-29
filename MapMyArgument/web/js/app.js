@@ -10,10 +10,10 @@
 (function () {
   "use strict";
 
-  const M = window.MMA, C = window.MMA_CATALOG, T = window.Tower, Toon = window.Cartoon;
+  const M = window.MMA, C = window.MMA_CATALOG, T = window.Tower, Toon = window.Cartoon, Move = window.MMAMove;
   const KEY = "mma.v1";
   /** Where the site lives. Links made on a computer that's only previewing the site point here. */
-  const SITE = "https://steveburli.github.io/ios-apps/map-my-argument/";
+  const SITE = Move.SITE;
   const STEPS = ["Topic", "Sources", "Position", "Reasons", "Support", "Familiarity", "Confidence"];
   const IMPORTANCE = ["", "A little", "Somewhat", "A fair bit", "A lot", "Everything"];
 
@@ -27,17 +27,17 @@
           maps: raw.maps.map(M.normalize), friends: (raw.friends || []).map(M.normalize),
           rates: (raw.rates || []).map((x) => ({ theirs: M.normalize(x.theirs), mine: M.normalize(x.mine), step: x.step || 0 })),
           trust: raw.trust || {}, name: raw.name || "",
-          draft: raw.draft ? M.normalize(raw.draft) : null, draftStep: raw.draftStep || 0, last: raw.last || "",
+          draft: raw.draft ? M.normalize(raw.draft) : null, draftStep: raw.draftStep || 0, last: raw.last || "", moved: raw.moved || "",
         };
       }
     } catch (e) { /* private window or blocked storage: start fresh */ }
-    return { maps: [], friends: [], rates: [], trust: {}, name: "", draft: null, draftStep: 0, last: "" };
+    return { maps: [], friends: [], rates: [], trust: {}, name: "", draft: null, draftStep: 0, last: "", moved: "" };
   }
 
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
-        maps: store.maps, friends: store.friends, rates: store.rates, trust: store.trust, name: store.name, draft: ui.draft, draftStep: ui.step, last: ui.current || "",
+        maps: store.maps, friends: store.friends, rates: store.rates, trust: store.trust, name: store.name, draft: ui.draft, draftStep: ui.step, last: ui.current || "", moved: store.moved,
       }));
     } catch (e) { /* storage full or blocked: keep working in memory */ }
   }
@@ -48,7 +48,7 @@
     view: "home", step: store.draftStep || 0, draft: store.draft, current: store.last,
     editing: null, editPart: "position", confirmDelete: false, askFresh: false,
     testing: false, run: 0, testNote: null, dialogue: [],
-    compare: null, queueIndex: 0, rate: store.rates[0] || null, answer: null, codeError: "", linkError: "", homeTest: false,
+    compare: null, queueIndex: 0, rate: store.rates[0] || null, answer: null, moving: null, codeError: "", linkError: "", homeTest: false,
   };
 
   const example = M.normalize(C.EXAMPLE);
@@ -187,6 +187,28 @@
     else route();
   }
 
+  // ---------------------------------------------------------------- moving in from the old address
+
+  /** Takes in what someone had saved at the old address, once. Coming through again adds nothing back. */
+  function moveIn({ store: old, mark }) {
+    const had = store.maps.length + store.friends.length;
+    const all = Move.merge({ ...store, draft: hasDraft() ? ui.draft : null, draftStep: ui.step, last: ui.current }, old);
+    store.maps = all.maps.map(M.normalize);
+    store.friends = all.friends.map(M.normalize);
+    store.rates = all.rates.map((x) => ({ theirs: M.normalize(x.theirs), mine: M.normalize(x.mine), step: Number(x.step) || 0 }));
+    for (const k of M.SOURCE_KINDS) if (typeof all.trust[k.id] === "string") store.trust[k.id] = all.trust[k.id];
+    store.name = String(all.name);
+    store.moved = mark;
+    ui.draft = all.draft ? M.normalize(all.draft) : null;
+    ui.step = Number(all.draftStep) || 0;
+    ui.current = String(all.last);
+    ui.rate = ui.rate || store.rates[0] || null;
+    ui.moving = null;
+    save();
+    const n = store.maps.length + store.friends.length - had;
+    toast(n ? `${n} saved map${n === 1 ? "" : "s"} moved here from the old address` : "Moved here from the old address");
+  }
+
   // ---------------------------------------------------------------- shared pieces
 
   const brandMark = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11 L16 3 L29 11 Z" fill="var(--accent)"/><rect x="3" y="11" width="26" height="4" fill="var(--ink)"/><rect x="6" y="15" width="4" height="11" fill="var(--ink)"/><rect x="14" y="15" width="4" height="11" fill="var(--ink)"/><rect x="22" y="15" width="4" height="11" fill="var(--ink)"/><rect x="2" y="26" width="28" height="3" fill="var(--ink)"/></svg>`;
@@ -298,6 +320,7 @@
   function viewHome() {
     const ev = M.evaluate(example);
     let s = ui.linkError ? `<div class="notice bad" role="alert"><strong>That link didn't open.</strong><span>${esc(ui.linkError)}</span></div>` : "";
+    if (ui.moving) s += `<div class="notice"><strong>Bring your maps along?</strong><span>This link carries maps saved at the site's old address. Add them only if they're yours.</span><div class="row"><button class="primary" data-action="move-in">Add them here</button><button data-action="move-skip">No thanks</button></div></div>`;
     s += `<section class="hero">
       <div class="copy">
         <span class="eyebrow">Argument mapping</span>
@@ -809,7 +832,17 @@
   // ---------------------------------------------------------------- rendering
 
   function route() {
-    const h = location.hash.replace(/^#/, "");
+    let h = location.hash.replace(/^#/, "");
+    const arrived = Move.arriving(h);
+    if (arrived) {
+      h = arrived.then;
+      history.replaceState(null, "", "#" + (h || "home"));
+      if (arrived.store && arrived.mark !== store.moved) {
+        // Only the old site's own page moves maps in by itself. Anyone could write a link like this, so otherwise ask.
+        if (document.referrer.startsWith(Move.OLD_ORIGIN + "/")) moveIn(arrived);
+        else ui.moving = arrived;
+      }
+    }
     if (h.startsWith("m=")) {
       history.replaceState(null, "", "#home");
       ui.linkError = "";
@@ -1021,6 +1054,8 @@
 
   const actions = {
     home: () => go("home"),
+    "move-in": () => { moveIn(ui.moving); rerender(); },
+    "move-skip": () => { ui.moving = null; rerender(); },
     // Picks up an unfinished map if there is one, so starting never throws work away.
     start: () => {
       if (!hasDraft()) { ui.draft = newMap(""); ui.step = 0; }
