@@ -139,9 +139,12 @@ public enum Outing {
         "farm-orchard-animals", "farmers-market", "mini-golf-go-karts",
     ]
 
+    /// Kinds that are indoors wherever they are.
+    private static let indoorKinds: Set<String> = ["library", "kids-book-toy-store", "indoor-playgrounds", "kids-haircut"]
+
     /// True, false, or nil when the data doesn't say.
     public static func isIndoors(_ place: Place, category: PlaceCategory) -> Bool? {
-        if place.has("indoors") { return true }
+        if place.has("indoors") || indoorKinds.contains(category.id) { return true }
         return outdoorKinds.contains(category.id) ? false : nil
     }
 

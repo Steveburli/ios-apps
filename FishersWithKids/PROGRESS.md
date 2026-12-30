@@ -1,32 +1,36 @@
-# FishersWithKids: progress
+# FishersWithKids app: progress (Lane P)
 
-## Build status
+Run on 2026-12-30. Branch `fwk-app` in `Steveburli/ios-apps`. Session model Sonnet 5.6; P7 by a Haiku helper.
+Minutes aren't listed per item: the items were built together.
 
-**Not yet compiled.** Cloud build runs were queued for hours without being given a Mac (2026-12-30). The code has only been checked by reading it. Update this section once `build.yml` is green.
+| Item | Result | Where | Model |
+|---|---|---|---|
+| P0 engine written down, 31 cases from the site's code | Done | `ENGINE.md`, `tools/engine-cases.js` | Sonnet |
+| P1 app skeleton and real data | Done. Skeleton came from an earlier cloud session; sample places replaced | `tools/export-data` | Sonnet |
+| P2 sentence builder | Done | `Sentence/` | Sonnet |
+| P3 engine, deck, cards | Done; all 31 cases give the site's cards in the site's order | `Packages/FWKKit` | Sonnet |
+| P4 two rounds, hand-off, compare | Done | `Deck/`, `Results/` | Sonnet |
+| P5 itinerary, directions, calendar, share, outings | Done | `Outing/` | Sonnet |
+| P6 data updates | App side done. Site branch `fwk/app-data` (local, not uploaded) has `data/version.json` | `Updates.swift` | Sonnet |
+| P7 privacy, listing | Done. `privacy.html` on `fwk/app-data` (not uploaded) | `APP-STORE-LISTING.md` | Haiku, checked by Sonnet |
+| P8 checks | Done: build and 16 tests pass, 16 screenshots read against the spec | runs 52851953098, 52852441032 | Sonnet |
+| P9 TestFlight | Waiting for Steve's yes | | |
 
-## Done (written, not yet verified by a build)
+**READY FOR TESTFLIGHT**
 
-- App in `FishersWithKids/`: sentence builder, Refine row, "Same as last time?", 12-card deck, two-round pass the phone, Hidden places, results, side-by-side compare, itinerary (directions, half day with Swap, Look Around, share, calendar), Our outings, `-screenshots` mode, app icon.
-- `Packages/FWKKit` with XCTest cases for ranking, votes, the sentence, loading and outings.
-- 40 made-up sample places, `DATA-HOOKUP.md`, `APP-STORE-LISTING.md`, `CLAUDE.md`, privacy manifest, location usage sentence.
-- `FishersWithKids` added to `build.yml` and `testflight.yml`, and to `scripts/ci-screenshots.sh` (needed for screenshots).
+Not checked: opening with no connection on a real phone (the data is bundled and every network call may fail quietly, but it wasn't run offline), and tapping through both rounds by hand (the screenshot run drives both rounds through the app's own code).
 
-## Choices made that you might change
+## Choices made, and differences from the spec
 
-- Weather is a manual "Bad weather out" switch (on by default December to February). There's no forecast; WeatherKit would be the next step.
-- Drive times are estimates from straight-line distance.
-- "Other" on the Who screen lets you type ages.
-- A kid is one age band, so two kids in the same band count once.
+- Data comes from `fwk/all-together`, which holds `fwk/routes` plus the newer camping and drive-time fixes. `fwk/app-data` is based on it too.
+- Look Around is Apple's. The site's Look Around page isn't live yet.
+- No place has a photo in the data, so every card shows the colored placeholder.
+- `scripts/ci-screenshots.sh` also lists FishersWithKids, one shared file beyond the two workflow lists.
+- Weather comes from Open-Meteo with the spot rounded to one decimal.
+- The repo is public, so the bundled data (including age ratings and walking routes the live site doesn't show yet) is public.
 
-## Left for the PC data hookup
+## For Steve
 
-Follow `DATA-HOOKUP.md`: compare the real JSON with the expected format, replace `Resources/data`, set `"sample": false`, replace the sample video links, update the two sample-data tests.
-
-## TestFlight steps that wait for Steve
-
-1. Wait for a green build and look through the screenshots.
-2. Decide whether to merge `fwk-app`.
-3. In App Store Connect, create the app record for `com.steveburlison.fisherswithkids` (the TestFlight workflow creates the App ID, but not the app record; if the App ID isn't there yet, the first run creates it and the upload fails until the record exists).
-4. Push the tag `testflight-FishersWithKids-1`.
-5. Paste "What to Test" from `APP-STORE-LISTING.md`. It warns testers that the places are made up.
-6. Before any App Store submission: real data, a privacy policy page, a support page section, and screenshots.
+- Say whether to send build 1 to TestFlight, and whether the App Store Connect app record exists.
+- Before submitting for review: upload `privacy.html`, and check Open-Meteo's log terms for the App Privacy answer.
+- Upload `data/version.json` together with the newer site data, never on its own.
