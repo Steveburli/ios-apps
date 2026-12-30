@@ -188,6 +188,12 @@ public enum Ranker {
         /// What was loosened, for the button's caption.
         public let changes: [String]
         public let count: Int
+
+        public init(query: Query, changes: [String], count: Int) {
+            self.query = query
+            self.changes = changes
+            self.count = count
+        }
     }
 
     /// Loosens one thing at a time until there are enough cards, or there's

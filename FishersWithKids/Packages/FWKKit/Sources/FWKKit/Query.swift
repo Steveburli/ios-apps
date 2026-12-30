@@ -227,6 +227,12 @@ public struct SentencePart: Equatable, Sendable {
     /// The blank this fills, or nil for the words around the blanks.
     public let slot: Slot?
     public let filled: Bool
+
+    public init(text: String, slot: Slot?, filled: Bool) {
+        self.text = text
+        self.slot = slot
+        self.filled = filled
+    }
 }
 
 public enum Sentence {
