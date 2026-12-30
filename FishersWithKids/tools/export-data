@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+// Copies the site's data files into the app bundle.
+//   node tools/export-data <path to the FishersWithKids site folder>
+// The site folder is the fwk/routes checkout (or later). Google ratings are left out:
+// the site keeps them but never shows them.
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const site = process.argv[2];
+if (!site || !fs.existsSync(path.join(site, 'data/kids/index.json'))) {
+  console.error('Usage: node tools/export-data <site folder with data/kids/index.json>');
+  process.exit(1);
+}
+const out = path.join(__dirname, '../Packages/FWKKit/Sources/FWKKit/Resources/data');
+const read = (f) => fs.readFileSync(path.join(site, 'data', f), 'utf8');
+const json = (f) => JSON.parse(read(f));
+const versions = {};
+function write(f, text) {
+  fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true });
+  fs.writeFileSync(path.join(out, f), text);
+  versions[f] = crypto.createHash('sha1').update(text).digest('hex').slice(0, 8);
+}
+const clean = (f) => { const d = json(f); for (const p of d.places) delete p.google; return JSON.stringify(d); };
+
+fs.rmSync(out, { recursive: true, force: true });
+const index = json('kids/index.json');
+write('kids/index.json', JSON.stringify(index));
+for (const c of Object.keys(index.files)) write(`kids/${c}.json`, clean(`kids/${c}.json`));
+if (fs.existsSync(path.join(site, 'data/kids/indy/camp.json'))) write('kids/indy/camp.json', clean('kids/indy/camp.json')); // camping covers the whole metro
+for (const f of ['kids-switches.json', 'hours.json', 'routes/routes.json', 'routes/pairs.json', 'routes/trails.json']) write(f, JSON.stringify(json(f)));
+// The island's own places: only what "open then" needs.
+const twins = {};
+for (const x of json('places.geojson').features) {
+  const p = x.properties;
+  twins[p.slug] = { category: p.category || '', open_season: p.open_season || '', closed_until: p.closed_until || '' };
+}
+write('twins.json', JSON.stringify(twins));
+write('zips-in.txt', read('zips-in.txt').replace(/\r\n/g, '\n'));
+fs.writeFileSync(path.join(out, 'version.json'), JSON.stringify({ built: index.built, files: versions }, null, 1));
+console.log(Object.keys(versions).length + ' files, built ' + index.built);
