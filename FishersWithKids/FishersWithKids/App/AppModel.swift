@@ -1,6 +1,7 @@
 import FWKKit
 import Foundation
 import Observation
+import SwiftUI
 
 /// Everything the app remembers, all on this phone.
 @MainActor
@@ -145,12 +146,12 @@ final class AppModel {
     func widened(fresh: Bool) -> Ranker.Widened? {
         guard let query else { return nil }
         let out = fresh ? never.union(ballot.cards) : never
-        let now = now
-        let same = Ranker.deck(catalog.places, query: query, now: now, badWeather: badWeather, never: out)
+        let time = now
+        let same = Ranker.deck(catalog.places, query: query, now: time, badWeather: badWeather, never: out)
         if fresh && same.count >= Ranker.fewCards {
             return Ranker.Widened(query: query, changes: ["more places"], count: same.count)
         }
-        if let wider = Ranker.widen(catalog.places, query: query, now: now, badWeather: badWeather, never: out) {
+        if let wider = Ranker.widen(catalog.places, query: query, now: time, badWeather: badWeather, never: out) {
             return wider
         }
         return fresh && !same.isEmpty ? Ranker.Widened(query: query, changes: ["more places"], count: same.count) : nil
