@@ -1,0 +1,303 @@
+{
+ "category": "museum",
+ "places": [
+  {
+   "id": "ms-river-lab",
+   "name": "River Lab Discovery Center",
+   "lat": 39.9836,
+   "lon": -86.0381,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$$",
+   "cost_note": "About $10 a person",
+   "indoor_outdoor": "both",
+   "stars": 4.7,
+   "age_bands": [
+    "preschool",
+    "grade_school",
+    "tween"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Restrooms and a nursing room",
+   "stroller_friendly": true,
+   "parent_tip": "Start at the water table before it gets crowded.",
+   "pairs_well_with": [
+    "pg-lantern-woods",
+    "tr-blue-wagon"
+   ],
+   "videos": [
+    {
+     "title": "A morning at River Lab Discovery Center",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/ms-river-lab-1"
+    },
+    {
+     "title": "River Lab Discovery Center: what to bring",
+     "creator": "Sample Parent Marcus",
+     "url": "https://example.com/sample-videos/ms-river-lab-2"
+    },
+    {
+     "title": "Rainy-day visit to River Lab Discovery Center",
+     "creator": "Sample Parent Priya",
+     "url": "https://example.com/sample-videos/ms-river-lab-3"
+    }
+   ],
+   "visit_minutes": 150,
+   "hours": {
+    "days": {
+     "tue": [
+      "10:00",
+      "17:00"
+     ],
+     "wed": [
+      "10:00",
+      "17:00"
+     ],
+     "thu": [
+      "10:00",
+      "17:00"
+     ],
+     "fri": [
+      "10:00",
+      "17:00"
+     ],
+     "sat": [
+      "10:00",
+      "17:00"
+     ],
+     "sun": [
+      "12:00",
+      "17:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "museum"
+  },
+  {
+   "id": "ms-depot",
+   "name": "Old Depot Train Museum",
+   "lat": 40.0442,
+   "lon": -86.0151,
+   "address": "Sample address, Noblesville, IN",
+   "cost": "$",
+   "cost_note": "Suggested $3",
+   "indoor_outdoor": "indoor",
+   "stars": 4.4,
+   "age_bands": [
+    "toddler",
+    "preschool",
+    "grade_school"
+   ],
+   "age_source": "sample data",
+   "parking": "Street parking",
+   "restrooms": "One restroom",
+   "stroller_friendly": false,
+   "parent_tip": "Kids can ring the bell; ask at the door.",
+   "pairs_well_with": [
+    "tr-scoop-barn"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Old Depot Train Museum",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/ms-depot-1"
+    }
+   ],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "thu": [
+      "10:00",
+      "16:00"
+     ],
+     "fri": [
+      "10:00",
+      "16:00"
+     ],
+     "sat": [
+      "10:00",
+      "16:00"
+     ],
+     "sun": [
+      "10:00",
+      "16:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "museum"
+  },
+  {
+   "id": "ms-little-makers",
+   "name": "Little Makers Museum",
+   "lat": 39.9652,
+   "lon": -86.0049,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$$",
+   "cost_note": "About $9 a person",
+   "indoor_outdoor": "indoor",
+   "stars": 4.8,
+   "age_bands": [
+    "toddler",
+    "preschool",
+    "grade_school"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Family restroom",
+   "stroller_friendly": true,
+   "parent_tip": "Smocks are by the paint wall.",
+   "pairs_well_with": [
+    "ep-porch-swing",
+    "tr-blue-wagon"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Little Makers Museum",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/ms-little-makers-1"
+    },
+    {
+     "title": "Little Makers Museum: what to bring",
+     "creator": "Sample Parent Marcus",
+     "url": "https://example.com/sample-videos/ms-little-makers-2"
+    }
+   ],
+   "visit_minutes": 120,
+   "hours": {
+    "days": {
+     "tue": [
+      "09:30",
+      "17:00"
+     ],
+     "wed": [
+      "09:30",
+      "17:00"
+     ],
+     "thu": [
+      "09:30",
+      "17:00"
+     ],
+     "fri": [
+      "09:30",
+      "17:00"
+     ],
+     "sat": [
+      "09:30",
+      "17:00"
+     ],
+     "sun": [
+      "09:30",
+      "17:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "age_hard_limit": {
+    "max": 12,
+    "note": "Ages 12 and under"
+   },
+   "category": "museum"
+  },
+  {
+   "id": "ms-firefly-gallery",
+   "name": "Firefly Art Gallery for Kids",
+   "lat": 39.956,
+   "lon": -86.0118,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$",
+   "cost_note": "About $5 a child",
+   "indoor_outdoor": "indoor",
+   "stars": 4.5,
+   "age_bands": [
+    "preschool",
+    "grade_school",
+    "tween"
+   ],
+   "age_source": "sample data",
+   "parking": "Free garage",
+   "restrooms": "Restrooms",
+   "stroller_friendly": true,
+   "parent_tip": "Each visit ends with something to take home.",
+   "pairs_well_with": [
+    "tr-scoop-barn"
+   ],
+   "videos": [],
+   "visit_minutes": 60,
+   "hours": {
+    "days": {
+     "wed": [
+      "10:00",
+      "17:00"
+     ],
+     "thu": [
+      "10:00",
+      "17:00"
+     ],
+     "fri": [
+      "10:00",
+      "17:00"
+     ],
+     "sat": [
+      "10:00",
+      "17:00"
+     ],
+     "sun": [
+      "10:00",
+      "17:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "museum"
+  },
+  {
+   "id": "ms-star-barn",
+   "name": "Star Barn Science Room",
+   "lat": 39.918,
+   "lon": -86.0502,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.3,
+   "age_bands": [
+    "grade_school",
+    "tween",
+    "teen"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Restrooms",
+   "stroller_friendly": false,
+   "parent_tip": "The dome show is dark and loud.",
+   "pairs_well_with": [],
+   "videos": [],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "wed": [
+      "12:00",
+      "17:00"
+     ],
+     "sat": [
+      "12:00",
+      "17:00"
+     ],
+     "sun": [
+      "12:00",
+      "17:00"
+     ]
+    },
+    "months": [],
+    "confirmed": false
+   },
+   "category": "museum"
+  }
+ ]
+}

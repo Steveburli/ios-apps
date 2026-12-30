@@ -1,0 +1,28 @@
+{
+ "trails": [
+  {
+   "id": "tl-cardinal",
+   "name": "Cardinal Creek Loop (sample)",
+   "lat": 39.9615,
+   "lon": -86.023,
+   "miles": 1.1,
+   "note": "Paved and flat"
+  },
+  {
+   "id": "tl-heron",
+   "name": "Heron Bank Path (sample)",
+   "lat": 39.982,
+   "lon": -86.037,
+   "miles": 0.8,
+   "note": "Gravel; carrier beats stroller"
+  },
+  {
+   "id": "tl-pasture",
+   "name": "Pasture Walk (sample)",
+   "lat": 39.943,
+   "lon": -85.993,
+   "miles": 0.6,
+   "note": "Short, stroller fine"
+  }
+ ]
+}

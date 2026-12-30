@@ -1,0 +1,21 @@
+{
+ "routes": [
+  {
+   "id": "rt-downtown",
+   "title": "Books, then a treat",
+   "stops": [
+    "lb-orchard-street",
+    "tr-little-kettle",
+    "ep-porch-swing"
+   ]
+  },
+  {
+   "id": "rt-muddy",
+   "title": "Muddy morning",
+   "stops": [
+    "pg-lantern-woods",
+    "ms-river-lab"
+   ]
+  }
+ ]
+}

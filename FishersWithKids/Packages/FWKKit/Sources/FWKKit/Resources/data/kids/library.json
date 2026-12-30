@@ -1,0 +1,259 @@
+{
+ "category": "library",
+ "places": [
+  {
+   "id": "lb-orchard-street",
+   "name": "Orchard Street Library",
+   "lat": 39.9567,
+   "lon": -86.0151,
+   "address": "Sample address, Fishers, IN",
+   "cost": "free",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.8,
+   "age_bands": [
+    "baby",
+    "toddler",
+    "preschool",
+    "grade_school",
+    "tween",
+    "teen"
+   ],
+   "age_source": "sample data",
+   "parking": "Free garage",
+   "restrooms": "Family restroom",
+   "stroller_friendly": true,
+   "parent_tip": "Story time fills up; get a ticket at the desk.",
+   "pairs_well_with": [
+    "tr-little-kettle",
+    "pg-sycamore-bend"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Orchard Street Library",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/lb-orchard-street-1"
+    },
+    {
+     "title": "Orchard Street Library: what to bring",
+     "creator": "Sample Parent Marcus",
+     "url": "https://example.com/sample-videos/lb-orchard-street-2"
+    }
+   ],
+   "visit_minutes": 60,
+   "hours": {
+    "days": {
+     "mon": [
+      "09:00",
+      "20:00"
+     ],
+     "tue": [
+      "09:00",
+      "20:00"
+     ],
+     "wed": [
+      "09:00",
+      "20:00"
+     ],
+     "thu": [
+      "09:00",
+      "20:00"
+     ],
+     "fri": [
+      "09:00",
+      "18:00"
+     ],
+     "sat": [
+      "09:00",
+      "17:00"
+     ],
+     "sun": [
+      "13:00",
+      "17:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "library"
+  },
+  {
+   "id": "lb-cedar-branch",
+   "name": "Cedar Branch Library",
+   "lat": 39.9402,
+   "lon": -85.9489,
+   "address": "Sample address, Fishers, IN",
+   "cost": "free",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.5,
+   "age_bands": [
+    "baby",
+    "toddler",
+    "preschool",
+    "grade_school"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Restrooms",
+   "stroller_friendly": true,
+   "parent_tip": "The train table is in the back corner.",
+   "pairs_well_with": [
+    "pg-harbor-heights"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Cedar Branch Library",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/lb-cedar-branch-1"
+    }
+   ],
+   "visit_minutes": 60,
+   "hours": {
+    "days": {
+     "mon": [
+      "10:00",
+      "19:00"
+     ],
+     "tue": [
+      "10:00",
+      "19:00"
+     ],
+     "wed": [
+      "10:00",
+      "19:00"
+     ],
+     "thu": [
+      "10:00",
+      "19:00"
+     ],
+     "fri": [
+      "10:00",
+      "17:00"
+     ],
+     "sat": [
+      "10:00",
+      "17:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "library"
+  },
+  {
+   "id": "lb-geist-reading",
+   "name": "Lakeside Reading Room",
+   "lat": 39.9249,
+   "lon": -85.9571,
+   "address": "Sample address, Fishers, IN",
+   "cost": "free",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.2,
+   "age_bands": [
+    "preschool",
+    "grade_school"
+   ],
+   "age_source": "sample data",
+   "parking": "Small lot",
+   "restrooms": "Restroom",
+   "stroller_friendly": true,
+   "parent_tip": "Puzzles can be checked out too.",
+   "pairs_well_with": [],
+   "videos": [],
+   "visit_minutes": 45,
+   "hours": {
+    "days": {
+     "tue": [
+      "10:00",
+      "18:00"
+     ],
+     "wed": [
+      "10:00",
+      "18:00"
+     ],
+     "thu": [
+      "10:00",
+      "18:00"
+     ],
+     "fri": [
+      "10:00",
+      "18:00"
+     ],
+     "sat": [
+      "10:00",
+      "18:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "library"
+  },
+  {
+   "id": "lb-north-fork",
+   "name": "North Fork Public Library",
+   "lat": 40.046,
+   "lon": -86.007,
+   "address": "Sample address, Noblesville, IN",
+   "cost": "free",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.6,
+   "age_bands": [
+    "baby",
+    "toddler",
+    "preschool",
+    "grade_school",
+    "tween",
+    "teen"
+   ],
+   "age_source": "sample data",
+   "parking": "Lot and street",
+   "restrooms": "Family restroom",
+   "stroller_friendly": true,
+   "parent_tip": "The teen room has bookable game stations.",
+   "pairs_well_with": [
+    "ms-depot"
+   ],
+   "videos": [],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "mon": [
+      "09:00",
+      "20:00"
+     ],
+     "tue": [
+      "09:00",
+      "20:00"
+     ],
+     "wed": [
+      "09:00",
+      "20:00"
+     ],
+     "thu": [
+      "09:00",
+      "20:00"
+     ],
+     "fri": [
+      "09:00",
+      "17:00"
+     ],
+     "sat": [
+      "09:00",
+      "17:00"
+     ],
+     "sun": [
+      "13:00",
+      "17:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "library"
+  }
+ ]
+}

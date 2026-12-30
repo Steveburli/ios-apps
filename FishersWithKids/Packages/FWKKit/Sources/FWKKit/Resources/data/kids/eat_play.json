@@ -1,0 +1,334 @@
+{
+ "category": "eat_play",
+ "places": [
+  {
+   "id": "ep-porch-swing",
+   "name": "Porch Swing Cafe & Play Yard",
+   "lat": 39.959,
+   "lon": -86.0122,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$$",
+   "cost_note": "",
+   "indoor_outdoor": "both",
+   "stars": 4.6,
+   "age_bands": [
+    "baby",
+    "toddler",
+    "preschool",
+    "grade_school"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Changing table",
+   "stroller_friendly": true,
+   "parent_tip": "Sit on the patio to see the sandbox.",
+   "pairs_well_with": [
+    "pg-maple-hollow"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Porch Swing Cafe & Play Yard",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/ep-porch-swing-1"
+    },
+    {
+     "title": "Porch Swing Cafe & Play Yard: what to bring",
+     "creator": "Sample Parent Marcus",
+     "url": "https://example.com/sample-videos/ep-porch-swing-2"
+    }
+   ],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "mon": [
+      "07:00",
+      "20:00"
+     ],
+     "tue": [
+      "07:00",
+      "20:00"
+     ],
+     "wed": [
+      "07:00",
+      "20:00"
+     ],
+     "thu": [
+      "07:00",
+      "20:00"
+     ],
+     "fri": [
+      "07:00",
+      "20:00"
+     ],
+     "sat": [
+      "07:00",
+      "20:00"
+     ],
+     "sun": [
+      "08:00",
+      "15:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "eat_play"
+  },
+  {
+   "id": "ep-mudpie",
+   "name": "Mudpie Pizza and Play",
+   "lat": 39.9416,
+   "lon": -85.9975,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$$",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.3,
+   "age_bands": [
+    "preschool",
+    "grade_school",
+    "tween"
+   ],
+   "age_source": "sample data",
+   "parking": "Shared lot",
+   "restrooms": "Restrooms",
+   "stroller_friendly": true,
+   "parent_tip": "Order first, then let them play while it bakes.",
+   "pairs_well_with": [
+    "pg-creekstone"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Mudpie Pizza and Play",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/ep-mudpie-1"
+    }
+   ],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "mon": [
+      "11:00",
+      "21:00"
+     ],
+     "tue": [
+      "11:00",
+      "21:00"
+     ],
+     "wed": [
+      "11:00",
+      "21:00"
+     ],
+     "thu": [
+      "11:00",
+      "21:00"
+     ],
+     "fri": [
+      "11:00",
+      "21:00"
+     ],
+     "sat": [
+      "11:00",
+      "21:00"
+     ],
+     "sun": [
+      "11:00",
+      "21:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "eat_play"
+  },
+  {
+   "id": "ep-juniper-table",
+   "name": "Juniper Table Family Kitchen",
+   "lat": 39.9712,
+   "lon": -85.9899,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$$",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.5,
+   "age_bands": [
+    "baby",
+    "toddler",
+    "preschool"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Changing table",
+   "stroller_friendly": true,
+   "parent_tip": "Ask for the booth next to the play nook.",
+   "pairs_well_with": [],
+   "videos": [],
+   "visit_minutes": 60,
+   "hours": {
+    "days": {
+     "mon": [
+      "07:00",
+      "14:00"
+     ],
+     "tue": [
+      "07:00",
+      "14:00"
+     ],
+     "wed": [
+      "07:00",
+      "14:00"
+     ],
+     "thu": [
+      "07:00",
+      "14:00"
+     ],
+     "fri": [
+      "07:00",
+      "14:00"
+     ],
+     "sat": [
+      "07:00",
+      "14:00"
+     ],
+     "sun": [
+      "07:00",
+      "14:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "eat_play"
+  },
+  {
+   "id": "ep-ballfield",
+   "name": "Dugout Grill and Lawn Games",
+   "lat": 39.935,
+   "lon": -86.025,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$$",
+   "cost_note": "",
+   "indoor_outdoor": "both",
+   "stars": 4.2,
+   "age_bands": [
+    "grade_school",
+    "tween",
+    "teen"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Restrooms",
+   "stroller_friendly": true,
+   "parent_tip": "Cornhole and a big lawn out back.",
+   "pairs_well_with": [],
+   "videos": [],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "mon": [
+      "11:00",
+      "22:00"
+     ],
+     "tue": [
+      "11:00",
+      "22:00"
+     ],
+     "wed": [
+      "11:00",
+      "22:00"
+     ],
+     "thu": [
+      "11:00",
+      "22:00"
+     ],
+     "fri": [
+      "11:00",
+      "22:00"
+     ],
+     "sat": [
+      "11:00",
+      "22:00"
+     ],
+     "sun": [
+      "11:00",
+      "22:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "eat_play"
+  },
+  {
+   "id": "ep-riverside",
+   "name": "Canal Road Food Yard",
+   "lat": 39.9912,
+   "lon": -86.119,
+   "address": "Sample address, Carmel, IN",
+   "cost": "$$",
+   "cost_note": "",
+   "indoor_outdoor": "outdoor",
+   "stars": 4.4,
+   "age_bands": [
+    "toddler",
+    "preschool",
+    "grade_school",
+    "tween",
+    "teen"
+   ],
+   "age_source": "sample data",
+   "parking": "Lot and overflow",
+   "restrooms": "Restrooms",
+   "stroller_friendly": true,
+   "parent_tip": "Fridays have music; bring a blanket.",
+   "pairs_well_with": [],
+   "videos": [
+    {
+     "title": "A morning at Canal Road Food Yard",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/ep-riverside-1"
+    }
+   ],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "tue": [
+      "11:00",
+      "21:00"
+     ],
+     "wed": [
+      "11:00",
+      "21:00"
+     ],
+     "thu": [
+      "11:00",
+      "21:00"
+     ],
+     "fri": [
+      "11:00",
+      "21:00"
+     ],
+     "sat": [
+      "11:00",
+      "21:00"
+     ],
+     "sun": [
+      "11:00",
+      "21:00"
+     ]
+    },
+    "months": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "confirmed": true
+   },
+   "category": "eat_play"
+  }
+ ]
+}

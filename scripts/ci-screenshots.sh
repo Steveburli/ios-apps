@@ -18,6 +18,7 @@ case "$app" in
   Thoughts)    bundle="com.steveburlison.thoughts";    screens="home page slash table board row search settings" ;;
   MapMyArgument) bundle="com.steveburlison.mapmyargument"; screens="home build survey map test combat system edit friend rate compare how" ;;
   FishersGuide) bundle="com.steveburlison.fishersguide"; screens="map playing stops stop settings mylist welcome around" ;;
+  FishersWithKids) bundle="com.steveburlison.fisherswithkids"; screens="who what when where review deck deckback hidden handoff round2 results compare detail itinerary outings" ;;
   *) echo "Unknown app: $app"; exit 1 ;;
 esac
 

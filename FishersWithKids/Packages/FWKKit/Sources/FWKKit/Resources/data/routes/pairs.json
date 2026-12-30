@@ -1,0 +1,23 @@
+{
+ "pairs": [
+  {
+   "place": "sp-pinwheel",
+   "with": [
+    "pg-maple-hollow",
+    "ep-porch-swing"
+   ]
+  },
+  {
+   "place": "ms-depot",
+   "with": [
+    "sp-mill-race"
+   ]
+  },
+  {
+   "place": "fm-clover-acres",
+   "with": [
+    "fm-honey-ridge"
+   ]
+  }
+ ]
+}

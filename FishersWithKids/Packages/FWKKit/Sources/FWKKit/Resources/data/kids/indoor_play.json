@@ -1,0 +1,342 @@
+{
+ "category": "indoor_play",
+ "places": [
+  {
+   "id": "ip-tumble-town",
+   "name": "Tumble Town Play Loft",
+   "lat": 39.9554,
+   "lon": -85.9958,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$$",
+   "cost_note": "About $12 a child, adults free",
+   "indoor_outdoor": "indoor",
+   "stars": 4.7,
+   "age_bands": [
+    "toddler",
+    "preschool",
+    "grade_school"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Family restroom with changing table",
+   "stroller_friendly": true,
+   "parent_tip": "Socks required for kids and grown-ups.",
+   "pairs_well_with": [
+    "tr-blue-wagon",
+    "ep-porch-swing"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Tumble Town Play Loft",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/ip-tumble-town-1"
+    },
+    {
+     "title": "Tumble Town Play Loft: what to bring",
+     "creator": "Sample Parent Marcus",
+     "url": "https://example.com/sample-videos/ip-tumble-town-2"
+    },
+    {
+     "title": "Rainy-day visit to Tumble Town Play Loft",
+     "creator": "Sample Parent Priya",
+     "url": "https://example.com/sample-videos/ip-tumble-town-3"
+    }
+   ],
+   "visit_minutes": 90,
+   "hours": {
+    "days": {
+     "mon": [
+      "09:00",
+      "19:00"
+     ],
+     "tue": [
+      "09:00",
+      "19:00"
+     ],
+     "wed": [
+      "09:00",
+      "19:00"
+     ],
+     "thu": [
+      "09:00",
+      "19:00"
+     ],
+     "fri": [
+      "09:00",
+      "19:00"
+     ],
+     "sat": [
+      "09:00",
+      "19:00"
+     ],
+     "sun": [
+      "11:00",
+      "18:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "age_hard_limit": {
+    "max": 10,
+    "note": "Ages 10 and under"
+   },
+   "category": "indoor_play"
+  },
+  {
+   "id": "ip-cloud-nine",
+   "name": "Cloud Nine Soft Play",
+   "lat": 39.9702,
+   "lon": -86.0318,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.5,
+   "age_bands": [
+    "baby",
+    "toddler",
+    "preschool"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Restroom and nursing corner",
+   "stroller_friendly": true,
+   "parent_tip": "Weekday mornings are quietest.",
+   "pairs_well_with": [
+    "tr-little-kettle"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Cloud Nine Soft Play",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/ip-cloud-nine-1"
+    },
+    {
+     "title": "Cloud Nine Soft Play: what to bring",
+     "creator": "Sample Parent Marcus",
+     "url": "https://example.com/sample-videos/ip-cloud-nine-2"
+    }
+   ],
+   "visit_minutes": 60,
+   "hours": {
+    "days": {
+     "mon": [
+      "09:00",
+      "17:00"
+     ],
+     "tue": [
+      "09:00",
+      "17:00"
+     ],
+     "wed": [
+      "09:00",
+      "17:00"
+     ],
+     "thu": [
+      "09:00",
+      "17:00"
+     ],
+     "fri": [
+      "09:00",
+      "17:00"
+     ],
+     "sat": [
+      "09:00",
+      "17:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "age_hard_limit": {
+    "max": 5,
+    "note": "Ages 5 and under"
+   },
+   "category": "indoor_play"
+  },
+  {
+   "id": "ip-rocket-gym",
+   "name": "Rocket Gym Open Jump",
+   "lat": 39.9331,
+   "lon": -86.0051,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$$",
+   "cost_note": "About $16 a jumper",
+   "indoor_outdoor": "indoor",
+   "stars": 4.3,
+   "age_bands": [
+    "grade_school",
+    "tween",
+    "teen"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot",
+   "restrooms": "Restrooms",
+   "stroller_friendly": false,
+   "parent_tip": "Sign the waiver online before you go.",
+   "pairs_well_with": [
+    "ep-mudpie"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Rocket Gym Open Jump",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/ip-rocket-gym-1"
+    }
+   ],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "mon": [
+      "12:00",
+      "20:00"
+     ],
+     "tue": [
+      "12:00",
+      "20:00"
+     ],
+     "wed": [
+      "12:00",
+      "20:00"
+     ],
+     "thu": [
+      "12:00",
+      "20:00"
+     ],
+     "fri": [
+      "12:00",
+      "20:00"
+     ],
+     "sat": [
+      "09:00",
+      "21:00"
+     ],
+     "sun": [
+      "10:00",
+      "19:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "age_hard_limit": {
+    "min": 5,
+    "note": "Ages 5 and up"
+   },
+   "category": "indoor_play"
+  },
+  {
+   "id": "ip-block-party",
+   "name": "Block Party Build Studio",
+   "lat": 39.9601,
+   "lon": -85.9633,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$$",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.6,
+   "age_bands": [
+    "preschool",
+    "grade_school",
+    "tween"
+   ],
+   "age_source": "sample data",
+   "parking": "Strip-center lot",
+   "restrooms": "Restroom",
+   "stroller_friendly": true,
+   "parent_tip": "They'll save a build for your next visit.",
+   "pairs_well_with": [
+    "tr-scoop-barn"
+   ],
+   "videos": [],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "tue": [
+      "10:00",
+      "18:00"
+     ],
+     "wed": [
+      "10:00",
+      "18:00"
+     ],
+     "thu": [
+      "10:00",
+      "18:00"
+     ],
+     "fri": [
+      "10:00",
+      "18:00"
+     ],
+     "sat": [
+      "10:00",
+      "18:00"
+     ],
+     "sun": [
+      "10:00",
+      "18:00"
+     ]
+    },
+    "months": [],
+    "confirmed": true
+   },
+   "category": "indoor_play"
+  },
+  {
+   "id": "ip-kite-club",
+   "name": "The Kite Club Family Gym",
+   "lat": 39.9871,
+   "lon": -85.9973,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$",
+   "cost_note": "",
+   "indoor_outdoor": "indoor",
+   "stars": 4.0,
+   "age_bands": [],
+   "age_source": "",
+   "parking": "Free lot",
+   "restrooms": "Restrooms",
+   "stroller_friendly": true,
+   "parent_tip": "Call first: classes sometimes take the floor.",
+   "pairs_well_with": [],
+   "videos": [],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "mon": [
+      "08:30",
+      "18:00"
+     ],
+     "tue": [
+      "08:30",
+      "18:00"
+     ],
+     "wed": [
+      "08:30",
+      "18:00"
+     ],
+     "thu": [
+      "08:30",
+      "18:00"
+     ],
+     "fri": [
+      "08:30",
+      "18:00"
+     ],
+     "sat": [
+      "08:30",
+      "18:00"
+     ],
+     "sun": [
+      "12:00",
+      "17:00"
+     ]
+    },
+    "months": [],
+    "confirmed": false
+   },
+   "category": "indoor_play"
+  }
+ ]
+}

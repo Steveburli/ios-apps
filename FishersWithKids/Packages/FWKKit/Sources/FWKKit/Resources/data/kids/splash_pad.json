@@ -1,0 +1,361 @@
+{
+ "category": "splash_pad",
+ "places": [
+  {
+   "id": "sp-pinwheel",
+   "name": "Pinwheel Splash Pad",
+   "lat": 39.9579,
+   "lon": -86.0089,
+   "address": "Sample address, Fishers, IN",
+   "cost": "free",
+   "cost_note": "",
+   "indoor_outdoor": "outdoor",
+   "stars": 4.6,
+   "age_bands": [
+    "toddler",
+    "preschool",
+    "grade_school"
+   ],
+   "age_source": "sample data",
+   "parking": "Free lot; arrive before 11",
+   "restrooms": "Changing room and restrooms",
+   "stroller_friendly": true,
+   "parent_tip": "Water shoes help: the surface gets slick.",
+   "pairs_well_with": [
+    "tr-scoop-barn"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Pinwheel Splash Pad",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/sp-pinwheel-1"
+    },
+    {
+     "title": "Pinwheel Splash Pad: what to bring",
+     "creator": "Sample Parent Marcus",
+     "url": "https://example.com/sample-videos/sp-pinwheel-2"
+    }
+   ],
+   "visit_minutes": 90,
+   "hours": {
+    "days": {
+     "mon": [
+      "10:00",
+      "20:00"
+     ],
+     "tue": [
+      "10:00",
+      "20:00"
+     ],
+     "wed": [
+      "10:00",
+      "20:00"
+     ],
+     "thu": [
+      "10:00",
+      "20:00"
+     ],
+     "fri": [
+      "10:00",
+      "20:00"
+     ],
+     "sat": [
+      "10:00",
+      "20:00"
+     ],
+     "sun": [
+      "10:00",
+      "20:00"
+     ]
+    },
+    "months": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "confirmed": true
+   },
+   "category": "splash_pad"
+  },
+  {
+   "id": "sp-gravel-pit",
+   "name": "Quarry Cove Spray Park",
+   "lat": 39.9688,
+   "lon": -85.971,
+   "address": "Sample address, Fishers, IN",
+   "cost": "$",
+   "cost_note": "About $4 a child",
+   "indoor_outdoor": "outdoor",
+   "stars": 4.4,
+   "age_bands": [
+    "toddler",
+    "preschool",
+    "grade_school",
+    "tween"
+   ],
+   "age_source": "sample data",
+   "parking": "Paid lot in summer",
+   "restrooms": "Locker room",
+   "stroller_friendly": true,
+   "parent_tip": "Pack a snack; outside food is fine at the tables.",
+   "pairs_well_with": [
+    "ep-porch-swing"
+   ],
+   "videos": [
+    {
+     "title": "A morning at Quarry Cove Spray Park",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/sp-gravel-pit-1"
+    }
+   ],
+   "visit_minutes": 120,
+   "hours": {
+    "days": {
+     "mon": [
+      "11:00",
+      "19:00"
+     ],
+     "tue": [
+      "11:00",
+      "19:00"
+     ],
+     "wed": [
+      "11:00",
+      "19:00"
+     ],
+     "thu": [
+      "11:00",
+      "19:00"
+     ],
+     "fri": [
+      "11:00",
+      "19:00"
+     ],
+     "sat": [
+      "11:00",
+      "19:00"
+     ],
+     "sun": [
+      "11:00",
+      "19:00"
+     ]
+    },
+    "months": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "confirmed": true
+   },
+   "category": "splash_pad"
+  },
+  {
+   "id": "sp-bluebell",
+   "name": "Bluebell Court Sprayground",
+   "lat": 39.9921,
+   "lon": -86.015,
+   "address": "Sample address, Fishers, IN",
+   "cost": "free",
+   "cost_note": "",
+   "indoor_outdoor": "outdoor",
+   "stars": 4.1,
+   "age_bands": [
+    "baby",
+    "toddler",
+    "preschool"
+   ],
+   "age_source": "sample data",
+   "parking": "Small lot",
+   "restrooms": "Restrooms",
+   "stroller_friendly": true,
+   "parent_tip": "Gentle jets on the north end for little ones.",
+   "pairs_well_with": [
+    "tr-little-kettle"
+   ],
+   "videos": [],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "mon": [
+      "10:00",
+      "19:00"
+     ],
+     "tue": [
+      "10:00",
+      "19:00"
+     ],
+     "wed": [
+      "10:00",
+      "19:00"
+     ],
+     "thu": [
+      "10:00",
+      "19:00"
+     ],
+     "fri": [
+      "10:00",
+      "19:00"
+     ],
+     "sat": [
+      "10:00",
+      "19:00"
+     ],
+     "sun": [
+      "10:00",
+      "19:00"
+     ]
+    },
+    "months": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "confirmed": true
+   },
+   "category": "splash_pad"
+  },
+  {
+   "id": "sp-mill-race",
+   "name": "Mill Race Splash Court",
+   "lat": 40.0431,
+   "lon": -86.0121,
+   "address": "Sample address, Noblesville, IN",
+   "cost": "free",
+   "cost_note": "",
+   "indoor_outdoor": "outdoor",
+   "stars": 4.5,
+   "age_bands": [
+    "toddler",
+    "preschool",
+    "grade_school",
+    "tween"
+   ],
+   "age_source": "sample data",
+   "parking": "Town lot, one block",
+   "restrooms": "Restrooms",
+   "stroller_friendly": true,
+   "parent_tip": "Big dump bucket: warn a nervous toddler.",
+   "pairs_well_with": [],
+   "videos": [
+    {
+     "title": "A morning at Mill Race Splash Court",
+     "creator": "Sample Parent Dana",
+     "url": "https://example.com/sample-videos/sp-mill-race-1"
+    }
+   ],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "mon": [
+      "10:00",
+      "20:00"
+     ],
+     "tue": [
+      "10:00",
+      "20:00"
+     ],
+     "wed": [
+      "10:00",
+      "20:00"
+     ],
+     "thu": [
+      "10:00",
+      "20:00"
+     ],
+     "fri": [
+      "10:00",
+      "20:00"
+     ],
+     "sat": [
+      "10:00",
+      "20:00"
+     ],
+     "sun": [
+      "10:00",
+      "20:00"
+     ]
+    },
+    "months": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "confirmed": true
+   },
+   "category": "splash_pad"
+  },
+  {
+   "id": "sp-sundial",
+   "name": "Sundial Plaza Fountains",
+   "lat": 39.9779,
+   "lon": -86.1262,
+   "address": "Sample address, Carmel, IN",
+   "cost": "free",
+   "cost_note": "",
+   "indoor_outdoor": "outdoor",
+   "stars": 4.3,
+   "age_bands": [
+    "toddler",
+    "preschool",
+    "grade_school"
+   ],
+   "age_source": "sample data",
+   "parking": "Garage, first hours free",
+   "restrooms": "Restrooms in the plaza",
+   "stroller_friendly": true,
+   "parent_tip": "Bring a towel and a change of clothes.",
+   "pairs_well_with": [],
+   "videos": [],
+   "visit_minutes": 75,
+   "hours": {
+    "days": {
+     "mon": [
+      "09:00",
+      "21:00"
+     ],
+     "tue": [
+      "09:00",
+      "21:00"
+     ],
+     "wed": [
+      "09:00",
+      "21:00"
+     ],
+     "thu": [
+      "09:00",
+      "21:00"
+     ],
+     "fri": [
+      "09:00",
+      "21:00"
+     ],
+     "sat": [
+      "09:00",
+      "21:00"
+     ],
+     "sun": [
+      "09:00",
+      "21:00"
+     ]
+    },
+    "months": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "confirmed": true
+   },
+   "category": "splash_pad"
+  }
+ ]
+}

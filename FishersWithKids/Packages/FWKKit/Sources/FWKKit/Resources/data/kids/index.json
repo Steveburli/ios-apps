@@ -1,0 +1,46 @@
+{
+ "version": 1,
+ "sample": true,
+ "categories": [
+  {
+   "id": "playground",
+   "title": "Playground",
+   "file": "playground.json"
+  },
+  {
+   "id": "splash_pad",
+   "title": "Splash pad",
+   "file": "splash_pad.json"
+  },
+  {
+   "id": "indoor_play",
+   "title": "Indoor play",
+   "file": "indoor_play.json"
+  },
+  {
+   "id": "library",
+   "title": "Library",
+   "file": "library.json"
+  },
+  {
+   "id": "museum",
+   "title": "Museum",
+   "file": "museum.json"
+  },
+  {
+   "id": "farm",
+   "title": "Farm",
+   "file": "farm.json"
+  },
+  {
+   "id": "eat_play",
+   "title": "Eat & play",
+   "file": "eat_play.json"
+  },
+  {
+   "id": "treat",
+   "title": "Treat",
+   "file": "treat.json"
+  }
+ ]
+}
