@@ -37,18 +37,29 @@ extension Vote {
 }
 
 extension PlaceCategory {
-    /// The placeholder color behind a place with no photo. White text reads on all.
+    var symbol: String {
+        let symbols = [
+            "eat-where-they-can-play": "fork.knife", "get-a-treat": "birthday.cake.fill",
+            "brewery-winery": "wineglass.fill", "farmers-market": "carrot.fill",
+            "playgrounds": "figure.play", "splash-pads": "drop.fill", "indoor-playgrounds": "house.fill",
+            "swim": "figure.pool.swim", "jump-and-climb": "figure.climbing", "arcade-fun-center": "gamecontroller.fill",
+            "mini-golf-go-karts": "figure.golf", "skate": "figure.skating", "sledding": "snowflake",
+            "nature-walk": "leaf.fill", "ride-bikes": "bicycle", "fishing": "fish.fill", "camp": "tent.fill",
+            "farm-orchard-animals": "pawprint.fill", "library": "books.vertical.fill",
+            "museum-history": "building.columns.fill", "kids-book-toy-store": "teddybear.fill",
+            "watch-a-game": "sportscourt.fill", "classes": "graduationcap.fill", "kids-show": "theatermasks.fill",
+            "make-something": "paintpalette.fill", "worship": "hands.and.sparkles.fill",
+            "volunteer-together": "heart.circle.fill", "drop-off-childcare": "figure.and.child.holdinghands",
+            "daycare-preschool": "abc", "kids-haircut": "scissors",
+        ]
+        return symbols[id] ?? "mappin.circle.fill"
+    }
+
+    /// The placeholder color behind a place with no photo, one per group. White text reads on all.
     var tint: Color {
-        let hex: UInt32 = switch self {
-        case .playground: 0x2F7D32
-        case .splashPad: 0x1565C0
-        case .indoorPlay: 0x6A3FB5
-        case .library: 0x8A4B10
-        case .museum: 0x455A64
-        case .farm: 0x7A6A00
-        case .eatPlay: 0xB23A1E
-        case .treat: 0xAD1457
-        }
+        let colors: [UInt32] = [0xB23A1E, 0x1565C0, 0x2F7D32, 0x8A4B10, 0x455A64, 0x6A3FB5, 0xAD1457, 0x0B6E75, 0x5D4E8C]
+        let group = PlaceCategory.groups.firstIndex { $0.categories.contains(self) } ?? 0
+        let hex = colors[group % colors.count]
         return Color(light: hex, dark: hex)
     }
 }
@@ -95,15 +106,6 @@ struct Panel<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.line))
-    }
-}
-
-/// Shown while the places are made up.
-struct SampleNotice: View {
-    var body: some View {
-        Label("Sample places. They aren't real, so don't drive to one.", systemImage: "exclamationmark.triangle.fill")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(Theme.sun)
     }
 }
 

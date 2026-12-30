@@ -30,7 +30,12 @@ struct CompareView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
-            .navigationDestination(item: $detail) { PlaceDetailView(card: $0) }
+            .navigationDestination(item: $detail) { card in
+                PlaceDetailView(card: card) {
+                    dismiss()
+                    model.choose(card)
+                }
+            }
             .onAppear {
                 if Screenshots.screen == "detail" { detail = cards.first }
             }
@@ -39,37 +44,50 @@ struct CompareView: View {
 
     private func column(_ card: Candidate) -> some View {
         let place = card.place
-        let nap = Outing.napVerdict(card.plan, kids: model.who)
+        let plan = model.plan(card)
+        let nap = Outing.napMath(drive: card.drive, category: card.category, when: model.played.when, now: model.now)
         return VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: place.category.symbol)
+                Image(systemName: card.category.symbol)
                     .font(.title)
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity, minHeight: 70)
-                    .background(place.category.tint, in: RoundedRectangle(cornerRadius: 14))
+                    .background(card.category.tint, in: RoundedRectangle(cornerRadius: 14))
                     .accessibilityHidden(true)
                 Text(place.name)
                     .font(.headline)
                     .lineLimit(3, reservesSpace: true)
             }
-            section("Fits") {
-                ForEach(model.who.sorted()) { band in
-                    let fit = Ranker.ageLine(band, place: place)
-                    Label(fit.fits == nil ? "\(band.title): ?" : band.title,
-                          systemImage: fit.fits == true ? "checkmark.circle.fill"
-                            : fit.fits == false ? "minus.circle" : "questionmark.circle")
-                        .accessibilityLabel(fit.text)
+            if !model.played.kids.isEmpty {
+                section("Fits") {
+                    ForEach(model.played.kids) { band in
+                        let fit = Engine.ageLine(band, place: place)
+                        Label(fit.fits == nil ? "\(band.title): ?" : band.title,
+                              systemImage: fit.fits == true ? "checkmark.circle.fill"
+                                : fit.fits == false ? "minus.circle" : "questionmark.circle")
+                            .accessibilityLabel(fit.text)
+                    }
                 }
             }
             section("Timing") {
-                Text("\(card.drive) min drive")
-                Text("Leave by \(LocalTime.clock(card.plan.leaveBy))")
-                Text(nap ?? "No naps to plan around")
+                Text(card.drive.map { "\($0) min drive" } ?? "Drive time not listed")
+                Text("Leave about \(LocalTime.clock(plan.leaveBy))")
+                Text(Outing.napVerdict(plan, kids: model.played.who) ?? "No naps to plan around")
+                    .lineLimit(3, reservesSpace: true)
+                if let nap { Text(nap.text).lineLimit(3, reservesSpace: true) }
+            }
+            section("Cost") {
+                Text(Outing.groupCost(place, kids: model.played.who.count) ?? place.costLabel)
                     .lineLimit(3, reservesSpace: true)
             }
-            section("Cost") { Text(place.cost.label) }
-            section("Weather") { Text(Outing.weatherTag(place.setting)) }
-            Button("More") { detail = card }
+            section("Weather") {
+                Text(Outing.weatherTag(place, category: card.category))
+                if Outing.isIndoors(place, category: card.category) == false,
+                   let line = model.forecast?.line(for: Day(plan.arrive)) {
+                    Text(line)
+                }
+            }
+            Button("More about this place") { detail = card }
                 .buttonStyle(BigButtonStyle())
             Button("Pick this one") {
                 dismiss()

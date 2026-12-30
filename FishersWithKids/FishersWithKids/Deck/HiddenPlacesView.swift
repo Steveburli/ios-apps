@@ -12,7 +12,7 @@ struct HiddenPlacesView: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(place.name).font(.headline)
-                            Text(place.category.title).font(.footnote).foregroundStyle(Theme.muted)
+                            Text(model.title(model.category(of: place))).font(.footnote).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Button("Restore") { model.restore(place.id) }

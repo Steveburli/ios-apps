@@ -10,22 +10,27 @@ final class AppModel {
     enum Stage { case builder, deck, handoff, second, results, itinerary }
 
     var stage: Stage = .builder
-    let catalog: Catalog
+    private(set) var catalog: Catalog
     private let defaults: UserDefaults
     private let clock: () -> Date
+    /// Off in screenshots, so nothing is fetched and the pictures don't change.
+    let online: Bool
 
     // The sentence being built. `editing` is the blank on screen; nil is the last screen.
     var who: Set<AgeBand> = []
+    var whoDone = false
     var what: What?
+    var faith = ""
     var when: When?
     var origin: Origin?
     var refine = Refine()
     var editing: Slot? = .who
-    var badWeather: Bool
 
     // The deck in play.
     private(set) var cards: [Candidate] = []
     private(set) var ballot = Ballot(cards: [])
+    /// The sentence the cards were dealt from.
+    private(set) var played = Query(who: [])
     private var votedOrder: [String] = []
     var solo = false
 
@@ -33,10 +38,14 @@ final class AppModel {
     private(set) var pick: Candidate?
     var secondIndex = 0
     var skipSecond = false
+    var pairIndex = 0
 
     private(set) var never: Set<String>
     private(set) var outings: [PastOuting]
     private(set) var lastQuery: Query?
+
+    /// Today's weather and the days ahead, for the town you're starting from.
+    private(set) var forecast: Forecast?
 
     private enum Key {
         static let never = "fwk.never.v1"
@@ -44,18 +53,31 @@ final class AppModel {
         static let last = "fwk.last.v1"
     }
 
-    init(defaults: UserDefaults = .standard, now: @escaping () -> Date = { Date() }) {
+    static var updater: DataUpdater {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return DataUpdater(folder: support.appendingPathComponent("data", isDirectory: true))
+    }
+
+    init(defaults: UserDefaults = .standard, now: @escaping () -> Date = { Date() }, online: Bool = true) {
         self.defaults = defaults
         self.clock = now
-        catalog = (try? FolderPlaceSource.bundled.load()) ?? Catalog(places: [])
+        self.online = online
+        do {
+            catalog = try Catalog.load(updates: online ? Self.updater.active : nil)
+        } catch {
+            // The bundled files are checked by the tests; without them there is no app.
+            fatalError("The bundled data didn't load: \(error)")
+        }
         never = Set(defaults.stringArray(forKey: Key.never) ?? [])
         outings = Self.read([PastOuting].self, Key.outings, defaults) ?? []
         lastQuery = Self.read(Query.self, Key.last, defaults)
-        // No forecast in version 1: winter counts as bad weather until you say otherwise.
-        badWeather = [12, 1, 2].contains(LocalTime.calendar.component(.month, from: now()))
     }
 
     var now: Date { clock() }
+
+    var engine: Engine {
+        Engine(catalog: catalog, now: now, weather: forecast?.current)
+    }
 
     private static func read<T: Decodable>(_ type: T.Type, _ key: String, _ defaults: UserDefaults) -> T? {
         defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
@@ -65,20 +87,51 @@ final class AppModel {
         if let data = try? JSONEncoder().encode(value) { defaults.set(data, forKey: key) }
     }
 
+    /// Fetches any newer data from the website. Quietly does nothing offline.
+    func checkForNewData() async {
+        guard online else { return }
+        let updater = Self.updater
+        if await updater.update(), let fresh = try? Catalog.load(updates: updater.active) {
+            catalog = fresh
+        }
+    }
+
+    /// Weather for the starting town. The only thing sent is the rounded spot.
+    func checkWeather() async {
+        guard online, let origin else { return }
+        forecast = await WeatherService.forecast(near: origin.point) ?? forecast
+    }
+
     // MARK: The sentence
 
     var query: Query? {
-        guard !who.isEmpty, let what, let when, let origin else { return nil }
-        return Query(who: who, what: what, when: when, origin: origin, refine: refine)
+        guard whoDone, let what, let when, let origin else { return nil }
+        return Query(who: who, what: what, when: when, origin: origin, refine: refine, faith: faith)
     }
 
     var sentence: [SentencePart] {
-        Sentence.parts(who: who, what: what, when: when, origin: origin)
+        Sentence.parts(who: who, what: what, when: when, origin: origin,
+                       labels: catalog.index.categories, whoDone: whoDone)
+    }
+
+    /// "Playground", "Splash pad".
+    func title(_ category: PlaceCategory) -> String {
+        var label = catalog.label(category)
+        for lead in ["To a ", "To an ", "To the ", "To "] where label.hasPrefix(lead) {
+            label = String(label.dropFirst(lead.count))
+            break
+        }
+        return label.prefix(1).uppercased() + label.dropFirst()
+    }
+
+    /// The first kind a place is listed under.
+    func category(of place: Place) -> PlaceCategory {
+        PlaceCategory(place.cats.first ?? "")
     }
 
     /// After a blank is filled, the next empty one, or the last screen.
     func advance() {
-        if who.isEmpty { editing = .who }
+        if !whoDone { editing = .who }
         else if what == nil { editing = .what }
         else if when == nil { editing = .when }
         else if origin == nil { editing = .place }
@@ -92,7 +145,9 @@ final class AppModel {
 
     private func fill(from query: Query) {
         who = query.who
+        whoDone = true
         what = query.what
+        faith = query.faith
         when = query.when.current(now: now)
         origin = query.origin
         refine = query.refine
@@ -105,7 +160,9 @@ final class AppModel {
 
     func startOver() {
         who = []
+        whoDone = false
         what = nil
+        faith = ""
         when = nil
         origin = nil
         refine = Refine()
@@ -118,14 +175,21 @@ final class AppModel {
 
     // MARK: The deck
 
+    /// Picked in the last two weeks: still offered, but at the back.
+    private var recent: Set<String> {
+        let cutoff = now.addingTimeInterval(-14 * 24 * 3600)
+        return Set(outings.filter { $0.date > cutoff }.map(\.placeID))
+    }
+
     func showDeck() {
         guard let query else { return }
         lastQuery = query
         write(query, Key.last)
-        deal(Ranker.deck(catalog.places, query: query, now: now, badWeather: badWeather, never: never))
+        deal(query, engine.deck(query, never: never, recent: recent))
     }
 
-    private func deal(_ deck: [Candidate]) {
+    private func deal(_ query: Query, _ deck: [Candidate]) {
+        played = query
         cards = deck
         ballot = Ballot(cards: deck.map(\.id))
         votedOrder = []
@@ -135,7 +199,7 @@ final class AppModel {
     }
 
     func swipeAgain() {
-        deal(cards.filter { !never.contains($0.id) })
+        deal(played, cards.filter { !never.contains($0.id) })
     }
 
     func card(_ id: String) -> Candidate? {
@@ -143,25 +207,20 @@ final class AppModel {
     }
 
     /// What "Widen it" would do. `fresh` leaves out places already swiped.
-    func widened(fresh: Bool) -> Ranker.Widened? {
-        guard let query else { return nil }
+    func widened(fresh: Bool) -> Engine.Widened? {
         let out = fresh ? never.union(ballot.cards) : never
-        let time = now
-        let same = Ranker.deck(catalog.places, query: query, now: time, badWeather: badWeather, never: out)
-        if fresh && same.count >= Ranker.fewCards {
-            return Ranker.Widened(query: query, changes: ["more places"], count: same.count)
-        }
-        if let wider = Ranker.widen(catalog.places, query: query, now: time, badWeather: badWeather, never: out) {
-            return wider
-        }
-        return fresh && !same.isEmpty ? Ranker.Widened(query: query, changes: ["more places"], count: same.count) : nil
+        let same = engine.deck(played, never: out, recent: recent).count
+        let more = Engine.Widened(query: played, changes: ["more places"], count: same)
+        if fresh && same >= Engine.fewCards { return more }
+        if let wider = engine.widen(played, never: out, recent: recent) { return wider }
+        return fresh && same > 0 ? more : nil
     }
 
     func widen(fresh: Bool) {
         guard let wider = widened(fresh: fresh) else { return }
         let out = fresh ? never.union(ballot.cards) : never
         fill(from: wider.query)
-        deal(Ranker.deck(catalog.places, query: wider.query, now: now, badWeather: badWeather, never: out))
+        deal(wider.query, engine.deck(wider.query, never: out, recent: recent))
     }
 
     // MARK: Swiping
@@ -253,11 +312,16 @@ final class AppModel {
 
     // MARK: The outing
 
+    func plan(_ card: Candidate) -> VisitPlan {
+        Outing.visit(card, query: played, engine: engine)
+    }
+
     func choose(_ candidate: Candidate) {
         pick = candidate
         secondIndex = 0
+        pairIndex = 0
         skipSecond = false
-        let outing = PastOuting(placeID: candidate.id, name: candidate.place.name, date: candidate.plan.arrive)
+        let outing = PastOuting(placeID: candidate.id, name: candidate.place.name, date: plan(candidate).arrive)
         outings.removeAll { $0.placeID == outing.placeID && LocalTime.calendar.isDate($0.date, inSameDayAs: outing.date) }
         outings.insert(outing, at: 0)
         write(outings, Key.outings)
@@ -269,15 +333,22 @@ final class AppModel {
         write(outings, Key.outings)
     }
 
-    var secondOptions: [Place] {
-        guard let pick else { return [] }
-        return Outing.halfDayOptions(after: pick.place, leaving: pick.plan.leavePlace, kids: who,
-                                     catalog: catalog, never: never)
+    func secondOptions(after card: Candidate) -> [(place: Place, category: PlaceCategory, drive: Int)] {
+        Outing.halfDayOptions(after: card, query: played, engine: engine, never: never)
     }
 
-    var secondStop: Place? {
-        let options = secondOptions
-        guard !skipSecond, !options.isEmpty else { return nil }
-        return options[secondIndex % options.count]
+    var secondStop: (place: Place, category: PlaceCategory, drive: Int)? {
+        guard let pick, !skipSecond else { return nil }
+        let options = secondOptions(after: pick)
+        return options.isEmpty ? nil : options[secondIndex % options.count]
+    }
+
+    /// "Pairs well with" from the site's walking routes.
+    func pairings(for place: Place) -> [Pairing] {
+        catalog.pairs[place.id] ?? []
+    }
+
+    func route(through place: Place) -> WalkRoute? {
+        catalog.routes.first { $0.stops(at: place.id) }
     }
 }

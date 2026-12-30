@@ -9,6 +9,8 @@ struct FishersWithKidsApp: App {
             RootView()
                 .environment(model)
                 .tint(Theme.accent)
+                .task { await model.checkForNewData() }
+                .task(id: model.origin?.label) { await model.checkWeather() }
         }
     }
 }

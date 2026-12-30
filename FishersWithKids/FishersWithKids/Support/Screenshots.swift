@@ -2,7 +2,7 @@ import FWKKit
 import Foundation
 
 /// The cloud build launches the app with `-screenshots <screen>` to photograph
-/// each screen with sample data: who, what, when, where, review, deck,
+/// each screen with a set date: who, what, when, where, review, deck,
 /// deckback, hidden, handoff, round2, results, compare, detail, itinerary or
 /// outings. Nothing here runs in normal use, and it never asks for location.
 enum Screenshots {
@@ -20,10 +20,11 @@ enum Screenshots {
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
         let now = LocalTime.calendar.date(from: DateComponents(year: 2026, month: 6, day: 13, hour: 9, minute: 41)) ?? Date()
-        let model = AppModel(defaults: defaults, now: { now })
+        let model = AppModel(defaults: defaults, now: { now }, online: false)
 
         guard screen != "who" else { return model }
         model.who = [.toddler, .grade]
+        model.whoDone = true
         model.editing = .what
         if screen == "what" { return model }
         model.what = .surprise

@@ -6,8 +6,10 @@ import SwiftUI
 struct StopsMap: View {
     let places: [Place]
 
+    private var spots: [GeoPoint] { places.compactMap(\.point) }
+
     private var region: MKCoordinateRegion {
-        let lats = places.map(\.lat), lons = places.map(\.lon)
+        let lats = spots.map(\.lat), lons = spots.map(\.lon)
         let minLat = lats.min() ?? Town.all[0].point.lat, maxLat = lats.max() ?? minLat
         let minLon = lons.min() ?? Town.all[0].point.lon, maxLon = lons.max() ?? minLon
         return MKCoordinateRegion(
@@ -18,8 +20,9 @@ struct StopsMap: View {
 
     var body: some View {
         Map(position: .constant(.region(region)), interactionModes: []) {
-            ForEach(Array(places.enumerated()), id: \.element.id) { index, place in
-                Annotation(place.name, coordinate: CLLocationCoordinate2D(latitude: place.lat, longitude: place.lon),
+            ForEach(Array(places.filter { $0.point != nil }.enumerated()), id: \.element.id) { index, place in
+                Annotation(place.name, coordinate: CLLocationCoordinate2D(latitude: place.point?.lat ?? 0,
+                                                                          longitude: place.point?.lon ?? 0),
                            anchor: .center) {
                     Text("\(index + 1)")
                         .font(.system(size: 14, weight: .heavy))

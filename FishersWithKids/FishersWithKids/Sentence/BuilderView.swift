@@ -34,7 +34,6 @@ struct BuilderView: View {
                     case .place: WhereStep()
                     case nil: ReviewStep()
                     }
-                    if model.catalog.isSample { SampleNotice().padding(.top, 6) }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
@@ -107,14 +106,14 @@ private let twoColumns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible
 
 private struct WhoStep: View {
     @Environment(AppModel.self) private var model
-    @State private var typing = false
-    @State private var ages = ""
 
     var body: some View {
-        if model.who.isEmpty, let last = model.lastQuery {
+        if !model.whoDone, model.who.isEmpty, let last = model.lastQuery {
             Panel {
                 Text("Same as last time?").font(.headline)
-                Text(Sentence.text(last)).font(.subheadline).foregroundStyle(Theme.muted)
+                Text(Sentence.text(last, labels: model.catalog.index.categories))
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
                 Button("Yes, use that") { model.useLastTime() }
                     .buttonStyle(BigButtonStyle(primary: true))
             }
@@ -134,56 +133,85 @@ private struct WhoStep: View {
                 .accessibilityAddTraits(model.who.contains(band) ? .isSelected : [])
             }
         }
-        Button("Other: type their ages") { typing = true }
-            .buttonStyle(BigButtonStyle())
-            .alert("Their ages", isPresented: $typing) {
-                TextField("For example 2, 7", text: $ages)
-                    .keyboardType(.numbersAndPunctuation)
-                Button("Add") { add(ages) }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Separate them with commas. Use 0 for a baby.")
-            }
-        Button("Done") { model.advance() }
+        Button("Done") { finish() }
             .buttonStyle(BigButtonStyle(primary: true))
             .disabled(model.who.isEmpty)
+        Button("Other: just say my kids") {
+            model.who = []
+            finish()
+        }
+        .buttonStyle(BigButtonStyle())
     }
 
-    private func add(_ text: String) {
-        let numbers = text.split { !$0.isNumber }.compactMap { Int($0) }
-        for number in numbers {
-            if let band = AgeBand.allCases.first(where: { ($0.youngest...$0.oldest).contains(number) }) {
-                model.who.insert(band)
-            }
-        }
-        ages = ""
+    private func finish() {
+        model.whoDone = true
+        model.advance()
     }
 }
 
 private struct WhatStep: View {
     @Environment(AppModel.self) private var model
     @State private var all = false
+    @State private var faith = false
 
     var body: some View {
-        StepTitle("Where to?")
-        choice("Surprise me", "sparkles", .surprise)
-        LazyVGrid(columns: twoColumns, spacing: 12) {
-            ForEach(all ? PlaceCategory.allCases : PlaceCategory.quick) { category in
-                choice(category.title, category.symbol, .category(category))
+        if faith {
+            faiths
+        } else {
+            StepTitle("Where to?")
+            choice("Surprise me", "sparkles", .surprise)
+            if all {
+                ForEach(PlaceCategory.groups, id: \.title) { group in
+                    StepTitle(group.title)
+                    LazyVGrid(columns: twoColumns, spacing: 12) {
+                        ForEach(group.categories) { category in
+                            choice(model.title(category), category.symbol, .category(category))
+                        }
+                    }
+                }
+            } else {
+                LazyVGrid(columns: twoColumns, spacing: 12) {
+                    ForEach(model.engine.quickCategories()) { category in
+                        choice(model.title(category), category.symbol, .category(category))
+                    }
+                }
+                Button("Other") { all = true }
+                    .buttonStyle(BigButtonStyle())
             }
         }
-        if all {
-            choice("Anything, best first", "square.grid.2x2", .anything)
-        } else {
-            Button("Other") { all = true }
-                .buttonStyle(BigButtonStyle())
+    }
+
+    @ViewBuilder
+    private var faiths: some View {
+        let options = model.catalog.faiths()
+        StepTitle("Which faith?")
+        ForEach(options.main) { row($0) }
+        if !options.other.isEmpty {
+            StepTitle("Services in another language")
+            ForEach(options.other) { row($0) }
         }
+        Button("Back") { faith = false }
+            .font(.footnote.weight(.semibold))
+    }
+
+    private func row(_ option: Catalog.Faiths.Row) -> some View {
+        Button("\(option.title) (\(option.count))") {
+            model.faith = option.id
+            model.what = .category(.worship)
+            model.advance()
+        }
+        .buttonStyle(BigButtonStyle(selected: model.faith == option.id && model.what == .category(.worship)))
     }
 
     private func choice(_ title: String, _ symbol: String, _ what: What) -> some View {
         Button {
-            model.what = what
-            model.advance()
+            if what == .category(.worship) {
+                faith = true
+            } else {
+                model.faith = ""
+                model.what = what
+                model.advance()
+            }
         } label: {
             Label(title, systemImage: symbol)
         }
@@ -291,6 +319,11 @@ private struct WhereStep: View {
                     choose(Origin(kind: .map, label: "Map spot", point: point))
                 }
             }
+        if model.origin?.outside == true {
+            Text("That's outside our area, so plans start from the closest edge of it.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
         if let message {
             Text(message).font(.footnote).foregroundStyle(Theme.muted)
         }
@@ -316,7 +349,7 @@ private struct WhereStep: View {
 
     private func useZip() async {
         let entered = zip
-        if let point = await ZipLookup.point(entered) {
+        if let point = await ZipLookup.point(entered, known: model.catalog.zips) {
             choose(Origin(kind: .zip, label: entered, point: point))
         } else {
             message = "That ZIP code isn't near Fishers."
@@ -335,9 +368,6 @@ private struct ReviewStep: View {
             chip("Free only", $model.refine.freeOnly)
             chip("Indoors", $model.refine.indoorsOnly)
             chip("Stroller-friendly", $model.refine.strollerOnly)
-            if model.when?.isSoon == true {
-                chip("Bad weather out", $model.badWeather)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         Panel {
@@ -358,6 +388,16 @@ private struct ReviewStep: View {
                     }
                 }
             }
+        }
+        if model.origin?.outside == true {
+            Text("That start is outside our area, so plans start from the closest edge of it.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+        if model.when?.isSoon == true, model.forecast?.current.isBad == true {
+            Label("Rough weather today, so indoor places come first.", systemImage: "cloud.rain.fill")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
         }
         Button("Show my deck") { model.showDeck() }
             .buttonStyle(BigButtonStyle(primary: true))

@@ -47,15 +47,15 @@ struct ResultsView: View {
     private func row(_ card: Candidate) -> some View {
         Panel {
             HStack(spacing: 12) {
-                Image(systemName: card.place.category.symbol)
+                Image(systemName: card.category.symbol)
                     .font(.title2)
                     .foregroundStyle(Color.white)
                     .frame(width: 52, height: 52)
-                    .background(card.place.category.tint, in: RoundedRectangle(cornerRadius: 14))
+                    .background(card.category.tint, in: RoundedRectangle(cornerRadius: 14))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.place.name).font(.headline)
-                    Text("\(card.drive) min · \(card.place.cost.label) · \(card.openStatus)")
+                    Text([card.drive.map { "\($0) min" }, card.place.costLabel, card.open.text].compactMap { $0 }.joined(separator: " · "))
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                 }

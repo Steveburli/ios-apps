@@ -16,45 +16,59 @@ struct ItineraryView: View {
 
     private func content(_ pick: Candidate) -> some View {
         let place = pick.place
-        let plan = pick.plan
+        let plan = model.plan(pick)
         let second = model.secondStop
-        let origin = model.origin ?? .fishers
-        let text = Outing.shareText(place: place, plan: plan, second: second, origin: origin)
-        let leaving = Outing.end(plan, place: place, second: second)
-        let homeAt = leaving.addingTimeInterval(Double((second ?? place).point.driveMinutes(to: origin.point) * 60))
+        let route = model.route(through: place)
+        let origin = model.played.origin
+        let text = Outing.shareText(place: place, plan: plan, second: second?.place, origin: origin)
+        // A second stop takes about 45 minutes.
+        let leaving = second.map { plan.leavePlace.addingTimeInterval(Double(($0.drive + 45) * 60)) } ?? plan.leavePlace
+        let lastDrive = second?.place.point.map { $0.driveMinutes(to: origin.point) } ?? pick.drive ?? 0
+        let homeAt = leaving.addingTimeInterval(Double(lastDrive * 60))
+        var number = 0
+        func next() -> String {
+            number += 1
+            return "\(number)"
+        }
+        let numbers = (leave: next(), drive: next(), there: next(), half: next(),
+                       walk: route == nil ? "" : next(), home: next())
         return ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(LocalTime.text(plan.arrive, "EEEE, MMM d").uppercased())
-                        .font(.caption.weight(.heavy))
-                        .foregroundStyle(Theme.accent)
-                    Text(place.name).font(.largeTitle.weight(.heavy))
-                    if model.catalog.isSample { SampleNotice() }
-                }
-                step("1", "Leave by \(LocalTime.clock(plan.leaveBy))") {
+                header(pick, plan: plan)
+                step(numbers.leave, "Leave by \(LocalTime.clock(plan.leaveBy))") {
                     Text("From \(origin.phrase).")
                 }
-                step("2", "Drive and park") {
-                    Text("About \(pick.drive) minutes. \(place.parking)")
+                step(numbers.drive, "Drive and park") {
+                    Text(pick.drive.map { "About \($0) minutes." } ?? "Drive time not listed.")
+                    if let parking = place.practical("parking") { Text(parking) }
                     directions(place)
                 }
-                StopsMap(places: [place] + [second].compactMap { $0 })
+                StopsMap(places: [place] + [second?.place].compactMap { $0 })
                     .frame(height: 180)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
-                step("3", "At \(place.name), \(LocalTime.clock(plan.arrive))–\(LocalTime.clock(plan.leavePlace))") {
-                    Text(pick.openStatus)
-                    if let nap = Outing.napVerdict(plan, kids: model.who) { Text(nap) }
-                    if !place.restrooms.isEmpty { Text("Restrooms: \(place.restrooms)") }
-                    if !place.parentTip.isEmpty { Text("Tip: \(place.parentTip)") }
+                step(numbers.there, "At \(place.name), \(LocalTime.clock(plan.arrive))–\(LocalTime.clock(plan.leavePlace))") {
+                    Text(pick.open.text)
+                    if let hours = place.hours { Text("Hours: \(hours)") }
+                    Text("Cost: \(Outing.groupCost(place, kids: model.played.who.count) ?? place.costText ?? "not listed")")
+                    ForEach(model.played.kids) { band in
+                        Text(Engine.ageLine(band, place: place).text)
+                    }
+                    Text("Restrooms: \(place.practical("restrooms") ?? "not listed")")
+                    if let tip = place.parentTip { Text("A parent says: \(tip)") }
                     if let scene {
                         LookAround(scene: scene)
                             .frame(height: 180)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                 }
-                halfDay(pick, second: second)
-                step("5", "Head home about \(LocalTime.clock(leaving))") {
+                halfDay(pick, second: second, number: numbers.half)
+                if let route { walk(route, number: numbers.walk) }
+                step(numbers.home, "Head home about \(LocalTime.clock(leaving))") {
                     Text("You'd be back around \(LocalTime.clock(homeAt)).")
+                    if let nap = Outing.napVerdict(VisitPlan(leaveBy: plan.leaveBy, arrive: plan.arrive,
+                                                             leavePlace: leaving, home: homeAt), kids: model.played.who) {
+                        Text(nap)
+                    }
                 }
 
                 ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
@@ -70,28 +84,78 @@ struct ItineraryView: View {
         }
         .sheet(isPresented: $addingToCalendar) {
             EventEditor(title: "\(place.name) with the kids", start: plan.leaveBy, end: homeAt,
-                        location: place.address, notes: text) { addingToCalendar = false }
+                        location: place.fullAddress, notes: text) { addingToCalendar = false }
                 .ignoresSafeArea()
         }
     }
 
-    private func halfDay(_ pick: Candidate, second: Place?) -> some View {
-        let options = model.secondOptions
-        return step("4", "Make it a half day") {
+    private func header(_ pick: Candidate, plan: VisitPlan) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ZStack {
+                pick.category.tint
+                Image(systemName: pick.category.symbol)
+                    .font(.system(size: 64, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.85))
+            }
+            .frame(height: 120)
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .accessibilityHidden(true)
+            Text(LocalTime.text(plan.arrive, "EEEE, MMM d").uppercased())
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(Theme.accent)
+            Text(pick.place.name).font(.largeTitle.weight(.heavy))
+            Text(Sentence.text(model.played, labels: model.catalog.index.categories))
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+            if let line = model.forecast?.line(for: Day(plan.arrive)) {
+                Label(line, systemImage: "cloud.sun.fill").font(.footnote)
+            }
+        }
+    }
+
+    private func halfDay(_ pick: Candidate, second: (place: Place, category: PlaceCategory, drive: Int)?,
+                         number: String) -> some View {
+        let options = model.secondOptions(after: pick)
+        let pairs = model.pairings(for: pick.place)
+        return step(number, "Make it a half day") {
             if let second {
-                Label(second.name, systemImage: second.category.symbol).font(.headline)
-                Text("\(second.category.title) · \(pick.place.point.driveMinutes(to: second.point)) min away · \(second.cost.label)")
+                Label(second.place.name, systemImage: second.category.symbol).font(.headline)
+                Text("\(model.title(second.category)) · \(second.drive) min away · \(second.place.costLabel)")
                 HStack {
                     if options.count > 1 {
                         Button("Swap") { model.secondIndex += 1 }.buttonStyle(.borderedProminent)
                     }
                     Button("Skip it") { model.skipSecond = true }.buttonStyle(.bordered)
                 }
-                directions(second)
+                directions(second.place)
             } else if options.isEmpty {
-                Text("Nothing nearby is open afterwards.")
+                Text("No treat or meal listed within 10 minutes.")
             } else {
                 Button("Add a second stop") { model.skipSecond = false }.buttonStyle(.bordered)
+            }
+            if !pairs.isEmpty {
+                Text("Pairs well with").font(.subheadline.weight(.semibold))
+                ForEach(0..<min(3, pairs.count), id: \.self) { offset in
+                    let pair = pairs[(model.pairIndex + offset) % pairs.count]
+                    Label("\(pair.name) (\(pair.title))", systemImage: "figure.walk")
+                }
+                if pairs.count > 3 {
+                    Button("Swap these") { model.pairIndex += 3 }.buttonStyle(.bordered)
+                }
+            }
+        }
+    }
+
+    private func walk(_ route: WalkRoute, number: String) -> some View {
+        step(number, "Turn it into a walk") {
+            Text(route.title).font(.headline)
+            ForEach(Array(route.stops.enumerated()), id: \.offset) { index, stop in
+                Text("\(index + 1). \(stop.name)")
+            }
+            if let distance = route.distance { Text("Distance: \(distance)") }
+            if let stroller = route.stroller, !stroller.lines.isEmpty { Text("Stroller: \(stroller.text)") }
+            if !route.credit.isEmpty {
+                Text(route.credit).font(.caption).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -114,7 +178,8 @@ struct ItineraryView: View {
 
     @ViewBuilder
     private func directions(_ place: Place) -> some View {
-        if let url = URL(string: "https://maps.apple.com/?daddr=\(place.lat),\(place.lon)&dirflg=d") {
+        if let point = place.point,
+           let url = URL(string: "https://maps.apple.com/?daddr=\(point.lat),\(point.lon)&dirflg=d") {
             Link(destination: url) { Label("Directions in Apple Maps", systemImage: "arrow.triangle.turn.up.right.diamond.fill") }
                 .font(.subheadline.weight(.semibold))
         }
@@ -123,7 +188,8 @@ struct ItineraryView: View {
     /// Only where Apple has street imagery; otherwise the view stays out.
     private func loadLookAround(_ place: Place) async {
         scene = nil
-        let request = MKLookAroundSceneRequest(coordinate: CLLocationCoordinate2D(latitude: place.lat, longitude: place.lon))
+        guard model.online, let point = place.point else { return }
+        let request = MKLookAroundSceneRequest(coordinate: CLLocationCoordinate2D(latitude: point.lat, longitude: point.lon))
         scene = try? await request.scene
     }
 }

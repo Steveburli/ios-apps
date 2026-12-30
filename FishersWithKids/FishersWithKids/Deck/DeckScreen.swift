@@ -32,7 +32,7 @@ struct DeckScreen: View {
                 // The review screen comes back when a blank is changed.
                 SentenceView(size: .subheadline)
                     .padding(.horizontal, 20)
-                if model.cards.count < Ranker.fewCards, !model.cards.isEmpty, let wider = model.widened(fresh: false) {
+                if model.cards.count < Engine.fewCards, !model.cards.isEmpty, let wider = model.widened(fresh: false) {
                     widenBanner(wider)
                 }
             }
@@ -47,7 +47,7 @@ struct DeckScreen: View {
         .sheet(isPresented: $showHidden) { HiddenPlacesView() }
     }
 
-    private func widenBanner(_ wider: Ranker.Widened) -> some View {
+    private func widenBanner(_ wider: Engine.Widened) -> some View {
         HStack {
             Text("Only \(model.cards.count) fit.").font(.footnote)
             Spacer()

@@ -76,8 +76,9 @@ struct SwipeStack: View {
         // While the top card flies off, the next one moves up into its place.
         let position = flying != nil && index > 0 ? index - 1 : index
         let isTop = index == 0
-        CardFace(card: card, kids: model.who.sorted(), origin: model.origin ?? .fishers,
-                 pairNames: card.place.pairsWellWith.compactMap { model.catalog.place($0)?.name },
+        CardFace(card: card, kids: model.played.kids, kind: model.title(card.category),
+                 nap: Outing.napMath(drive: card.drive, category: card.category, when: model.played.when, now: model.now),
+                 pairNames: model.pairings(for: card.place).prefix(3).map(\.name),
                  flipped: isTop && flippedID == card.id)
             .overlay { if isTop { stampView } }
             .frame(width: size.width, height: max(0, size.height - 24))

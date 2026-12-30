@@ -223,7 +223,7 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "FishersWithKids uses your location for drive times from where you are. It stays on your iPhone.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "FishersWithKids uses your location for drive times from where you are.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -258,7 +258,7 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "FishersWithKids uses your location for drive times from where you are. It stays on your iPhone.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "FishersWithKids uses your location for drive times from where you are.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

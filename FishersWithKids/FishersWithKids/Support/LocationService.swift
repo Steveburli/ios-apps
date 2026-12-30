@@ -58,10 +58,10 @@ final class OneLocation: NSObject, @preconcurrency CLLocationManagerDelegate {
 }
 
 enum ZipLookup {
-    /// The ZIP's center: the built-in list first, then Apple Maps. Nil when it
+    /// The ZIP's center: the website's list first, then Apple Maps. Nil when it
     /// isn't near Fishers.
-    static func point(_ zip: String) async -> GeoPoint? {
-        if let known = Town.zips[zip] { return known }
+    static func point(_ zip: String, known: [String: GeoPoint]) async -> GeoPoint? {
+        if let point = known[zip] { return point }
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = "\(zip), Indiana"
         guard let response = try? await MKLocalSearch(request: request).start() else { return nil }
