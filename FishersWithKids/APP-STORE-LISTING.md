@@ -1,7 +1,5 @@
 # FishersWithKids: App Store listing
 
-> **Draft.** The app still uses made-up sample places. **Do not submit for review** until `DATA-HOOKUP.md` is done.
-
 > **Steve, here's where each part goes** (appstoreconnect.apple.com → Apps → FishersWithKids):
 > **App Information** (left sidebar) holds the name, subtitle, categories and age rating. **App Privacy** (left sidebar) holds the privacy answers and the privacy policy URL.
 > **1.0 Prepare for Submission** (left sidebar, under iOS App) holds the promotional text, description, keywords, support URL and screenshots. For **What to Test**, open the **TestFlight** tab and click the build.
@@ -29,7 +27,7 @@ Pick a kid outing together
 
 ## 3. Promotional text
 
-*Where: 1.0 Prepare for Submission → Promotional Text*
+*Where: 1.0 Prepare for Submission → Promotional Text. You can change this any time without sending a new version for review.*
 
 ```text
 Say who's coming and when. Swipe a short deck, pass the phone, and go where you both want to go.
@@ -91,20 +89,27 @@ The app is for parents, not for children. Answer **No** / **None** to every ques
 
 *Where: App Privacy → Get Started*
 
-**Answer:** "No, we do not collect data from this app."
+**Recommended answer:** "No, we do not collect data from this app."
 
-**Why:** Apple counts data as collected only when it leaves the phone in a way the developer or a partner can access. The ages picked, the sentence, swipes, hidden places and past outings are saved only on the iPhone. There is no account, server, analytics, ads or other company's code. Location is asked for only when someone taps Near me and is used on the phone for drive times. Maps, Look Around, directions and ZIP lookup are Apple's own services, and the developer receives nothing from them. Video links open in the browser. The privacy manifest declares no collected data, so the two agree.
+**Why:** Apple counts data as collected only when it leaves the phone in a way the developer or a company it works with can access it. The ages picked, the sentence, swipes, hidden places and past outings are saved only on the iPhone. There is no account, no server of ours, no analytics, no ads and no third-party tracking code. Maps, Look Around, directions and ZIP lookup are Apple's own services, and the developer receives nothing from them. Video, website and share links open outside the app. The privacy manifest (`PrivacyInfo.xcprivacy`) declares no collected data and no tracking, so the two agree.
 
-If sync, a server, analytics, crash reporting or a weather service is ever added, check this answer again.
+**The one point to weigh: the weather request.** To get the weather, the app sends the starting point's latitude and longitude, rounded to one decimal place (about town size), to open-meteo.com, with no name, account or device ID. The starting point is always a place (a town, a ZIP, a map pick or Near me), so this is location data leaving the phone. Apple's definition only treats it as "not collected" if Open-Meteo handles it in real time and keeps nothing beyond answering the request. **Check Open-Meteo's terms (open-meteo.com) about how long it keeps request logs.** If it keeps them, or you're not sure, be cautious and declare:
 
-**Location purpose string (already in the app):** "FishersWithKids uses your location for drive times from where you are. It stays on your iPhone."
+- **Data type:** Location → Coarse Location
+- **Linked to the user's identity:** No
+- **Used for tracking:** No
+- **Purpose:** App Functionality
+
+If you choose that, also add Coarse Location to `PrivacyInfo.xcprivacy` (NSPrivacyCollectedDataTypes, not linked, not tracking, purpose App Functionality) so the manifest and the App Privacy answers match. Re-check this answer if sync, a server, analytics, crash reporting or any other service is ever added.
+
+**Location purpose string (already in the app):** "FishersWithKids uses your location for drive times from where you are."
 
 ## 9. Privacy policy URL
 
-*Where: App Privacy → Privacy Policy → Edit. This page doesn't exist yet; put it online first.*
+*Where: App Privacy → Privacy Policy → Edit. This page goes live only when you upload `privacy.html` to fisherswithkids.com (as `/privacy.html`). Upload it before you submit.*
 
 ```text
-https://steveburlison.com/fisherswithkids/privacy/
+https://fisherswithkids.com/privacy.html
 ```
 
 ## 10. Support URL
@@ -120,28 +125,29 @@ https://steveburlison.com/app-support/
 *Where: TestFlight tab → click the build → What to Test*
 
 ```text
-Thanks for trying FishersWithKids! IMPORTANT: every place in this build is made up. Please don't drive to one.
+Thanks for trying FishersWithKids! It uses real places around Fishers, Indiana. Hours, prices and age rules can change, so check with a place before you drive over.
 
-1. Pick two ages, tap Surprise me, Today, then Fishers. Tap Show my deck.
+1. Pick two age bands and tap Done. Tap Surprise me, Today, then Fishers. Tap Show my deck.
 2. Swipe a few cards (up Love, right Like, left Nope, down Never). Tap a card to flip it. Try Undo.
 3. When asked, hand the phone to someone else and let them swipe.
 4. On the results, tap Compare side by side, then More on one place.
 5. Tap Pick this one. Try Directions, Add to calendar, Share and Swap.
-6. Start over and check that "Same as last time?" appears.
-7. Try Near me, ZIP code and pick on a map as starting points.
-8. Open Hidden places and restore something you swiped down.
+6. Tap Start over. Check that "Same as last time?" appears. Tap Yes, use that.
+7. Start over again. Tap Other on Where to?, then Worship, then a faith. Check the list under "Services in another language".
+8. Turn on Airplane Mode, close the app and open it again. Build a sentence and check that the deck and Our outings still work. Turn Airplane Mode off.
 
 Please tell me about:
 - anything that crashes, freezes or is cut off
 - a screen where it wasn't clear what to tap
+- a place that's wrong, closed or missing
 - anything you wanted to know before choosing a place
 ```
 
-**843 / 4,000 characters**
+**1,079 / 4,000 characters**
 
 ## 12. Screenshots (6.9-inch, 1320 × 2868)
 
-*Take these after the real data is in.* The cloud build saves them in the report's `screens/` folder.
+*Take these after the real data is in.* The cloud build saves them in the report's `screens/` folder (`01-who.png` through `15-outings.png`). Upload these six, in this order:
 
 | Order | File | What it shows |
 |---|---|---|
@@ -157,5 +163,5 @@ Please tell me about:
 *Where: 1.0 Prepare for Submission → App Review Information → Notes. Turn off "Sign-in required".*
 
 ```text
-No account or login is needed. All data stays on the device. Location (When In Use) is requested only if you tap Near me on the starting-point screen; you can pick a town instead. The app is for parents choosing a family outing around Fishers, Indiana.
+No account or login is needed. Your answers and past outings are saved only on the device. Location (When In Use) is requested only if you tap Near me on the starting-point screen; you can pick a town, a ZIP code or a point on the map instead. The app is for parents choosing a family outing around Fishers, Indiana.
 ```
