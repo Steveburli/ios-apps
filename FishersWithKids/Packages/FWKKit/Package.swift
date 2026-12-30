@@ -9,6 +9,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "FWKKit", resources: [.copy("Resources/data")]),
-        .testTarget(name: "FWKKitTests", dependencies: ["FWKKit"]),
+        .testTarget(name: "FWKKitTests", dependencies: ["FWKKit"], resources: [.copy("Resources/engine-cases.json")]),
     ]
 )

@@ -47,7 +47,7 @@ Kids are letters: `b` under 1, `t` 1–2, `p` 3–5, `g` 6–10, `w` 11–12, `n
 1. Open (2 before 1).
 2. Fit rank, highest first.
 3. Score, highest first: `(stars or 3) × sure − drive/8`, where `sure` is 1 for high confidence, 0.6 for low, 0.8 otherwise, and 0.6 when unrated. Bad weather adds 2 to places tagged `indoors`, for Right now and Today only. Bad weather is rain or snow, below 35°F or above 90°F.
-4. Shorter drive, then name.
+4. Shorter drive, then the name's letters, digits and spaces in lower case, then the id.
 
 Daycare, drop-off care, classes, haircuts, worship and volunteering are searches: open first, then fit, then nearest.
 

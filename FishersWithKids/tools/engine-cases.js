@@ -11,6 +11,10 @@ const site = process.argv[2];
 if (!site) { console.error('Usage: node tools/engine-cases.js <site folder>'); process.exit(1); }
 const src = (f) => fs.readFileSync(path.join(site, f), 'utf8');
 
+// Ties break on the name's letters and digits, then the id: the same in Swift.
+const key = (n) => n.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '');
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
 function element() {
   const store = {};
   return new Proxy(function () {}, {
@@ -121,8 +125,8 @@ async function main() {
     const searchy = home.SEARCHY.includes(c.what);
     rows.sort((a, b) => {
       if (a.fit.out !== b.fit.out) return a.fit.out ? 1 : -1;
-      if (searchy) return (!b.st.open - !a.st.open) * -1 || (b.fit.rank - a.fit.rank) || (a.m - b.m) || a.p.name.localeCompare(b.p.name, 'en') || a.p.id.localeCompare(b.p.id);
-      return (b.st.open - a.st.open) || (b.fit.rank - a.fit.rank) || (b.s - a.s) || (a.m - b.m) || a.p.name.localeCompare(b.p.name, 'en') || a.p.id.localeCompare(b.p.id);
+      if (searchy) return (!b.st.open - !a.st.open) * -1 || (b.fit.rank - a.fit.rank) || (a.m - b.m) || cmp(key(a.p.name), key(b.p.name)) || cmp(a.p.id, b.p.id);
+      return (b.st.open - a.st.open) || (b.fit.rank - a.fit.rank) || (b.s - a.s) || (a.m - b.m) || cmp(key(a.p.name), key(b.p.name)) || cmp(a.p.id, b.p.id);
     });
     // "@2" in never/recent means "the third place this request would rank", so cases survive data updates.
     const base = rows.filter((r) => r.st.open && !r.fit.out).map((r) => r.p.id);
