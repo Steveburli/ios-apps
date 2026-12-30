@@ -97,6 +97,13 @@ final class AppRulesTests: XCTestCase {
         XCTAssertEqual(try Catalog.load(updates: good.active).built, "2099-01-01")
     }
 
+    func testSiteMapBecomesTwins() throws {
+        let map = Data(#"{"features":[{"properties":{"slug":"a-park","category":"Park","open_season":""}}]}"#.utf8)
+        let twins = try JSONDecoder().decode([String: Twin].self, from: DataUpdater.twins(fromMap: map))
+        XCTAssertEqual(twins["a-park"]?.category, "Park")
+        XCTAssertEqual(twins["a-park"]?.closedUntil, "")
+    }
+
     func testUnsafePathsAreRefused() {
         XCTAssertFalse(DataUpdater.safe("../secrets"))
         XCTAssertFalse(DataUpdater.safe("/etc/hosts"))

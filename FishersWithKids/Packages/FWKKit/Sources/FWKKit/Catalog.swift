@@ -80,7 +80,7 @@ public struct Catalog: Sendable {
         pairs = try read([String: [Pairing]].self, "routes/pairs.json") ?? [:]
 
         var zips: [String: GeoPoint] = [:]
-        for line in String(decoding: data("zips-in.txt") ?? Data(), as: UTF8.self).split(separator: "\n") {
+        for line in String(decoding: data("zips-in.txt") ?? Data(), as: UTF8.self).split(whereSeparator: \.isNewline) {
             let parts = line.split(separator: ",")
             if parts.count == 3, let lat = Double(parts[1]), let lon = Double(parts[2]) {
                 zips[String(parts[0])] = GeoPoint(lat: lat, lon: lon)

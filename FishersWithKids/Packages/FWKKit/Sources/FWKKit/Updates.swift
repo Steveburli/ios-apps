@@ -51,6 +51,31 @@ public struct DataUpdater: Sendable {
         !path.hasPrefix("/") && !path.contains("..") && path.allSatisfy { $0.isLetter || $0.isNumber || "-_./".contains($0) }
     }
 
+    /// The site's map of island places, which the app keeps only as `twins.json`.
+    static let mapFile = "places.geojson"
+
+    static func twins(fromMap data: Data) throws -> Data {
+        struct Map: Decodable {
+            struct Feature: Decodable {
+                struct Properties: Decodable {
+                    let slug: String
+                    let category: String?
+                    let open_season: String?
+                    let closed_until: String?
+                }
+                let properties: Properties
+            }
+            let features: [Feature]
+        }
+        var twins: [String: [String: String]] = [:]
+        for feature in try JSONDecoder().decode(Map.self, from: data).features {
+            let place = feature.properties
+            twins[place.slug] = ["category": place.category ?? "", "open_season": place.open_season ?? "",
+                                 "closed_until": place.closed_until ?? ""]
+        }
+        return try JSONEncoder().encode(twins)
+    }
+
     /// True when something new was saved.
     @discardableResult
     public func update() async -> Bool {
@@ -68,14 +93,18 @@ public struct DataUpdater: Sendable {
         do {
             for (path, version) in remote.files {
                 guard Self.safe(path) else { return false }
-                let target = staging.appendingPathComponent(path)
+                let isMap = path == Self.mapFile
+                let name = isMap ? "twins.json" : path
+                let target = staging.appendingPathComponent(name)
                 try files.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
                 if base.files[path] == version { continue }
-                if current.files[path] == version, let old = active?.appendingPathComponent(path),
+                if current.files[path] == version, let old = active?.appendingPathComponent(name),
                    files.fileExists(atPath: old.path) {
                     try files.copyItem(at: old, to: target)
                 } else {
-                    try await fetch(Self.site.appendingPathComponent(path)).write(to: target)
+                    var body = try await fetch(Self.site.appendingPathComponent(path))
+                    if isMap { body = try Self.twins(fromMap: body) }
+                    try body.write(to: target)
                 }
             }
             try files.createDirectory(at: staging, withIntermediateDirectories: true)
