@@ -1,0 +1,2869 @@
+{
+ "cases": [
+  {
+   "name": "playgrounds, toddler, summer Saturday",
+   "who": [
+    "t"
+   ],
+   "what": "playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "billericay-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "finch-creek-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "roy-g-holland-memorial-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "forest-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 18
+    },
+    {
+     "id": "simon-moon-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "harrison-thompson-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "federal-hill-commons-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 17
+    },
+    {
+     "id": "prather-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 12
+    },
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "meadowlark-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    }
+   ]
+  },
+  {
+   "name": "playgrounds, mixed ages",
+   "who": [
+    "t",
+    "g"
+   ],
+   "what": "playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "billericay-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "prather-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 12
+    },
+    {
+     "id": "meadowlark-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "olio-fields-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "memorial-park-lapel",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "finch-creek-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "flat-fork-creek-park-treehouses-nature-play",
+     "open": 2,
+     "status": "Open today",
+     "drive": 14
+    },
+    {
+     "id": "roy-g-holland-memorial-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "forest-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 18
+    },
+    {
+     "id": "simon-moon-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    }
+   ]
+  },
+  {
+   "name": "playgrounds, teen",
+   "who": [
+    "n"
+   ],
+   "what": "playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "founders-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 15
+    },
+    {
+     "id": "olio-fields-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "memorial-park-lapel",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "monon-trail-carmel-segment-96th-st-to-central-park",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "flat-fork-creek-park-mountain-bike-course-paved-co",
+     "open": 2,
+     "status": "Open today",
+     "drive": 14
+    },
+    {
+     "id": "potter-s-bridge-park",
+     "open": 2,
+     "status": "Open today",
+     "drive": 19
+    },
+    {
+     "id": "woodward-park",
+     "open": 2,
+     "status": "Open today",
+     "drive": 23
+    },
+    {
+     "id": "asa-bales-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 24
+    },
+    {
+     "id": "central-park-carmel-trails-and-boardwalk",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "central-park-monon-community-center-loops-carmel-l",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    }
+   ]
+  },
+  {
+   "name": "playgrounds, no kids picked",
+   "who": [],
+   "what": "playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "billericay-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "finch-creek-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "flat-fork-creek-park-treehouses-nature-play",
+     "open": 2,
+     "status": "Open today",
+     "drive": 14
+    },
+    {
+     "id": "roy-g-holland-memorial-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "forest-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 18
+    },
+    {
+     "id": "simon-moon-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "founders-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 15
+    },
+    {
+     "id": "harrison-thompson-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "federal-hill-commons-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 17
+    },
+    {
+     "id": "prather-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 12
+    }
+   ]
+  },
+  {
+   "name": "playgrounds from Carmel",
+   "who": [
+    "t"
+   ],
+   "what": "playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.965,
+    "lon": -86.146
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "meadowlark-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 5
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "simon-moon-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 14
+    },
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "quaker-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 14
+    },
+    {
+     "id": "billericay-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "forest-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "roy-g-holland-memorial-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 17
+    },
+    {
+     "id": "finch-creek-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 26
+    },
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 27
+    },
+    {
+     "id": "prather-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 14
+    },
+    {
+     "id": "federal-hill-commons-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    }
+   ]
+  },
+  {
+   "name": "splash pads in summer",
+   "who": [
+    "p"
+   ],
+   "what": "splash-pads",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "woodward-park",
+     "open": 2,
+     "status": "Open today",
+     "drive": 23
+    },
+    {
+     "id": "billericay-park-splash-pad",
+     "open": 2,
+     "status": "Open today",
+     "drive": 4
+    },
+    {
+     "id": "finch-creek-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "roy-g-holland-memorial-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "quaker-park-splash-park",
+     "open": 2,
+     "status": "Open today",
+     "drive": 25
+    },
+    {
+     "id": "holliday-park-ruins-water-table-splash-pad",
+     "open": 2,
+     "status": "Open today",
+     "drive": 27
+    },
+    {
+     "id": "lawrence-w-inlow-park-playground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 14
+    },
+    {
+     "id": "conner-prairie-animal-encounters-within-conner-pra",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    },
+    {
+     "id": "westermeier-commons-playground-central-park",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 22
+    },
+    {
+     "id": "grand-junction-plaza-playground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    },
+    {
+     "id": "nickel-plate-district-amphitheater-pavilion-founta",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "midtown-plaza-spray-plaza",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 20
+    }
+   ]
+  },
+  {
+   "name": "splash pads in winter are shut",
+   "who": [
+    "t"
+   ],
+   "what": "splash-pads",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2027-01-09",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": []
+  },
+  {
+   "name": "indoor playgrounds, winter",
+   "who": [
+    "t",
+    "p"
+   ],
+   "what": "indoor-playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2027-01-09",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "dig-dig-for-kids",
+     "open": 2,
+     "status": "Open today",
+     "drive": 7
+    },
+    {
+     "id": "fishers-community-center-indoor-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "fishers-community-center-action-zone-childcare",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "carter-s-play-place",
+     "open": 2,
+     "status": "Open today",
+     "drive": 24
+    },
+    {
+     "id": "smiley-indoor-playground-and-arcade",
+     "open": 2,
+     "status": "Open today",
+     "drive": 16
+    },
+    {
+     "id": "funland-indoor-playground-now-little-roundabouts",
+     "open": 2,
+     "status": "Open today",
+     "drive": 19
+    },
+    {
+     "id": "build-it-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 20
+    },
+    {
+     "id": "monon-community-center-kidzone-childcare",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "monon-station-indoor-playground-monon-community-ce",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "simon-children-s-play-area-castleton-square",
+     "open": 2,
+     "status": "Open today",
+     "drive": 16
+    },
+    {
+     "id": "precision-fieldhouse-at-finch-creek",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "powerup-tots-zone",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 4
+    }
+   ]
+  },
+  {
+   "name": "library right now",
+   "who": [
+    "p"
+   ],
+   "what": "library",
+   "when": "now",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-12-30",
+   "minute": 660,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "anderson-public-library-lapel-branch",
+     "open": 2,
+     "status": "Open now",
+     "drive": 22
+    },
+    {
+     "id": "indianapolis-public-library-nora-branch",
+     "open": 2,
+     "status": "Open now",
+     "drive": 23
+    },
+    {
+     "id": "pendleton-community-public-library",
+     "open": 2,
+     "status": "Open now",
+     "drive": 28
+    },
+    {
+     "id": "carmel-clay-public-library-main-library",
+     "open": 2,
+     "status": "Open now",
+     "drive": 20
+    },
+    {
+     "id": "indianapolis-public-library-lawrence-branch",
+     "open": 2,
+     "status": "Open now",
+     "drive": 15
+    },
+    {
+     "id": "hamilton-east-public-library-noblesville-branch",
+     "open": 2,
+     "status": "Open now",
+     "drive": 16
+    },
+    {
+     "id": "indianapolis-public-library-fort-ben-branch",
+     "open": 2,
+     "status": "Open now",
+     "drive": 19
+    },
+    {
+     "id": "indianapolis-public-library-glendale-branch",
+     "open": 2,
+     "status": "Open now",
+     "drive": 23
+    },
+    {
+     "id": "vernon-township-public-library-mccordsville-openin",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 15
+    },
+    {
+     "id": "vernon-township-public-library-fortville",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 18
+    },
+    {
+     "id": "carmel-clay-public-library-joyce-winner-west-branc",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 26
+    },
+    {
+     "id": "hamilton-east-public-library-fishers-branch",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    }
+   ]
+  },
+  {
+   "name": "library right now, late evening",
+   "who": [
+    "t"
+   ],
+   "what": "library",
+   "when": "now",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-12-30",
+   "minute": 1215,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "vernon-township-public-library-mccordsville-openin",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 15
+    },
+    {
+     "id": "vernon-township-public-library-fortville",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 18
+    },
+    {
+     "id": "carmel-clay-public-library-joyce-winner-west-branc",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 26
+    },
+    {
+     "id": "hamilton-east-public-library-fishers-branch",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "westfield-washington-public-library",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    }
+   ]
+  },
+  {
+   "name": "library on MLK Day",
+   "who": [
+    "t"
+   ],
+   "what": "library",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2027-01-18",
+   "minute": 600,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "vernon-township-public-library-mccordsville-openin",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 15
+    },
+    {
+     "id": "vernon-township-public-library-fortville",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 18
+    },
+    {
+     "id": "anderson-public-library-lapel-branch",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 22
+    },
+    {
+     "id": "indianapolis-public-library-nora-branch",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    },
+    {
+     "id": "carmel-clay-public-library-joyce-winner-west-branc",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 26
+    },
+    {
+     "id": "pendleton-community-public-library",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 28
+    },
+    {
+     "id": "hamilton-east-public-library-fishers-branch",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "carmel-clay-public-library-main-library",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 20
+    },
+    {
+     "id": "indianapolis-public-library-lawrence-branch",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 15
+    },
+    {
+     "id": "hamilton-east-public-library-noblesville-branch",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "westfield-washington-public-library",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    },
+    {
+     "id": "indianapolis-public-library-fort-ben-branch",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 19
+    }
+   ]
+  },
+  {
+   "name": "museum on New Year’s Day",
+   "who": [
+    "g"
+   ],
+   "what": "museum-history",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2027-01-01",
+   "minute": 600,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "holliday-park-nature-center-habitat-hall",
+     "open": 2,
+     "status": "Open today",
+     "drive": 27
+    },
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "conner-prairie-animal-encounters-within-conner-pra",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    },
+    {
+     "id": "fishers-art-center",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "conner-prairie-youth-volunteering",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    },
+    {
+     "id": "carmel-clay-history-museum",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 20
+    },
+    {
+     "id": "museum-of-miniature-houses-and-other-collections",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 20
+    },
+    {
+     "id": "hamilton-county-museum-of-history-old-sheriff-s-re",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "noblesville-creates-formerly-nickel-plate-arts",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "fort-harrison-state-park-visitor-center-interpreti",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 19
+    },
+    {
+     "id": "great-american-songbook-foundation-songbook-galler",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 20
+    },
+    {
+     "id": "westfield-washington-historical-society-and-museum",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    }
+   ]
+  },
+  {
+   "name": "museum this week",
+   "who": [
+    "g",
+    "w"
+   ],
+   "what": "museum-history",
+   "when": "week",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-12-30",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "carmel-clay-history-museum",
+     "open": 2,
+     "status": "Open Wed, Sat, Sun",
+     "drive": 20
+    },
+    {
+     "id": "museum-of-miniature-houses-and-other-collections",
+     "open": 2,
+     "status": "Open Wed, Sat, Sun",
+     "drive": 20
+    },
+    {
+     "id": "indianapolis-art-center",
+     "open": 2,
+     "status": "Open Wed, Sat, Sun, Mon, Tue",
+     "drive": 25
+    },
+    {
+     "id": "holliday-park-nature-center-habitat-hall",
+     "open": 2,
+     "status": "Open every day",
+     "drive": 27
+    },
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open every day",
+     "drive": 21
+    },
+    {
+     "id": "hamilton-east-public-library-noblesville-branch",
+     "open": 2,
+     "status": "Open Wed, Thu, Sat, Sun, Mon, Tue",
+     "drive": 16
+    },
+    {
+     "id": "conner-prairie-animal-encounters-within-conner-pra",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    },
+    {
+     "id": "fishers-art-center",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "conner-prairie-youth-volunteering",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    },
+    {
+     "id": "hamilton-county-museum-of-history-old-sheriff-s-re",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "noblesville-creates-formerly-nickel-plate-arts",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "fort-harrison-state-park-visitor-center-interpreti",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 19
+    }
+   ]
+  },
+  {
+   "name": "museum this weekend",
+   "who": [
+    "p"
+   ],
+   "what": "museum-history",
+   "when": "weekend",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-12-30",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "museum-of-miniature-houses-and-other-collections",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 20
+    },
+    {
+     "id": "indianapolis-art-center",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 25
+    },
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 21
+    },
+    {
+     "id": "carmel-clay-history-museum",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 20
+    },
+    {
+     "id": "hamilton-east-public-library-noblesville-branch",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 16
+    },
+    {
+     "id": "holliday-park-nature-center-habitat-hall",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 27
+    },
+    {
+     "id": "conner-prairie-animal-encounters-within-conner-pra",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    },
+    {
+     "id": "fishers-art-center",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "hamilton-county-museum-of-history-old-sheriff-s-re",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "noblesville-creates-formerly-nickel-plate-arts",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "fort-harrison-state-park-visitor-center-interpreti",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 19
+    },
+    {
+     "id": "westfield-washington-historical-society-and-museum",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    }
+   ]
+  },
+  {
+   "name": "nature walk, Sunday evening, weekend",
+   "who": [
+    "t"
+   ],
+   "what": "nature-walk",
+   "when": "weekend",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2027-01-10",
+   "minute": 1140,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 21
+    },
+    {
+     "id": "cheeney-creek-natural-area-pond",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 8
+    },
+    {
+     "id": "ritchey-woods-nature-preserve",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 11
+    },
+    {
+     "id": "flat-fork-creek-park-mountain-bike-course-paved-co",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 14
+    },
+    {
+     "id": "potter-s-bridge-park",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 19
+    },
+    {
+     "id": "central-park-carmel-trails-and-boardwalk",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 21
+    },
+    {
+     "id": "central-park-monon-community-center-loops-carmel-l",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 21
+    },
+    {
+     "id": "coxhall-gardens",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 27
+    },
+    {
+     "id": "flat-fork-creek-park-treehouses-nature-play",
+     "open": 2,
+     "status": "Open Sat, Sun",
+     "drive": 14
+    },
+    {
+     "id": "geist-park-playground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 12
+    },
+    {
+     "id": "fort-harrison-state-park-playgrounds",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 18
+    },
+    {
+     "id": "cumberland-park-path",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 7
+    }
+   ]
+  },
+  {
+   "name": "museum on a date in the morning",
+   "who": [
+    "t"
+   ],
+   "what": "museum-history",
+   "when": "date",
+   "date": "2027-01-16",
+   "part": "am",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-12-30",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open Sat, Jan 16",
+     "drive": 21
+    },
+    {
+     "id": "carmel-clay-history-museum",
+     "open": 2,
+     "status": "Open Sat, Jan 16",
+     "drive": 20
+    },
+    {
+     "id": "holliday-park-nature-center-habitat-hall",
+     "open": 2,
+     "status": "Open Sat, Jan 16",
+     "drive": 27
+    },
+    {
+     "id": "hamilton-east-public-library-noblesville-branch",
+     "open": 2,
+     "status": "Open Sat, Jan 16",
+     "drive": 16
+    },
+    {
+     "id": "indianapolis-art-center",
+     "open": 2,
+     "status": "Open Sat, Jan 16",
+     "drive": 25
+    },
+    {
+     "id": "conner-prairie-animal-encounters-within-conner-pra",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    },
+    {
+     "id": "fishers-art-center",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "noblesville-creates-formerly-nickel-plate-arts",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "fort-harrison-state-park-visitor-center-interpreti",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 19
+    },
+    {
+     "id": "westfield-washington-historical-society-and-museum",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    },
+    {
+     "id": "pendleton-historical-museum",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 27
+    },
+    {
+     "id": "conner-prairie-youth-volunteering",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    }
+   ]
+  },
+  {
+   "name": "eat where they can play, rain",
+   "who": [
+    "p",
+    "g"
+   ],
+   "what": "eat-where-they-can-play",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": true,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "pinheads-and-alley-s-alehouse",
+     "open": 2,
+     "status": "Open today",
+     "drive": 8
+    },
+    {
+     "id": "simon-children-s-play-area-castleton-square",
+     "open": 2,
+     "status": "Open today",
+     "drive": 16
+    },
+    {
+     "id": "sun-king-brewing-fishers",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 6
+    },
+    {
+     "id": "sun-king-spirits-carmel-midtown",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 20
+    },
+    {
+     "id": "topgolf-fishers",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 7
+    },
+    {
+     "id": "daniel-s-vineyard-and-winery",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 11
+    },
+    {
+     "id": "bier-brewery-noblesville",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 14
+    },
+    {
+     "id": "mcdonald-s-8907-e-116th-st",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 7
+    },
+    {
+     "id": "chick-fil-a-hwy-37-and-146th-st",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    },
+    {
+     "id": "discovery-town-play-cafe",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 12
+    },
+    {
+     "id": "chick-fil-a-stony-creek-and-sr-37",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 14
+    },
+    {
+     "id": "urban-vines-winery-and-brewery",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 24
+    }
+   ]
+  },
+  {
+   "name": "playgrounds, cold day",
+   "who": [
+    "t"
+   ],
+   "what": "playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2027-01-09",
+   "minute": 581,
+   "badWeather": true,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "billericay-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "finch-creek-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "roy-g-holland-memorial-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "forest-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 18
+    },
+    {
+     "id": "simon-moon-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "harrison-thompson-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "federal-hill-commons-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 17
+    },
+    {
+     "id": "prather-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 12
+    },
+    {
+     "id": "meadowlark-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    }
+   ]
+  },
+  {
+   "name": "treat from Noblesville",
+   "who": [
+    "g"
+   ],
+   "what": "get-a-treat",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 40.0351,
+    "lon": -86.0023
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "urban-apples-cidery",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 21
+    },
+    {
+     "id": "alexander-s-on-the-square",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 4
+    },
+    {
+     "id": "eiffel-waffle-creamery",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 15
+    },
+    {
+     "id": "kilwins-fishers",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 15
+    },
+    {
+     "id": "handel-s-homemade-ice-cream-noblesville",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 13
+    },
+    {
+     "id": "sub-zero-nitrogen-ice-cream-carmel",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 19
+    },
+    {
+     "id": "handel-s-homemade-ice-cream-fishers",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 15
+    },
+    {
+     "id": "the-cake-bake-shop-carmel-city-center",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 20
+    },
+    {
+     "id": "handel-s-homemade-ice-cream-carmel",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 17
+    },
+    {
+     "id": "stella-s-ice-cream-westfield",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 17
+    },
+    {
+     "id": "melt-n-dip-fishers",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 14
+    },
+    {
+     "id": "bub-s-burgers-and-ice-cream-carmel",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 19
+    }
+   ]
+  },
+  {
+   "name": "swim in winter",
+   "who": [
+    "g"
+   ],
+   "what": "swim",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2027-01-09",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "fishers-community-center-aquatics",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "the-waterpark-at-the-monon-community-center",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "monon-station-indoor-playground-monon-community-ce",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "benjamin-harrison-ymca-pools",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 18
+    },
+    {
+     "id": "big-blue-swim-school-noblesville",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 9
+    },
+    {
+     "id": "broad-ripple-park-outdoor-pool",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 24
+    },
+    {
+     "id": "alvin-d-brown-memorial-swimming-pool",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 28
+    },
+    {
+     "id": "ascension-st-vincent-ymca-westfield-westfield-wash",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 25
+    },
+    {
+     "id": "sahm-park-aquatic-center",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 15
+    },
+    {
+     "id": "emler-swim-school-stony-creek-formerly-stony-creek",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 12
+    },
+    {
+     "id": "jordan-ymca-pools",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 22
+    }
+   ]
+  },
+  {
+   "name": "classes are nearest first",
+   "who": [
+    "p"
+   ],
+   "what": "classes",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "academy-of-dance-arts",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 4
+    },
+    {
+     "id": "fast-tigers-fishers-area-swimming-tigers-learn-to-",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 4
+    },
+    {
+     "id": "music-together-with-amanda",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 5
+    },
+    {
+     "id": "bach-to-rock-fishers",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 6
+    },
+    {
+     "id": "british-swim-school-livrite-fitness-fishers",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 7
+    },
+    {
+     "id": "courage-martial-arts-the-best-after-school-and-sum",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 7
+    },
+    {
+     "id": "deveau-s-school-of-gymnastics",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 7
+    },
+    {
+     "id": "fishers-elite-martial-arts-fishers-bjj-and-boxing",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 7
+    },
+    {
+     "id": "fishers-art-center",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "fishers-ymca",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "fuel-tank-at-fishers",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "big-blue-swim-school-noblesville",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 9
+    }
+   ]
+  },
+  {
+   "name": "worship, Lutheran",
+   "who": [
+    "p"
+   ],
+   "what": "worship",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "Lutheran",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "christ-the-savior-lutheran-church",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 4
+    },
+    {
+     "id": "journey-lutheran-ministries",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 4
+    },
+    {
+     "id": "cornerstone-lutheran-church-fishers-site",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 8
+    },
+    {
+     "id": "holy-cross-lutheran-church",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 12
+    },
+    {
+     "id": "servants-of-christ-lutheran-church",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 13
+    },
+    {
+     "id": "cornerstone-lutheran-church",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "christ-lutheran-church",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 17
+    },
+    {
+     "id": "cross-and-crown-lutheran-church",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 18
+    },
+    {
+     "id": "king-of-glory-lutheran-church",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 19
+    },
+    {
+     "id": "lord-of-life-lutheran-church",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 22
+    },
+    {
+     "id": "bethlehem-lutheran-church",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    },
+    {
+     "id": "spirit-of-joy-church-formerly-good-shepherd-luther",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    }
+   ]
+  },
+  {
+   "name": "camping",
+   "who": [
+    "g"
+   ],
+   "what": "camp",
+   "when": "week",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "white-river-campground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 26
+    },
+    {
+     "id": "indianapolis-koa-holiday",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 24
+    },
+    {
+     "id": "mystic-waters-family-campground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 24
+    },
+    {
+     "id": "mounds-state-park-campground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 35
+    },
+    {
+     "id": "s-and-h-campground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 28
+    },
+    {
+     "id": "muncie-rv-resort-formerly-timberline-family-campgr",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 40
+    },
+    {
+     "id": "jellystone-park-indianapolis-east",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 50
+    },
+    {
+     "id": "walnut-ridge-campground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 45
+    },
+    {
+     "id": "cornerstone-campground-and-retreat-center",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 60
+    },
+    {
+     "id": "summit-lake-state-park-campground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 60
+    }
+   ]
+  },
+  {
+   "name": "free only",
+   "who": [
+    "g"
+   ],
+   "what": "museum-history",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": true,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "holliday-park-nature-center-habitat-hall",
+     "open": 2,
+     "status": "Open today",
+     "drive": 27
+    },
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "hamilton-east-public-library-noblesville-branch",
+     "open": 2,
+     "status": "Open today",
+     "drive": 16
+    },
+    {
+     "id": "conner-prairie-youth-volunteering",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 10
+    },
+    {
+     "id": "hamilton-county-museum-of-history-old-sheriff-s-re",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 16
+    },
+    {
+     "id": "great-american-songbook-foundation-songbook-galler",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 20
+    },
+    {
+     "id": "westfield-washington-historical-society-and-museum",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 23
+    },
+    {
+     "id": "pendleton-historical-museum",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 27
+    },
+    {
+     "id": "museum-of-20th-century-warfare",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 19
+    }
+   ]
+  },
+  {
+   "name": "indoors and stroller",
+   "who": [
+    "t"
+   ],
+   "what": "library",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": true,
+   "stroller": true,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": []
+  },
+  {
+   "name": "within 15 minutes",
+   "who": [
+    "t"
+   ],
+   "what": "playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": 15,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "billericay-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "finch-creek-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "roy-g-holland-memorial-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "harrison-thompson-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "prather-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 12
+    },
+    {
+     "id": "olio-fields-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "flat-fork-creek-park-mountain-bike-course-paved-co",
+     "open": 2,
+     "status": "Open today",
+     "drive": 14
+    },
+    {
+     "id": "flat-fork-creek-park-treehouses-nature-play",
+     "open": 2,
+     "status": "Open today",
+     "drive": 14
+    },
+    {
+     "id": "brooks-school-park-playground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 5
+    },
+    {
+     "id": "fishers-agripark-nature-playground",
+     "open": 1,
+     "status": "Hours not confirmed, check before you go",
+     "drive": 12
+    }
+   ]
+  },
+  {
+   "name": "home by nap",
+   "who": [
+    "b",
+    "t"
+   ],
+   "what": "playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": 750,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "simon-moon-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "harrison-thompson-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "quaker-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 25
+    },
+    {
+     "id": "olio-fields-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "memorial-park-lapel",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "billericay-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "finch-creek-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "roy-g-holland-memorial-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "forest-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 18
+    },
+    {
+     "id": "federal-hill-commons-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 17
+    }
+   ]
+  },
+  {
+   "name": "never and recent",
+   "who": [
+    "t"
+   ],
+   "what": "playgrounds",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [
+    "billericay-park-playgrounds"
+   ],
+   "recent": [
+    "geist-waterfront-park-pirate-playground",
+    "finch-creek-park-playgrounds"
+   ],
+   "expected": [
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "roy-g-holland-memorial-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "forest-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 18
+    },
+    {
+     "id": "simon-moon-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "harrison-thompson-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "federal-hill-commons-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 17
+    },
+    {
+     "id": "prather-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 12
+    },
+    {
+     "id": "cool-creek-park-playground-and-nature-play-area",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "meadowlark-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "quaker-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 25
+    },
+    {
+     "id": "potter-s-bridge-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 19
+    },
+    {
+     "id": "olio-fields-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    }
+   ]
+  },
+  {
+   "name": "surprise me, summer",
+   "who": [
+    "t",
+    "g"
+   ],
+   "what": "surprise",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "indianapolis-public-library-nora-branch",
+     "open": 2,
+     "status": "Open today",
+     "drive": 23
+    },
+    {
+     "id": "billericay-park-playgrounds",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "billericay-park-splash-pad",
+     "open": 2,
+     "status": "Open today",
+     "drive": 4
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "prather-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 12
+    },
+    {
+     "id": "pinheads-and-alley-s-alehouse",
+     "open": 2,
+     "status": "Open today",
+     "drive": 8
+    },
+    {
+     "id": "carmel-clay-history-museum",
+     "open": 2,
+     "status": "Open today",
+     "drive": 20
+    },
+    {
+     "id": "holliday-park-nature-center-habitat-hall",
+     "open": 2,
+     "status": "Open today",
+     "drive": 27
+    },
+    {
+     "id": "pendleton-community-public-library",
+     "open": 2,
+     "status": "Open today",
+     "drive": 28
+    },
+    {
+     "id": "quaker-park-splash-park",
+     "open": 2,
+     "status": "Open today",
+     "drive": 25
+    },
+    {
+     "id": "indianapolis-public-library-lawrence-branch",
+     "open": 2,
+     "status": "Open today",
+     "drive": 15
+    }
+   ]
+  },
+  {
+   "name": "surprise me, winter rain",
+   "who": [
+    "p"
+   ],
+   "what": "surprise",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2027-01-09",
+   "minute": 581,
+   "badWeather": true,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [],
+   "expected": [
+    {
+     "id": "dig-dig-for-kids",
+     "open": 2,
+     "status": "Open today",
+     "drive": 7
+    },
+    {
+     "id": "fishers-community-center-indoor-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "geist-waterfront-park-pirate-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 10
+    },
+    {
+     "id": "fishers-community-center-action-zone-childcare",
+     "open": 2,
+     "status": "Open today",
+     "drive": 3
+    },
+    {
+     "id": "river-heritage-park-playground-everybody-s-playgro",
+     "open": 2,
+     "status": "Open today",
+     "drive": 13
+    },
+    {
+     "id": "carter-s-play-place",
+     "open": 2,
+     "status": "Open today",
+     "drive": 24
+    },
+    {
+     "id": "pinheads-and-alley-s-alehouse",
+     "open": 2,
+     "status": "Open today",
+     "drive": 8
+    },
+    {
+     "id": "founders-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 15
+    },
+    {
+     "id": "harrison-thompson-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 9
+    },
+    {
+     "id": "museum-of-miniature-houses-and-other-collections",
+     "open": 2,
+     "status": "Open today",
+     "drive": 20
+    },
+    {
+     "id": "anderson-public-library-lapel-branch",
+     "open": 2,
+     "status": "Open today",
+     "drive": 22
+    },
+    {
+     "id": "indianapolis-public-library-nora-branch",
+     "open": 2,
+     "status": "Open today",
+     "drive": 23
+    }
+   ]
+  },
+  {
+   "name": "surprise me, after recent picks",
+   "who": [
+    "g"
+   ],
+   "what": "surprise",
+   "when": "today",
+   "date": "",
+   "part": "",
+   "where": {
+    "lat": 39.9626,
+    "lon": -85.9702
+   },
+   "today": "2026-06-13",
+   "minute": 581,
+   "badWeather": false,
+   "faith": "",
+   "free": false,
+   "indoors": false,
+   "stroller": false,
+   "maxDrive": null,
+   "homeBy": null,
+   "never": [],
+   "recent": [
+    "billericay-park-playgrounds",
+    "geist-waterfront-park-pirate-playground",
+    "billericay-park-splash-pad",
+    "river-heritage-park-playground-everybody-s-playgro"
+   ],
+   "expected": [
+    {
+     "id": "flat-fork-creek-park-treehouses-nature-play",
+     "open": 2,
+     "status": "Open today",
+     "drive": 14
+    },
+    {
+     "id": "founders-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 15
+    },
+    {
+     "id": "pinheads-and-alley-s-alehouse",
+     "open": 2,
+     "status": "Open today",
+     "drive": 8
+    },
+    {
+     "id": "prather-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 12
+    },
+    {
+     "id": "meadowlark-park-playground",
+     "open": 2,
+     "status": "Open today",
+     "drive": 21
+    },
+    {
+     "id": "carmel-clay-history-museum",
+     "open": 2,
+     "status": "Open today",
+     "drive": 20
+    },
+    {
+     "id": "indianapolis-public-library-lawrence-branch",
+     "open": 2,
+     "status": "Open today",
+     "drive": 15
+    },
+    {
+     "id": "museum-of-miniature-houses-and-other-collections",
+     "open": 2,
+     "status": "Open today",
+     "drive": 20
+    },
+    {
+     "id": "indianapolis-public-library-fort-ben-branch",
+     "open": 2,
+     "status": "Open today",
+     "drive": 19
+    },
+    {
+     "id": "indianapolis-public-library-nora-branch",
+     "open": 2,
+     "status": "Open today",
+     "drive": 23
+    },
+    {
+     "id": "indianapolis-art-center",
+     "open": 2,
+     "status": "Open today",
+     "drive": 25
+    },
+    {
+     "id": "holliday-park-nature-center-habitat-hall",
+     "open": 2,
+     "status": "Open today",
+     "drive": 27
+    }
+   ]
+  }
+ ]
+}
