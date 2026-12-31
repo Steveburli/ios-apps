@@ -14,9 +14,9 @@ Minutes aren't listed per item: the items were built together.
 | P6 data updates | App side done. Site branch `fwk/app-data` (local, not uploaded) has `data/version.json` | `Updates.swift` | Sonnet |
 | P7 privacy, listing | Done. `privacy.html` on `fwk/app-data` (not uploaded) | `APP-STORE-LISTING.md` | Haiku, checked by Sonnet |
 | P8 checks | Done: build and 16 tests pass, 16 screenshots read against the spec | runs 52851953098, 52852441032 | Sonnet |
-| P9 TestFlight | Waiting for Steve's yes | | |
+| P9 TestFlight | Done: build 1 uploaded Dec 30 | run 52867162809 | |
 
-**READY FOR TESTFLIGHT**
+**BUILD 1 IS IN TESTFLIGHT**
 
 Not checked: opening with no connection on a real phone (the data is bundled and every network call may fail quietly, but it wasn't run offline), and tapping through both rounds by hand (the screenshot run drives both rounds through the app's own code).
 
@@ -31,6 +31,6 @@ Not checked: opening with no connection on a real phone (the data is bundled and
 
 ## For Steve
 
-- Say whether to send build 1 to TestFlight, and whether the App Store Connect app record exists.
+- Try build 1 on your phone, including in airplane mode.
 - Before submitting for review: upload `privacy.html`, and check Open-Meteo's log terms for the App Privacy answer.
 - Upload `data/version.json` together with the newer site data, never on its own.
