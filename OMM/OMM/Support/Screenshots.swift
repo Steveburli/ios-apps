@@ -5,7 +5,7 @@ import OMMKit
 /// each screen with sample data: home, quicklog, preset, workout, howto, weights,
 /// cardio, cardiotab, stretch, stretchtab, routine, complete, settings, pacedworkout,
 /// pacingsettings, extras (home with Quick Log, Going up and pacing on), welcome,
-/// resume or nextset. Nothing here runs in normal use.
+/// resume, nextset, timers, swim (planning one) or swimming. Nothing here runs in normal use.
 enum Screenshots {
     static let screen: String? = {
         let arguments = ProcessInfo.processInfo.arguments

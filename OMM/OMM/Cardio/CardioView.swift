@@ -4,13 +4,15 @@ import OMMKit
 
 /// A cardio session, opened from the Cardio tab. Pick what you're doing (its
 /// "Try a little more" goal shows), then either one steady countdown or an
-/// interval timer like the Norwegian 4x4 with spoken prompts. Afterwards a
+/// interval timer like the Norwegian 4x4 with spoken prompts, or a swim planned
+/// ahead that needs no buttons once it starts. Afterwards a
 /// short card logs what you did. Cardio is its own thing: it never runs
 /// inside a lifting workout (Steve, 2026-12-17).
 struct CardioView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case steady = "Steady"
         case intervals = "Intervals"
+        case swim = "Swim"
         var id: Self { self }
     }
 
@@ -24,11 +26,19 @@ struct CardioView: View {
     /// Minutes done, once the timer has stopped (finished or ended early).
     @State private var doneMinutes: Int?
     @State private var newPlan: IntervalPlan?
+    @State private var swimID: UUID = SwimPlan.steady30.id
+    @State private var editingSwim: SwimPlan?
+    /// Seconds to get in the water after pressing start.
+    @State private var lead = SwimPlan.leadChoices[0]
 
     private var runner: IntervalRunner { run.intervals }
 
     private var plan: IntervalPlan {
         store.allPlans.first { $0.id == planID } ?? .norwegian4x4
+    }
+
+    private var swim: SwimPlan {
+        store.allSwims.first { $0.id == swimID } ?? .steady30
     }
 
     private var isStarted: Bool {
@@ -47,13 +57,17 @@ struct CardioView: View {
                     .pickerStyle(.segmented)
                     .padding(4)
                     .background(Color.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    if mode == .intervals {
-                        intervalList
-                    } else {
-                        minutesCard
+                    switch mode {
+                    case .steady: minutesCard
+                    case .intervals: intervalList
+                    case .swim: swimList
                     }
                 }
-                activityCard
+                if mode == .swim {
+                    SwimCallsCard(plan: runner.swim ?? swim)
+                } else {
+                    activityCard
+                }
             }
             .padding(.horizontal, 12)
             .padding(.top, 8)
@@ -71,11 +85,23 @@ struct CardioView: View {
             if activity == nil, let kind = run.suggested {
                 activity = CardioTabView.activity(for: kind)
                 if kind == .hiit { mode = .intervals }
+                if kind == .swim { mode = .swim }
+            }
+            if Screenshots.screen == "swimming", runner.startedAt == nil {
+                mode = .swim
+                runner.start(.steady30, lead: 0, at: Date().addingTimeInterval(-500))
             }
             if Screenshots.screen == "intervals", runner.startedAt == nil {
                 mode = .intervals
                 activity = CardioActivity.named("Treadmill Walk or Jog")
                 runner.start(.norwegian4x4, at: Date().addingTimeInterval(-150))
+            }
+        }
+        .onChange(of: mode) { _, mode in
+            if mode == .swim {
+                activity = CardioActivity.named("Swimming")
+            } else if activity == CardioActivity.named("Swimming"), run.suggested != .swim {
+                activity = nil
             }
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -95,6 +121,16 @@ struct CardioView: View {
             }
             .environment(store)
         }
+    }
+
+    private var swimList: some View {
+        SwimPlanList(chosen: $swimID, lead: $lead) { editingSwim = $0 }
+            .sheet(item: $editingSwim) { plan in
+                SwimPlanEditor(plan: plan, isNew: !store.customSwims.contains { $0.id == plan.id }) { saved in
+                    swimID = saved.id
+                }
+                .environment(store)
+            }
     }
 
     private var header: some View {
@@ -120,9 +156,13 @@ struct CardioView: View {
     }
 
     private var headerDetail: String {
-        mode == .intervals
-            ? "\(plan.name): \(plan.totalMinutes) minutes with spoken prompts."
-            : "\(run.minutes) minutes. Pick any one and keep a steady pace."
+        switch mode {
+        case .steady: return "\(run.minutes) minutes. Pick any one and keep a steady pace."
+        case .intervals: return "\(plan.name): \(plan.totalMinutes) minutes with spoken prompts."
+        case .swim:
+            let swim = runner.swim ?? self.swim
+            return "\(swim.name): \(swim.totalMinutes) minutes. Start it once, then just listen."
+        }
     }
 
     private var minutesCard: some View {
@@ -301,7 +341,7 @@ struct CardioView: View {
                 Button("Skip Log") { model.finishCardio() }
                     .buttonStyle(SecondaryButtonStyle())
             } else if !isStarted {
-                Button(mode == .intervals ? "Start Intervals" : "Start Cardio") { start() }
+                Button(startTitle) { start() }
                     .buttonStyle(PrimaryButtonStyle())
                 Button("Back") { model.finishCardio() }
                     .buttonStyle(SecondaryButtonStyle())
@@ -312,11 +352,19 @@ struct CardioView: View {
         }
     }
 
+    private var startTitle: String {
+        switch mode {
+        case .steady: return "Start Cardio"
+        case .intervals: return "Start Intervals"
+        case .swim: return "Start in \(lead) Seconds"
+        }
+    }
+
     private func start() {
-        if mode == .intervals {
-            runner.start(plan)
-        } else {
-            run.startSteady()
+        switch mode {
+        case .steady: run.startSteady()
+        case .intervals: runner.start(plan)
+        case .swim: runner.start(swim, lead: lead)
         }
     }
 
@@ -351,6 +399,10 @@ struct CardioView: View {
     }
 
     private func segmentLabel(now: Date) -> String? {
+        if doneMinutes == nil, let swim = runner.swim {
+            if runner.secondsUntilStart(now: now) > 0 { return "GET IN THE WATER" }
+            return swim.position(at: runner.elapsed(now: now)).map { swim.parts[$0.index].line.uppercased() }
+        }
         guard doneMinutes == nil, let plan = runner.plan, let segment = runner.segment(now: now) else { return nil }
         let name = plan.label(for: segment.kind).uppercased()
         return segment.round > 0 ? "ROUND \(segment.round) OF \(plan.rounds) · \(name)" : name
@@ -366,9 +418,20 @@ struct CardioView: View {
 
     private func clock(now: Date) -> String {
         if doneMinutes != nil { return "0:00" }
+        if let swim = runner.swim {
+            let wait = runner.secondsUntilStart(now: now)
+            if wait > 0 { return Clock.string(wait) }
+            let elapsed = runner.elapsed(now: now)
+            return Clock.string((swim.position(at: elapsed)?.end ?? elapsed) - elapsed)
+        }
         if runner.startedAt != nil { return Clock.string(runner.secondsLeftInSegment(now: now)) }
         switch run.cardio.state {
-        case .idle: return Clock.string(mode == .intervals ? plan.totalSeconds : run.minutes * 60)
+        case .idle:
+            switch mode {
+            case .steady: return Clock.string(run.minutes * 60)
+            case .intervals: return Clock.string(plan.totalSeconds)
+            case .swim: return Clock.string(swim.totalSeconds)
+            }
         case .done: return "0:00"
         case .running: return Clock.string(run.cardio.secondsLeft(now: now) ?? 0)
         }
@@ -378,13 +441,21 @@ struct CardioView: View {
         if let minutes = doneMinutes {
             return minutes > 0 ? "Cardio done: \(minutes.counted("minute"))!" : "Cardio stopped"
         }
+        if let swim = runner.swim {
+            if runner.secondsUntilStart(now: now) > 0 { return "Put the phone down somewhere dry. You won't need it until the end." }
+            return "\(Clock.string(max(0, swim.totalSeconds - runner.elapsed(now: now)))) left in all. The voice keeps going if the phone locks."
+        }
         if let plan = runner.plan, runner.startedAt != nil {
             let left = max(0, plan.totalSeconds - runner.elapsed(now: now))
             return "\(Clock.string(left)) left in all. The voice keeps going if you lock the phone."
         }
         switch run.cardio.state {
         case .idle:
-            return mode == .intervals ? "Put your AirPods in, then tap Start Intervals" : "Tap Start Cardio when you're moving"
+            switch mode {
+            case .steady: return "Tap Start Cardio when you're moving"
+            case .intervals: return "Put your AirPods in, then tap Start Intervals"
+            case .swim: return "Turn the volume up, then press start and get in"
+            }
         case .running: return "Keep going — you can still talk, but only just"
         case .done: return "Cardio done!"
         }

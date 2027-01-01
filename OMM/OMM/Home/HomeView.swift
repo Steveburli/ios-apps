@@ -5,6 +5,7 @@ import OMMKit
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(CardioStore.self) private var store
+    @Environment(QuickTimerStore.self) private var timers
     @State private var confirmingReset = false
     @State private var confirmingNew = false
     /// Ticks each minute so the pacing card comes and goes with the clock.
@@ -23,6 +24,7 @@ struct HomeView: View {
                 } else if !model.recommendedGroups.isEmpty {
                     JumpInCard()
                 }
+                QuickTimerCard()
                 // The grid and Start come first; everything optional sits below.
                 Card(padding: 6) {
                     MuscleGrid()
@@ -61,6 +63,12 @@ struct HomeView: View {
         .sheet(isPresented: $model.showingSettings) {
             SettingsView()
                 .environment(model)
+                .environment(timers)
+        }
+        .sheet(isPresented: $model.showingTimers) {
+            TimersView()
+                .environment(timers)
+                .environment(store)
         }
         .sheet(isPresented: $model.showingPacingSettings) {
             PacingSettingsView()

@@ -2,10 +2,11 @@ import SwiftUI
 import OMMKit
 
 /// Settings (App HQ, 2026-12-08): the switches for Quick Log, Going up
-/// (2026-12-14) and Workday pacing, then Reset Program at the bottom. The switches all start off, and neither shows on the home screen until it's turned on
+/// (2026-12-14) and Workday pacing, the evening reminder to name timers, then Reset Program at the bottom. The switches all start off, and neither shows on the home screen until it's turned on
 /// and filled out. Turning Quick Log off keeps the presets saved.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(QuickTimerStore.self) private var timers
     @Environment(\.dismiss) private var dismiss
     @State private var presetSheet: AppModel.PresetSheet?
     @State private var showingPacing = false
@@ -17,6 +18,7 @@ struct SettingsView: View {
                 quickLogSection
                 goingUpSection
                 pacingSection
+                timerSection
                 resetSection
             }
             .resetProgramAlert(isPresented: $confirmingReset)
@@ -127,13 +129,26 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: Timers
+
+    private var timerSection: some View {
+        @Bindable var timers = timers
+        return Section {
+            Toggle("Remind me to name timers", isOn: $timers.reminds)
+        } header: {
+            Text("Timers")
+        } footer: {
+            Text("If you started a timer without a title, OMM reminds you once, at 8:30 that evening.")
+        }
+    }
+
     // MARK: Reset
 
     private var resetSection: some View {
         Section {
             Button("Reset Program", role: .destructive) { confirmingReset = true }
         } footer: {
-            Text("Starts the 28 groups over. Your presets, stretch routines and cardio log stay.")
+            Text("Starts the 28 groups over. Your presets, stretch routines, timers and cardio log stay.")
         }
     }
 

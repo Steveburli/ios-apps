@@ -123,6 +123,8 @@ final class AppModel {
         didSet { defaults.set(goingUpOn, forKey: Keys.goingUpOn) }
     }
     var showingSettings = false
+    /// The list of one-tap timers (`QuickTimerStore`).
+    var showingTimers = false
     /// The "How OMM works" card has been closed. It only shows before the first workout.
     private(set) var welcomeClosed: Bool {
         didSet { defaults.set(welcomeClosed, forKey: Keys.welcomeClosed) }
@@ -169,6 +171,7 @@ final class AppModel {
             goingUpOn = Screenshots.showsExtras
             welcomeClosed = false
             showingSettings = Screenshots.screen == "settings"
+            showingTimers = Screenshots.screen == "timers"
             durationMinutes = WorkoutPlan.defaultDuration
             cardioMinutes = Cardio.defaultMinutes
             stretchAfter = true
@@ -316,6 +319,9 @@ final class AppModel {
         case "intervals":
             // The cardio screen starts the Norwegian 4x4 itself when it appears.
             startCardio()
+        case "swim", "swimming":
+            // The cardio screen starts the sample swim itself for "swimming".
+            startCardio(suggested: .swim)
         case "cardiotab", "cardiolog":
             selection.clear()
             tab = .cardio
@@ -374,6 +380,7 @@ final class AppModel {
         routineSheet = nil
         showingSettings = false
         showingPacingSettings = false
+        showingTimers = false
         tab = .workout
         if resuming {
             resumeWorkout()
@@ -590,6 +597,20 @@ final class AppModel {
         program.markTrained(groupKeys: session.plan.groupKeys, at: now)
         save()
         isEnteringWeights = true
+    }
+
+    // MARK: One-tap timers
+
+    /// A tap on the evening "name your timers" reminder. Anything already on
+    /// screen comes first.
+    func openTimers() {
+        guard screen == .home, session == nil, !isEnteringWeights else { return }
+        presetSheet = nil
+        routineSheet = nil
+        showingSettings = false
+        showingPacingSettings = false
+        tab = .workout
+        showingTimers = true
     }
 
     // MARK: Cardio

@@ -12,7 +12,11 @@ import OMMKit
 @MainActor
 final class IntervalRunner {
     private(set) var plan: IntervalPlan?
+    /// The planned swim running, instead of `plan`.
+    private(set) var swim: SwimPlan?
+    /// When the first part starts. A swim's is a few seconds ahead, to get in the water.
     private(set) var startedAt: Date?
+    @ObservationIgnored private var total = 0
     private(set) var isDone = false
     /// Goes up at every new part. Drives the haptic.
     private(set) var changeCount = 0
@@ -28,7 +32,13 @@ final class IntervalRunner {
     func elapsed(now: Date) -> Int {
         guard let startedAt else { return 0 }
         let seconds = Int(now.timeIntervalSince(startedAt))
-        return min(max(0, seconds), plan?.totalSeconds ?? seconds)
+        return min(max(0, seconds), total)
+    }
+
+    /// Seconds until the first part, while a swim counts down to its start.
+    func secondsUntilStart(now: Date) -> Int {
+        guard let startedAt else { return 0 }
+        return max(0, Int(startedAt.timeIntervalSince(now).rounded(.up)))
     }
 
     func segment(now: Date) -> IntervalSegment? {
@@ -42,22 +52,34 @@ final class IntervalRunner {
     }
 
     func fraction(now: Date) -> Double {
-        guard let total = plan?.totalSeconds, total > 0 else { return 0 }
+        guard total > 0 else { return 0 }
         return Double(elapsed(now: now)) / Double(total)
     }
 
     func start(_ plan: IntervalPlan, at now: Date = Date()) {
-        stop()
+        begin(IntervalCue.cues(for: plan), total: plan.totalSeconds, at: now,
+              title: "Intervals done", body: "Nice work. Log your cardio next.")
         self.plan = plan
+    }
+
+    /// Starts a planned swim once `lead` seconds have passed.
+    func start(_ swim: SwimPlan, lead: Int, at now: Date = Date()) {
+        begin(swim.cues(lead: lead), total: swim.totalSeconds, at: now.addingTimeInterval(TimeInterval(lead)),
+              title: "Swim done", body: "Nice work. Dry off, then log your laps.")
+        self.swim = swim
+    }
+
+    /// Cue times are counted from `now`; a cue before it has a negative time.
+    private func begin(_ cues: [IntervalCue], total: Int, at now: Date, title: String, body: String) {
+        stop()
+        self.total = total
         startedAt = now
         isDone = false
         let quiet = Screenshots.isActive
         if !quiet {
             beginAudio()
-            RestNotifier.schedule(after: TimeInterval(plan.totalSeconds), title: "Intervals done",
-                                  body: "Nice work. Log your cardio next.")
+            RestNotifier.schedule(after: now.timeIntervalSinceNow + TimeInterval(total), title: title, body: body)
         }
-        let cues = IntervalCue.cues(for: plan)
         task = Task { [weak self] in
             for cue in cues {
                 let due = now.addingTimeInterval(TimeInterval(cue.at))
@@ -88,13 +110,15 @@ final class IntervalRunner {
         if startedAt != nil { RestNotifier.cancel() }
         endAudio()
         plan = nil
+        swim = nil
+        total = 0
         startedAt = nil
         isDone = false
     }
 
     /// Catches up after the app comes back from the background.
     func refresh(now: Date = Date()) {
-        if let plan, let startedAt, now.timeIntervalSince(startedAt) >= TimeInterval(plan.totalSeconds) {
+        if let startedAt, now.timeIntervalSince(startedAt) >= TimeInterval(total) {
             isDone = true
         }
     }

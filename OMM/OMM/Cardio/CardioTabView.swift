@@ -109,6 +109,10 @@ struct CardioTabView: View {
                     model.startCardio(suggested: pick)
                 }
                 .buttonStyle(PrimaryButtonStyle())
+                if pick != .swim {
+                    Button("Hands-free swim timer") { model.startCardio(suggested: .swim) }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
                 Button("Log cardio done on its own") {
                     store.logRequest = CardioStore.LogRequest(activity: pick.flatMap(Self.activity(for:)), minutes: 30)
                 }

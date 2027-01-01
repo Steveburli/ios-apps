@@ -22,6 +22,8 @@ final class CardioStore {
     /// Your own interval timers. The Norwegian 4x4 is built in and not in this list.
     private(set) var customPlans: [IntervalPlan]
     var logRequest: LogRequest?
+    /// Your own planned swims. The steady 30 minutes is built in and not in this list.
+    private(set) var customSwims: [SwimPlan]
     /// Weekly targets and the rotation for Today's pick.
     var goals: CardioGoals {
         didSet { if goals != oldValue { saveValue(goals, forKey: Self.goalsKey) } }
@@ -39,6 +41,7 @@ final class CardioStore {
     @ObservationIgnored private let defaults: UserDefaults
     private nonisolated static let logKey = "cardioLog.v1"
     private nonisolated static let plansKey = "intervalPlans.v1"
+    private nonisolated static let swimsKey = "swimPlans.v1"
     private nonisolated static let goalsKey = "cardioGoals.v1"
     private nonisolated static let raceKey = "triRace.v1"
 
@@ -47,6 +50,7 @@ final class CardioStore {
             self.defaults = UserDefaults(suiteName: "screenshots") ?? defaults
             log = Screenshots.sampleCardioLog()
             customPlans = [IntervalPlan(name: "Tabata", hard: 20, easy: 10, rounds: 8)]
+            customSwims = [SwimPlan(name: "Tuesday hard swim", parts: SwimPlan.intervalParts(minutes: 30))]
             goals = .attia
             race = TriRace(date: Date().addingTimeInterval(10 * 7 * 86_400), distance: .olympic)
             if Screenshots.screen == "cardiolog" {
@@ -67,6 +71,7 @@ final class CardioStore {
         } else {
             customPlans = []
         }
+        customSwims = Self.load([SwimPlan].self, key: Self.swimsKey, from: defaults) ?? []
         goals = Self.load(CardioGoals.self, key: Self.goalsKey, from: defaults) ?? .attia
         race = Self.load(TriRace.self, key: Self.raceKey, from: defaults)
     }
@@ -108,6 +113,56 @@ final class CardioStore {
     func deletePlan(_ plan: IntervalPlan) {
         customPlans.removeAll { $0.id == plan.id }
         savePlans()
+    }
+
+    // MARK: Planned swims
+
+    /// The built-in swim first, then your own.
+    var allSwims: [SwimPlan] {
+        [SwimPlan.steady30] + customSwims
+    }
+
+    func saveSwim(_ plan: SwimPlan) {
+        var plan = plan
+        plan.name = plan.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if plan.name.isEmpty { plan.name = "My swim" }
+        if let index = customSwims.firstIndex(where: { $0.id == plan.id }) {
+            customSwims[index] = plan
+        } else {
+            customSwims.append(plan)
+        }
+        saveValue(customSwims, forKey: Self.swimsKey)
+    }
+
+    func deleteSwim(_ plan: SwimPlan) {
+        customSwims.removeAll { $0.id == plan.id }
+        saveValue(customSwims, forKey: Self.swimsKey)
+    }
+
+    // MARK: One-tap timers
+
+    /// Keeps the log matching a timer tagged as cardio: added once it stops,
+    /// updated if its tag changes, and taken out when it's untagged. Safe to
+    /// repeat, since the entry shares the timer's id.
+    func sync(_ timer: QuickTimer) {
+        let existing = log.entries.first { $0.id == timer.id }
+        guard var entry = timer.cardioEntry else {
+            if existing != nil { removeEntry(id: timer.id) }
+            return
+        }
+        if let existing, existing.activity == entry.activity, existing.minutes == entry.minutes { return }
+        log.remove(id: timer.id)
+        // Minutes are the only number a timer has, so a goal in miles or laps isn't judged by it.
+        if let activity = CardioActivity.named(entry.activity), activity.measure == .minutes {
+            entry.goal = log.goal(for: activity)?.target
+        }
+        log.add(entry)
+        save()
+    }
+
+    func removeEntry(id: UUID) {
+        log.remove(id: id)
+        save()
     }
 
     private func save() {
