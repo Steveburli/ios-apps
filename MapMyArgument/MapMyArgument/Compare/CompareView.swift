@@ -64,7 +64,9 @@ struct CompareView: View {
                     stat(result.onlyTheirs.count, "reasons only \(them) gave")
                 }
 
-                if result.queue.isEmpty {
+                if result.queue.isEmpty, !objections.isEmpty {
+                    Notice(title: "You're about equally sure of every claim you share.", text: "There's still an objection to talk through, below.", tone: .good)
+                } else if result.queue.isEmpty {
                     Notice(title: "Nothing to argue about here.", text: "You agree on every claim you share.", tone: .good)
                 } else {
                     let i = min(index, result.queue.count - 1)

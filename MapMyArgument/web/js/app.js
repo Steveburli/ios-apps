@@ -767,6 +767,8 @@
         ${item.conflicts.map((cf) => `<div class="notice warn">${cf.side === "mine" ? esc(Them) + " doesn't trust " : esc(me) + (me === "You" ? " don't" : " doesn't") + " trust "}${esc(M.kindLabel(cf.kind).toLowerCase())}s, and this rests on one. Is there a source you both trust?</div>`).join("")}
         ${res.queue.length > 1 ? `<div class="row"><button data-action="queue-prev" ${i === 0 ? "disabled" : ""}>Previous</button><button class="primary" data-action="queue-next" ${i >= res.queue.length - 1 ? "disabled" : ""}>Next disagreement</button></div>` : ""}
       </section>`;
+    } else if (objections.length) {
+      s += `<div class="notice good"><strong>You're about equally sure of every claim you share.</strong><span>There's still an objection to talk through, below.</span></div>`;
     } else {
       s += `<div class="notice good"><strong>Nothing to argue about here.</strong><span>You agree on every claim you share.</span></div>`;
     }
