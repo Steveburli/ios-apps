@@ -70,18 +70,23 @@ From the Dec 10 committee review's top fixes 1 to 3, plus Steve's picks (website
 - **Saved maps** are kept per web address, so the forwarding page sends them along: `#moved=<packed store>&then=<old hash>`. `web/js/move.js` packs, reads and merges; `moveIn` in `app.js` saves them once (`moved` in the store), so a map deleted at the new address doesn't come back. They're added by themselves only when the browser says the visitor came from the old site; otherwise the home page asks.
 - **Uploading a change** (after Steve says yes): commit, `git archive --format=zip HEAD:MapMyArgument/web . ':(exclude)tests'`, then Bluehost → Websites → Map My Argument → Files & Access → File Manager: upload to `~/mma-upload` and extract into the folder above.
 
-## Next up (planned 2026-12-03, not started)
+## Friends object to a claim (2027-01-01)
 
-1. **Friends push back, not just rate.** In the rating flow (web `js/app.js` `viewRate` step 1, app `Compare/RateFlow.swift`), let the friend object to any claim: an optional text, plus chips for common fallacies that fill in the start of it. Store each objection as a counter on that claim in the friend's rating map (`receive()` / `Store.receive` currently clears counters, which is fine; the friend adds new ones). In the comparison (web `viewCompare`, app `CompareView`), show their objections on the matched claims, and when it's my own map (`canAdopt`) offer "Add to my map as a counter-argument", which appends an unanswered counter (strength 3, skip duplicates by text) to my claim. No engine change, so the shared fixtures stay as they are. Put the fallacy list in `web/js/catalog.js` as `FALLACIES` and extend `tools/gen-swift-catalog.mjs` to write `Catalog.fallacies`:
-   - Cherry-picked: This only counts the facts that agree.
-   - Correlation, not causation: Two things happening together doesn't mean one causes the other.
-   - Just an anecdote: One story isn't a trend.
-   - Appeal to authority: Someone important saying so isn't evidence.
-   - Slippery slope: It doesn't follow that one step leads all the way to the worst case.
-   - Straw man: That argues against a weaker version of the other side.
-   - False choice: There are more than two options here.
-   - Circular: This assumes what it's trying to prove.
+While rating, each claim has Object to this: the friend's own words, with the common fallacies as chips (`FALLACIES` in
+`web/js/catalog.js`, `Catalog.fallacies`). A chip puts its sentence at the start, swaps or comes off, and keeps what they typed.
+
+- An objection is the one counter on that claim in the friend's rating (strength 3, unanswered), so share codes didn't change.
+- `objections(owner, rating)` in `engine.js` and `Objection.list` in `Objection.swift` line them up. Only a rating of that
+  exact map (`basedOn`) counts; a map built separately has counters against its own claims, which aren't objections to yours.
+- On your own map (`canAdopt`), each can be added as an unanswered counter-argument; one with the same words is skipped.
+- So a claim can have several counters now, and both editors show them all. Find one by id, never by position.
+
+## Next up
+
+1. **Readable at any size** (committee Top fix 4, open in the app): tower labels at real size, text that follows the iPhone's
+   size setting, darker STRAINED and SAGGING badges, Reduce Motion. The website has Reduce Motion, but small tower labels.
 2. **App Store listing**: `MapMyArgument/APP-STORE-LISTING.md` in the same format as `MutualSwipe/APP-STORE-LISTING.md` (name with backups, subtitle, promotional text, description, keywords, privacy answers: no data collected, What to Test).
+
 ## Ideas not built yet
 
 - Public polling: "how strong is this from the perspective of others", filtered by group. Needs a server to collect ratings.
