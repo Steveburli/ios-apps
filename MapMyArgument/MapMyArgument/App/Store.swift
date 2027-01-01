@@ -307,6 +307,17 @@ final class Store {
         return n
     }
 
+    /// Puts a friend's objection on my claim as a counter-argument I haven't answered yet.
+    func add(_ objection: Objection) {
+        guard var comparison, comparison.canAdopt,
+              Objection.list(owner: comparison.mine, rating: comparison.theirs)
+                .contains(where: { $0.claim == objection.claim && $0.text == objection.text && !$0.known }),
+              let i = comparison.mine.index(of: objection.claim) else { return }
+        comparison.mine.claims[i].counters.append(Counter(text: objection.text))
+        upsert(comparison.mine)
+        self.comparison = comparison
+    }
+
     func adopt(_ claimID: String) {
         guard var comparison, comparison.canAdopt,
               var claim = comparison.theirs.claims.first(where: { $0.id == claimID }) else { return }

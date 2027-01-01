@@ -161,6 +161,32 @@ function asSent(m) {
     claims: m.claims.map((c) => ({ ...c, sources: c.sources.map((s) => ({ ...s, id: "" })), counters: c.counters.map((x) => ({ ...x, id: "" })) })) };
 }
 
+test("a friend's objections line up with the claims they're about", () => {
+  const mine = M.normalize({ id: "m", claims: [
+    { id: "a", text: "A", counters: [{ text: "Already there" }] }, { id: "b", text: "B" }, { id: "c", text: "C" },
+  ] });
+  const rating = M.decodeMap(M.encodeMap({ id: "r", basedOn: "m", claims: [
+    { id: "b", text: "B", counters: [{ text: " One story isn't a trend. " }] },
+    { id: "a", text: "A", counters: [{ text: "already there" }] },
+    { id: "c", text: "C", counters: [{ text: "  " }] },
+    { id: "own", text: "Mine", counters: [{ text: "Not about your map" }] },
+  ] }));
+  assert.deepEqual(M.objections(mine, rating), [
+    { claim: "a", text: "already there", known: true }, { claim: "b", text: "One story isn't a trend.", known: false },
+  ]);
+  assert.deepEqual(M.objections(mine, { ...rating, basedOn: "" }), []);
+});
+
+test("a fallacy starts an objection, swaps and comes off without losing their words", () => {
+  const [one, two] = C.FALLACIES;
+  let t = M.toggleFallacy("my point", one, C.FALLACIES);
+  assert.equal(t, `${one.label}: ${one.text} my point`);
+  assert.equal(M.fallacyOf(t, C.FALLACIES).id, one.id);
+  t = M.toggleFallacy(t, two, C.FALLACIES);
+  assert.equal(t, `${two.label}: ${two.text} my point`);
+  assert.equal(M.toggleFallacy(t, two, C.FALLACIES), "my point");
+});
+
 test("share codes round-trip, including non-English text", () => {
   const m = M.normalize({ ...C.EXAMPLE, thesis: "Café ☕ means “coffee”" });
   const back = M.decodeMap("Here's my map: https://example.com/#m=" + M.encodeMap(m) + " (from the app)");

@@ -485,7 +485,14 @@
         "lean": "neutral"
        }
       ],
-      "counters": [],
+      "counters": [
+       {
+        "id": "sam-x1",
+        "text": "Cherry-picked: This only counts the facts that agree. What about the plants that were canceled halfway?",
+        "strength": 3,
+        "answered": false
+       }
+      ],
       "disputedBy": [],
       "link": ""
      },
@@ -544,7 +551,7 @@
    "world": [],
    "expect": {
     "evaluate": {
-     "score": 0.164947,
+     "score": 0.138281,
      "grade": "toppled",
      "lean": -3.814737,
      "weight": 20,
@@ -562,8 +569,8 @@
       ],
       "headInClouds": false,
       "clouds": 0,
-      "cherryPicking": true,
-      "unansweredCounters": 0
+      "cherryPicking": false,
+      "unansweredCounters": 1
      },
      "claims": {
       "ex-carbon": {
@@ -593,8 +600,8 @@
        "depth": 0
       },
       "ex-cost": {
-       "strength": 0.2016,
-       "stability": 0.224,
+       "strength": 0.1056,
+       "stability": 0.117333,
        "status": "failing",
        "tier": "I",
        "sourceCount": 1,
@@ -2798,7 +2805,14 @@
         "lean": "neutral"
        }
       ],
-      "counters": [],
+      "counters": [
+       {
+        "id": "sam-x1",
+        "text": "Cherry-picked: This only counts the facts that agree. What about the plants that were canceled halfway?",
+        "strength": 3,
+        "answered": false
+       }
+      ],
       "disputedBy": [],
       "link": ""
      },

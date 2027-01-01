@@ -43,7 +43,7 @@ struct ClaimForm: View {
             get: { claim.wrappedValue.counters.first?.text ?? "" },
             set: { text in
                 var c = claim.wrappedValue
-                if text.isEmpty {
+                if text.isEmpty, c.counters.count < 2 {
                     c.counters = []
                 } else if c.counters.isEmpty {
                     c.counters = [Counter(text: text)]
@@ -52,6 +52,34 @@ struct ClaimForm: View {
                 }
                 claim.wrappedValue = c
             })
+    }
+
+    /// One counter-argument, found by id so removing another never points at the wrong one.
+    func counter(_ id: String) -> Binding<Counter> {
+        Binding(
+            get: { claim.wrappedValue.counters.first { $0.id == id } ?? Counter(id: id) },
+            set: { new in
+                var c = claim.wrappedValue
+                guard let i = c.counters.firstIndex(where: { $0.id == id }) else { return }
+                c.counters[i] = new
+                claim.wrappedValue = c
+            })
+    }
+
+    @ViewBuilder func counterDetails(_ id: String) -> some View {
+        Picker("How strong is it?", selection: counter(id).strength) {
+            ForEach(1...5, id: \.self) { Text("\($0)").tag($0) }
+        }
+        .pickerStyle(.segmented)
+        Toggle("I have an answer to it", isOn: counter(id).answered)
+    }
+
+    /// A point emptied while there are others stays put while you type, then goes when you leave.
+    func dropBlankCounters() {
+        let blank: (Counter) -> Bool = { $0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        if claim.wrappedValue.counters.contains(where: blank) {
+            claim.wrappedValue.counters.removeAll(where: blank)
+        }
     }
 
     var body: some View {
@@ -140,15 +168,24 @@ struct ClaimForm: View {
 
             Section {
                 TextField("What would someone who disagrees say?", text: counterText, axis: .vertical)
-                if !claim.wrappedValue.counters.isEmpty {
-                    Picker("How strong is it?", selection: claim.counters[0].strength) {
-                        ForEach(1...5, id: \.self) { Text("\($0)").tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    Toggle("I have an answer to it", isOn: claim.counters[0].answered)
+                if let first = claim.wrappedValue.counters.first {
+                    counterDetails(first.id)
                 }
             } header: {
                 Text("The strongest point against it")
+            }
+
+            // Objections added from friends' answers.
+            ForEach(claim.wrappedValue.counters.dropFirst()) { extra in
+                Section {
+                    TextField("What would someone who disagrees say?", text: counter(extra.id).text, axis: .vertical)
+                    counterDetails(extra.id)
+                    Button("Remove this point", role: .destructive) {
+                        claim.wrappedValue.counters.removeAll { $0.id == extra.id }
+                    }
+                } header: {
+                    Text("Another point against it")
+                }
             }
 
             Section {
@@ -185,6 +222,7 @@ struct ClaimForm: View {
                 }
             }
         }
+        .onDisappear(perform: dropBlankCounters)
         .navigationTitle(isSub ? "Supporting point" : "Reason")
         .navigationBarTitleDisplayMode(.inline)
     }

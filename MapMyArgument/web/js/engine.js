@@ -604,6 +604,37 @@
     };
   }
 
+  // ---------------------------------------------------------------- objections
+
+  const sameText = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+  /**
+   * What someone who rated a map said against its claims, in the map's order. They're kept as
+   * counters in the rating. `known` means the owner's claim already has that counter-argument.
+   * A map built separately isn't a rating, so its counters aren't objections to this one.
+   */
+  function objections(owner, rating) {
+    if (!rating.basedOn || rating.basedOn !== owner.id) return [];
+    return owner.claims.flatMap((c) => {
+      const rated = rating.claims.find((r) => r.id === c.id);
+      return (rated ? rated.counters || [] : []).filter((x) => x.text.trim()).map((x) => ({
+        claim: c.id, text: x.text.trim(), known: (c.counters || []).some((k) => sameText(k.text, x.text)),
+      }));
+    });
+  }
+
+  const starter = (f) => f.label + ": " + f.text;
+
+  /** Which fallacy an objection starts with, if any. */
+  function fallacyOf(text, fallacies) { return fallacies.find((f) => text.trimStart().startsWith(starter(f))) || null; }
+
+  /** Starts an objection with a fallacy, swaps the one it starts with, or takes it off again. What they typed stays. */
+  function toggleFallacy(text, fallacy, fallacies) {
+    const had = fallacyOf(text, fallacies);
+    const rest = had ? text.trimStart().slice(starter(had).length).trimStart() : text.trimStart();
+    return had && had.id === fallacy.id ? rest : starter(fallacy) + " " + rest;
+  }
+
   // ---------------------------------------------------------------- share codes
 
   // MMA2 is what both apps write: the map without its defaults, packed with DEFLATE.
@@ -713,7 +744,7 @@
   const MMA = {
     SOURCE_KINDS, LEANS, TRUST, FAMILIARITY, PERSPECTIVES, STATUS, GRADES, K,
     evaluate, evaluateIn, linkScores, windTest, earthquakeTest, combat, combatLines, knowledgeReport,
-    compare, similarity, encodeMap, decodeMap, normalize, newId, demand, kindLabel, short,
+    compare, objections, fallacyOf, toggleFallacy, similarity, encodeMap, decodeMap, normalize, newId, demand, kindLabel, short,
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = MMA;
