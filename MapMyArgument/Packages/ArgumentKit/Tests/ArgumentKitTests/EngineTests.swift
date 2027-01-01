@@ -134,6 +134,35 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(map.claims[0].disputedBy, ["skeptic"])
     }
 
+    func testObjectionsLineUpWithTheirClaims() throws {
+        let mine = ArgumentMap(id: "m", claims: [
+            Claim(id: "a", text: "A", counters: [Counter(text: "Already there")]), Claim(id: "b", text: "B"), Claim(id: "c", text: "C"),
+        ])
+        var rating = try ShareCode.decode(ShareCode.encode(ArgumentMap(id: "r", basedOn: "m", claims: [
+            Claim(id: "b", text: "B", counters: [Counter(text: " One story isn't a trend. ")]),
+            Claim(id: "a", text: "A", counters: [Counter(text: "already there")]),
+            Claim(id: "c", text: "C", counters: [Counter(text: "  ")]),
+            Claim(id: "own", text: "Mine", counters: [Counter(text: "Not about your map")]),
+        ])))
+        XCTAssertEqual(Objection.list(owner: mine, rating: rating), [
+            Objection(claim: "a", text: "already there", known: true),
+            Objection(claim: "b", text: "One story isn't a trend.", known: false),
+        ])
+        rating.basedOn = ""
+        XCTAssertEqual(Objection.list(owner: mine, rating: rating), [])
+        XCTAssertEqual(Objection.list(owner: Catalog.example, rating: Catalog.exampleFriend).count, 1)
+    }
+
+    func testFallacyStartsSwapsAndComesOff() {
+        let one = Catalog.fallacies[0], two = Catalog.fallacies[1]
+        var text = one.toggled(in: "my point")
+        XCTAssertEqual(text, "\(one.label): \(one.text) my point")
+        XCTAssertEqual(Fallacy.starting(text), one)
+        text = two.toggled(in: text)
+        XCTAssertEqual(text, "\(two.label): \(two.text) my point")
+        XCTAssertEqual(two.toggled(in: text), "my point")
+    }
+
     func testCatalogLoads() {
         XCTAssertEqual(Catalog.example.claims.count, 5)
         XCTAssertEqual(Catalog.exampleFriend.claims.count, 6)

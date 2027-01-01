@@ -88,9 +88,11 @@ enum Screenshots {
             theirs.author = "Sam"
             store.name = "Jordan"
             _ = try? store.receive(ShareCode.encode(theirs))
+            store.rating?.step = 1
+            store.rating?.mine.claims[0].counters = [Counter(text: Catalog.fallacies[2].toggled(in: "My camping spork is great."))]
             store.path = [.rate]
         case "compare":
-            store.comparison = Comparison(mine: Catalog.example, theirs: Catalog.exampleFriend, meLabel: "You", canAdopt: false)
+            store.comparison = Comparison(mine: Catalog.example, theirs: Catalog.exampleFriend, meLabel: "You", canAdopt: true)
             store.path = [.compare]
         case "how":
             store.path = [.how]

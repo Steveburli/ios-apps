@@ -92,7 +92,7 @@ struct RateFlow: View {
 
     func claims(_ theirs: ArgumentMap) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("For each claim: how sure are you it's true, and how much do you know about it?")
+            Text("For each claim: how sure are you it's true, and how much do you know about it? If something's wrong with it, say what.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
             ForEach(theirs.outline) { item in
@@ -105,6 +105,7 @@ struct RateFlow: View {
                     }
                     ConfidenceSlider(value: rating.claim(item.claim.id).confidence)
                     FamiliarityPicker(value: rating.claim(item.claim.id).familiarity)
+                    ObjectionBox(claim: rating.claim(item.claim.id), label: item.label)
                 }
                 .padding(.vertical, 6)
                 Divider()
@@ -142,6 +143,68 @@ struct RateFlow: View {
                 TextField("First name is fine", text: $store.name)
                     .textFieldStyle(.roundedBorder)
             }
+        }
+    }
+}
+
+/// A friend's objection to one claim: their words, with common fallacies to start from.
+/// It's kept as the one counter on that claim in their rating. Closed until they want it.
+struct ObjectionBox: View {
+    @Binding var claim: Claim
+    let label: String
+    @State private var open = false
+    @FocusState private var typing: Bool
+
+    var text: Binding<String> {
+        Binding(
+            get: { claim.counters.first?.text ?? "" },
+            set: { new in
+                let blank = new.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                if blank {
+                    claim.counters = []
+                } else if claim.counters.isEmpty {
+                    claim.counters = [Counter(text: String(new.prefix(500)))]
+                } else {
+                    claim.counters[0].text = String(new.prefix(500))
+                }
+            })
+    }
+
+    var body: some View {
+        if open || !claim.counters.isEmpty {
+            let chosen = Fallacy.starting(text.wrappedValue)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("What's wrong with it?").font(.subheadline.weight(.semibold))
+                FlowLayout {
+                    ForEach(Catalog.fallacies) { fallacy in
+                        Chip(text: fallacy.label, selected: chosen == fallacy) {
+                            open = true
+                            text.wrappedValue = fallacy.toggled(in: text.wrappedValue)
+                        }
+                        .accessibilityHint(fallacy.text)
+                    }
+                }
+                TextField("Pick a common problem above, or use your own words", text: text, axis: .vertical)
+                    .lineLimit(2...8)
+                    .textFieldStyle(.roundedBorder)
+                    .focused($typing)
+                    .accessibilityLabel("What's wrong with claim \(label)?")
+                    .onChange(of: typing) { if typing { open = true } }
+                Button("Remove my objection", role: .destructive) {
+                    typing = false
+                    claim.counters = []
+                    open = false
+                }
+                .font(.footnote.weight(.semibold))
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.sunk, in: RoundedRectangle(cornerRadius: Theme.radius))
+        } else {
+            Button("Object to this") { open = true }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: 44)
+                .accessibilityLabel("Object to claim \(label)")
         }
     }
 }

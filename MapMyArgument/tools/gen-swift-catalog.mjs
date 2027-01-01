@@ -36,6 +36,11 @@ for (const g of C.TOPICS) {
 }
 out += `    ]
 
+    /// Common ways an argument goes wrong. Tapping one starts a friend's objection to a claim.
+    public static let fallacies: [Fallacy] = [
+${C.FALLACIES.map((f) => `        Fallacy(id: ${swiftString(f.id)}, label: ${swiftString(f.label)}, text: ${swiftString(f.text)}),`).join("\n")}
+    ]
+
     /// The example on the home screen: a nuclear power argument with the usual soft spots.
     public static let example: ArgumentMap = decode(exampleJSON)
 

@@ -147,7 +147,7 @@
       { id: "ex-cost", parent: null, importance: 5, confidence: 10, familiarity: 4, cloud: false, votes: 0,
         text: EXAMPLE.claims[2].text,
         sources: [{ id: "sam-s1", title: "Utility filings on the Vogtle expansion", url: "", kind: "government", lean: "neutral" }],
-        counters: [], disputedBy: [] },
+        counters: [{ id: "sam-x1", text: "Cherry-picked: This only counts the facts that agree. What about the plants that were canceled halfway?", strength: 3, answered: false }], disputedBy: [] },
       { id: "ex-waste", parent: null, importance: 3, confidence: 30, familiarity: 2, cloud: false, votes: 0,
         text: EXAMPLE.claims[3].text, sources: [], counters: [], disputedBy: [] },
       { id: "ex-onkalo", parent: "ex-waste", importance: 3, confidence: 75, familiarity: 3, cloud: false, votes: 0,
@@ -159,7 +159,19 @@
     ],
   };
 
-  const CATALOG = { TOPICS, EXAMPLE, EXAMPLE_FRIEND };
+  // Common ways an argument goes wrong. Tapping one starts a friend's objection to a claim.
+  const FALLACIES = [
+    { id: "cherry", label: "Cherry-picked", text: "This only counts the facts that agree." },
+    { id: "correlation", label: "Correlation, not causation", text: "Two things happening together doesn't mean one causes the other." },
+    { id: "anecdote", label: "Just an anecdote", text: "One story isn't a trend." },
+    { id: "authority", label: "Appeal to authority", text: "Someone important saying so isn't evidence." },
+    { id: "slope", label: "Slippery slope", text: "It doesn't follow that one step leads all the way to the worst case." },
+    { id: "strawman", label: "Straw man", text: "That argues against a weaker version of the other side." },
+    { id: "choice", label: "False choice", text: "There are more than two options here." },
+    { id: "circular", label: "Circular", text: "This assumes what it's trying to prove." },
+  ];
+
+  const CATALOG = { TOPICS, EXAMPLE, EXAMPLE_FRIEND, FALLACIES };
   if (typeof module !== "undefined" && module.exports) module.exports = CATALOG;
   root.MMA_CATALOG = CATALOG;
 })(typeof globalThis !== "undefined" ? globalThis : this);

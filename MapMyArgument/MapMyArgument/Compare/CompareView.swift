@@ -23,6 +23,9 @@ struct CompareView: View {
         let me = cmp.meLabel
         let them = cmp.theirs.author.isEmpty ? "Your friend" : cmp.theirs.author
         let labels = cmp.mine.labels
+        // I'm the one who objected when this is my rating of their map.
+        let objections = cmp.reply ? Objection.list(owner: cmp.theirs, rating: cmp.mine)
+                                   : Objection.list(owner: cmp.mine, rating: cmp.theirs)
         let mineByID = Dictionary(cmp.mine.claims.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let theirsByID = Dictionary(cmp.theirs.claims.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
@@ -74,6 +77,9 @@ struct CompareView: View {
                             side(me, item.myConfidence, mineByID[item.mine])
                             side(them, item.theirConfidence, theirsByID[item.theirs])
                         }
+                        ForEach(Array(objections.filter { $0.claim == item.mine }.enumerated()), id: \.offset) { _, objection in
+                            Notice(title: cmp.reply ? "You object" : "\(them) objects", text: objection.text)
+                        }
                         Text(prompt(item.kind)).font(.subheadline)
                         ForEach(Array(item.conflicts.enumerated()), id: \.offset) { _, conflict in
                             Notice(title: "Different trust",
@@ -92,6 +98,10 @@ struct CompareView: View {
                             }
                         }
                     }
+                }
+
+                if !objections.isEmpty {
+                    objectionCard(objections, cmp, them: them, labels: labels, texts: mineByID.mapValues(\.text))
                 }
 
                 Card {
@@ -165,6 +175,38 @@ struct CompareView: View {
         .background(Theme.bg)
         .navigationTitle("Compare")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// What the person who rated the map said against its claims. On my own map, each can be added.
+    func objectionCard(_ objections: [Objection], _ cmp: Comparison, them: String, labels: [String: String], texts: [String: String]) -> some View {
+        Card {
+            Text(cmp.reply ? "Your objections" : "What \(them) objects to").font(.headline)
+            if cmp.canAdopt {
+                Text("Add one to your map and it weakens that claim until you edit the claim and mark that you have an answer.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
+            }
+            ForEach(Array(objections.enumerated()), id: \.offset) { _, objection in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(labels[objection.claim] ?? "")  \(Engine.short(texts[objection.claim] ?? "", 90))")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                    Text(objection.text).font(.subheadline)
+                    if cmp.canAdopt {
+                        if objection.known {
+                            Text("On your map").font(.footnote).foregroundStyle(Theme.muted)
+                        } else {
+                            Button("Add to my map as a counter-argument") { store.add(objection) }
+                                .font(.footnote.weight(.semibold))
+                                .frame(minHeight: 44)
+                        }
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Divider()
+            }
+        }
     }
 
     func stanceWord(_ s: Stance) -> String {

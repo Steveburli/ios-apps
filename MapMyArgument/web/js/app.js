@@ -48,7 +48,7 @@
     view: "home", step: store.draftStep || 0, draft: store.draft, current: store.last,
     editing: null, editPart: "position", confirmDelete: false, askFresh: false,
     testing: false, run: 0, testNote: null, dialogue: [],
-    compare: null, queueIndex: 0, rate: store.rates[0] || null, answer: null, moving: null, codeError: "", linkError: "", homeTest: false,
+    compare: null, queueIndex: 0, objecting: {}, rate: store.rates[0] || null, answer: null, moving: null, codeError: "", linkError: "", homeTest: false,
   };
 
   const example = M.normalize(C.EXAMPLE);
@@ -286,14 +286,17 @@
           `</select><span class="hint">Build a belief system: this reason is held up by that whole map, and stress tests shake it too.</span></div>`;
       }
       s += `<label class="row"><input type="checkbox" data-input="cloud" data-id="${esc(claim.id)}" ${claim.cloud ? "checked" : ""}> I don't have evidence for this. I just believe it.</label>`;
-      const counter = claim.counters[0];
-      s += `<div class="field"><label for="ct-${esc(claim.id)}">The strongest point against it</label>` +
-        `<input type="text" id="ct-${esc(claim.id)}" data-input="counter-text" data-id="${esc(claim.id)}" value="${esc(counter ? counter.text : "")}" placeholder="What would someone who disagrees say? (optional)">`;
-      if (counter && counter.text.trim()) {
-        s += `<div class="row"><span class="hint">How strong is it?</span>${seg("counter-strength", claim.id, [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"]], counter.strength)}` +
-          `<label class="row"><input type="checkbox" data-input="counter-answered" data-id="${esc(claim.id)}" ${counter.answered ? "checked" : ""}> I have an answer to it</label></div>`;
-      }
-      s += `</div>`;
+      // The first is asked for; any others are objections added from friends' answers.
+      (claim.counters.length ? claim.counters : [null]).forEach((counter, n) => {
+        const box = `ct-${esc(claim.id)}${n ? "-" + n : ""}`;
+        s += `<div class="field"><label for="${box}">${n ? "Another point against it" : "The strongest point against it"}</label>` +
+          `<input type="text" id="${box}" data-input="counter-text" data-id="${esc(claim.id)}" data-n="${n}" data-counter="${esc(counter ? counter.id : "")}" value="${esc(counter ? counter.text : "")}" placeholder="What would someone who disagrees say? (optional)">`;
+        if (counter && counter.text.trim()) {
+          s += `<div class="row"><span class="hint">How strong is it?</span>${seg("counter-strength", counter.id, [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"]], counter.strength)}` +
+            `<label class="row"><input type="checkbox" data-input="counter-answered" data-id="${esc(claim.id)}" data-counter="${esc(counter.id)}" ${counter.answered ? "checked" : ""}> I have an answer to it</label></div>`;
+        }
+        s += `</div>`;
+      });
       s += `<div class="field"><label>Who would reject this outright?</label><div class="chips">` +
         M.PERSPECTIVES.map((p) => `<button type="button" class="chip" data-action="disputed" data-id="${esc(claim.id)}" data-value="${p.id}" aria-pressed="${claim.disputedBy.includes(p.id)}">${esc(p.label)}</button>`).join("") +
         `</div><span class="hint">An opponent knocks these out before it attacks anything else.</span></div>`;
@@ -648,7 +651,7 @@
 
   function shareCard(map) {
     return `<section class="card" id="share"><h3>Send it to a friend</h3>
-      <p class="muted">They tap the link on any phone or computer, rate each of your claims, and send a link back. No app, no account. Then you'll see exactly where you agree.</p>
+      <p class="muted">They tap the link on any phone or computer, rate each of your claims, object to the weak ones, and send a link back. No app, no account. Then you'll see exactly where you agree.</p>
       <div class="field"><label for="your-name">Your name, so they know who it's from</label><input type="text" id="your-name" data-input="name" value="${esc(store.name)}" placeholder="First name is fine"></div>
       ${sendBox(mapMessage(map), "map")}
       <div class="field"><label for="reply-in">Got their answer? Tap their link, or paste it here</label><textarea id="reply-in" placeholder="Paste the whole message"></textarea></div>
@@ -674,12 +677,12 @@
       s += `<div class="field"><label>Where do you stand on the topic?</label>${seg("rate-stance", "mine", [["for", "For"], ["against", "Against"], ["unsure", "Not sure yet"]], mine.stance)}</div>`;
       s += `<div class="row"><button class="quiet danger" data-action="rate-drop">I don't want to rate this</button><span class="spacer"></span><button class="primary" data-action="rate-next">Rate their claims</button></div>`;
     } else if (r.step === 1) {
-      s += `<p class="muted">For each claim: how sure are you it's true, and how much do you know about it?</p>`;
+      s += `<p class="muted">For each claim: how sure are you it's true, and how much do you know about it? If something's wrong with it, say what.</p>`;
       for (const o of ordered(theirs)) {
         const c = mine.claims.find((x) => x.id === o.claim.id);
         s += `<div class="survey-item"><p class="q"><span class="mono">${esc(o.label)}</span> ${esc(o.claim.text)}</p>`;
         if (o.claim.sources.length) s += `<p class="hint">Their sources: ${o.claim.sources.map((x) => esc(x.title || M.kindLabel(x.kind))).join(" · ")}</p>`;
-        s += confidenceSlider(c) + spectrum(c) + `</div>`;
+        s += confidenceSlider(c) + spectrum(c) + objectionBox(c, o.label) + `</div>`;
       }
       s += `<div class="row"><button data-action="rate-back">Back</button><span class="spacer"></span><button class="primary" data-action="rate-next">Next</button></div>`;
     } else {
@@ -691,6 +694,20 @@
       s += `<div class="row"><button data-action="rate-back">Back</button><span class="spacer"></span><button class="primary" data-action="rate-finish">See where we agree</button></div>`;
     }
     return s + `</div>`;
+  }
+
+  /** A friend's objection to one claim: their words, with common fallacies to start from. Closed until they want it. */
+  function objectionBox(c, label) {
+    const said = c.counters[0] ? c.counters[0].text : "";
+    if (!said && !ui.objecting[c.id]) {
+      return `<div><button type="button" data-action="object" data-id="${esc(c.id)}" aria-label="Object to claim ${esc(label)}">Object to this</button></div>`;
+    }
+    const fallacy = M.fallacyOf(said, C.FALLACIES);
+    return `<div class="field objection"><label for="obj-${esc(c.id)}">What's wrong with it?</label>
+      <div class="chips" role="group" aria-label="Common problems">` +
+      C.FALLACIES.map((f) => `<button type="button" class="chip" data-action="fallacy" data-id="${esc(c.id)}" data-value="${f.id}" aria-pressed="${!!fallacy && fallacy.id === f.id}" title="${esc(f.text)}">${esc(f.label)}</button>`).join("") +
+      `</div><textarea id="obj-${esc(c.id)}" data-input="objection" data-id="${esc(c.id)}" maxlength="500" placeholder="Pick a common problem above, or use your own words">${esc(said)}</textarea>
+      <div class="row end"><button type="button" class="quiet danger" data-action="object-drop" data-id="${esc(c.id)}">Remove my objection</button></div></div>`;
   }
 
   // ---------------------------------------------------------------- views: an answer to a map that lives somewhere else
@@ -720,6 +737,8 @@
     const byTheirs = Object.fromEntries(theirs.claims.map((c) => [c.id, c]));
     const lab = labels(mine);
     const stance = { for: "for", against: "against", unsure: "not sure" };
+    // I'm the one who objected when this is my rating of their map.
+    const objections = cmp.reply ? M.objections(theirs, mine) : M.objections(mine, theirs);
 
     let s = `<section class="map-head"><span class="eyebrow">Comparison</span><h1>${esc(me)} and ${esc(them)}</h1>
       <p class="muted">“${esc(mine.thesis || mine.topic)}”. ${esc(me)} ${me === "You" ? "are" : "is"} ${stance[mine.stance]}; ${esc(Them)} is ${stance[theirs.stance]}.</p></section>`;
@@ -743,12 +762,21 @@
         <h2><span class="mono">${esc(lab[item.mine] || "")}</span> ${esc(item.text)}</h2>
         <div class="duel"><div class="side"><span class="muted">${esc(me)}</span><span class="mono">${item.myConfidence}% sure</span>${sourcesLine(byMine[item.mine])}</div>
         <div class="side"><span class="muted">${esc(Them)}</span><span class="mono">${item.theirConfidence}% sure</span>${sourcesLine(byTheirs[item.theirs])}</div></div>
+        ${objections.filter((x) => x.claim === item.mine).map((x) => `<div class="notice"><strong>${cmp.reply ? "You object" : esc(Them) + " objects"}</strong><span>${esc(x.text)}</span></div>`).join("")}
         <p>${esc(prompt)}</p>
         ${item.conflicts.map((cf) => `<div class="notice warn">${cf.side === "mine" ? esc(Them) + " doesn't trust " : esc(me) + (me === "You" ? " don't" : " doesn't") + " trust "}${esc(M.kindLabel(cf.kind).toLowerCase())}s, and this rests on one. Is there a source you both trust?</div>`).join("")}
         ${res.queue.length > 1 ? `<div class="row"><button data-action="queue-prev" ${i === 0 ? "disabled" : ""}>Previous</button><button class="primary" data-action="queue-next" ${i >= res.queue.length - 1 ? "disabled" : ""}>Next disagreement</button></div>` : ""}
       </section>`;
     } else {
       s += `<div class="notice good"><strong>Nothing to argue about here.</strong><span>You agree on every claim you share.</span></div>`;
+    }
+
+    if (objections.length) {
+      s += `<section class="card" id="objections"><h3>${cmp.reply ? "Your objections" : "What " + esc(them) + " objects to"}</h3>` +
+        (cmp.canAdopt ? `<p class="muted">Add one to your map and it weakens that claim until you edit the claim and mark that you have an answer.</p>` : "") +
+        `<ul class="objections">` + objections.map((x, n) => `<li><span class="muted"><span class="mono">${esc(lab[x.claim] || "")}</span> ${esc(M.short(byMine[x.claim] ? byMine[x.claim].text : "", 90))}</span>
+          <span>${esc(x.text)}</span>${cmp.canAdopt ? `<div>${x.known ? `<span class="hint">On your map</span>` : `<button data-action="add-objection" data-value="${n}">Add to my map as a counter-argument</button>`}</div>` : ""}</li>`).join("") +
+        `</ul></section>`;
     }
 
     s += `<section class="card"><h3>Claim by claim</h3><div class="table-wrap"><table class="split-table"><thead><tr><th></th><th>Claim</th><th class="mono">${esc(me)}</th><th class="mono">${esc(them)}</th><th></th></tr></thead><tbody>` +
@@ -862,6 +890,7 @@
     const main = $("#main");
     const active = document.activeElement;
     const key = active && active.dataset ? [active.id, active.dataset.action, active.dataset.id, active.dataset.value].join("|") : "";
+    const caret = active && active.matches("input[type=text], textarea") ? [active.selectionStart, active.selectionEnd] : null;
     const y = window.scrollY;
     main.innerHTML = { home: viewHome, build: viewBuild, edit: viewEdit, map: viewMap, rate: viewRate, answer: viewAnswer, compare: viewCompare, how: viewHow }[ui.view]();
     document.querySelectorAll(".top nav a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + ui.view ? "page" : "false"));
@@ -871,6 +900,7 @@
       let el = id ? document.getElementById(id) : null;
       if (!el && action) el = [...document.querySelectorAll(`[data-action="${action}"]`)].find((e) => (e.dataset.id || "") === did && (e.dataset.value || "") === value);
       if (el) el.focus({ preventScroll: true });
+      if (el && caret && el.matches("input[type=text], textarea")) el.setSelectionRange(...caret);
     }
   }
 
@@ -1127,7 +1157,7 @@
       persist(map); rerender();
     },
     "remove-claim": (el) => { const map = editingMap(); removeClaimTree(map, el.dataset.id); persist(map); rerender(); },
-    "counter-strength": (el) => { const map = editingMap(); findClaim(map, el.dataset.id).counters[0].strength = Number(el.dataset.value); persist(map); rerender(); },
+    "counter-strength": (el) => { const map = editingMap(); for (const c of map.claims) for (const k of c.counters) if (k.id === el.dataset.id) k.strength = Number(el.dataset.value); persist(map); rerender(); },
     disputed: (el) => {
       const map = editingMap(), c = findClaim(map, el.dataset.id), p = el.dataset.value;
       c.disputedBy = c.disputedBy.includes(p) ? c.disputedBy.filter((x) => x !== p) : [...c.disputedBy, p];
@@ -1256,6 +1286,15 @@
       toast("Added to your map");
       rerender();
     },
+    "add-objection": (el) => {
+      const { mine, theirs } = ui.compare;
+      const x = M.objections(mine, theirs)[Number(el.dataset.value)];
+      if (!x || x.known) return;
+      findClaim(mine, x.claim).counters.push({ id: M.newId("x"), text: x.text, strength: 3, answered: false });
+      upsert(mine);
+      toast("Added to your map");
+      rerender();
+    },
     "count-votes": () => {
       const { mine, theirs } = ui.compare;
       const res = M.compare(mine, theirs);
@@ -1272,6 +1311,19 @@
     "rate-stance": (el) => { ui.rate.mine.stance = el.dataset.value; save(); rerender(); },
     "rate-next": () => { ui.rate.step++; save(); render(); window.scrollTo(0, 0); },
     "rate-back": () => { ui.rate.step = Math.max(0, ui.rate.step - 1); save(); render(); window.scrollTo(0, 0); },
+    object: (el) => { ui.objecting[el.dataset.id] = true; rerender(); $(`#obj-${CSS.escape(el.dataset.id)}`)?.focus({ preventScroll: true }); },
+    "object-drop": (el) => {
+      delete ui.objecting[el.dataset.id];
+      findClaim(ui.rate.mine, el.dataset.id).counters = [];
+      save(); rerender();
+      document.querySelector(`[data-action="object"][data-id="${CSS.escape(el.dataset.id)}"]`)?.focus({ preventScroll: true });
+    },
+    fallacy: (el) => {
+      const c = findClaim(ui.rate.mine, el.dataset.id);
+      setObjection(c, M.toggleFallacy(c.counters[0] ? c.counters[0].text : "", C.FALLACIES.find((f) => f.id === el.dataset.value), C.FALLACIES));
+      ui.objecting[c.id] = true;
+      save(); rerender();
+    },
     "rate-add": () => { ui.rate.mine.claims.push(newClaim(null, { confidence: 70 })); save(); rerender(); },
     "rate-finish": () => {
       const { theirs } = ui.rate;
@@ -1288,6 +1340,11 @@
       window.scrollTo(0, 0);
     },
   };
+
+  /** An objection is the one counter on a claim in my rating of someone's map. */
+  function setObjection(c, text) {
+    c.counters = text.trim() ? [{ id: c.counters[0] ? c.counters[0].id : M.newId("x"), text, strength: 3, answered: false }] : [];
+  }
 
   // Typing doesn't redraw, so the cursor stays put.
   function onInput(e) {
@@ -1333,17 +1390,25 @@
       const s = c.sources.find((x) => x.id === el.dataset.src);
       if (s) s[{ "src-title": "title", "src-kind": "kind", "src-lean": "lean" }[what]] = el.value;
     } else if (what === "counter-text") {
-      if (!c.counters.length) c.counters.push({ id: M.newId("x"), text: "", strength: 3, answered: false });
-      const had = !!c.counters[0].text.trim();
-      c.counters[0].text = el.value;
-      if (!el.value.trim()) c.counters = [];
-      if (had !== !!el.value.trim()) { persist(map); rerender(); return; }
+      const k = c.counters.find((x) => x.id === el.dataset.counter);
+      if (el.value.trim()) {
+        if (k) k.text = el.value;
+        else c.counters.splice(Number(el.dataset.n), 0, { id: M.newId("x"), text: el.value, strength: 3, answered: false });
+      } else c.counters = c.counters.filter((x) => x !== k);
+      // Emptying one of several leaves its box where it is, so the next one doesn't slide under the cursor.
+      if (el.value.trim() ? !k : k && !c.counters.length) { persist(map); rerender(); return; }
     } else if (what === "link") {
       c.link = el.value;
     } else if (what === "cloud") {
       c.cloud = el.checked;
     } else if (what === "counter-answered") {
-      if (c.counters[0]) c.counters[0].answered = el.checked;
+      const k = c.counters.find((x) => x.id === el.dataset.counter);
+      if (k) k.answered = el.checked;
+    } else if (what === "objection") {
+      setObjection(c, el.value);
+      ui.objecting[c.id] = true;
+      const f = M.fallacyOf(el.value, C.FALLACIES);
+      el.closest(".objection").querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(!!f && f.id === b.dataset.value)));
     }
     persist(map);
   }
